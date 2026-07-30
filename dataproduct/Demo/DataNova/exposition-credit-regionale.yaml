@@ -1,0 +1,234 @@
+apiVersion: v1
+kind: DataProduct
+metadata:
+  name: "exposition-credit-regionale"
+  catalogName: "data_products"
+  schemaName: "exposition_credit_regionale"
+  dataDomainName: "ai_datanova_paris"
+  summary: "Portefeuille crédit corporate Groupe Horizon — exposition par région, secteur et niveau de risque."
+  description: >-
+    Overview: Data product Exposition Crédit Régionale — 2000 contrats corporate Groupe Horizon répartis sur 12 régions françaises, 7 secteurs et 6 trimestres (Q1 2025–Q2 2026). Propriétaire : Pascal Gasp (Starburst SE).
+    Business context: Données issues de iceberg.credit_regional_raw, générées pour la démo AI + DataNova Paris 9 juin 2026. Expositions de 20K€ (CCC) à 500M€ (AAA) corrélées au risk score, distribution pondérée par PIB régional. Conçu pour démontrer la gouvernance AIDA et le Row Level Security.
+    Business use cases: Pilotage de l'exposition crédit par région et trimestre ; Détection des concentrations de risque sub-investment grade par secteur ; Identification des anomalies portefeuille (mismatches risk/défaut, tail risk CCC).
+    Sample questions for AIDA: Quelle est notre exposition totale par région au Q2 2026 ? | Quels secteurs concentrent le plus de risque sub-investment grade ? | Combien de contrats sont en défaut et dans quelles régions ? | Quelles sont les 10 contreparties les plus exposées ce trimestre ? | Comment a évolué l'exposition entre Q4 2025 et Q2 2026 ?
+owners:
+  - name: "Pascal Gasp"
+    email: "pascal.gasp@starburstdata.com"
+relevantLinks:
+  - label: "AI + DataNova Paris 2026"
+    url: "https://www.starburst.io/ai-and-datanova-2026/paris/"
+tags:
+  - "banking"
+  - "credit-risk"
+  - "governance"
+  - "demo"
+  - "rls"
+sampleQueries:
+  - name: "Exposition par région Q2 2026"
+    description: "Agrège l'exposition totale, le nombre de contrats et le taux de défaut par région pour le trimestre courant"
+    query: |
+      SELECT
+        region,
+        COUNT(client_id) AS nb_contrats,
+        SUM(exposition_eur) AS exposition_totale_eur,
+        ROUND(SUM(exposition_eur) / 1e9, 2) AS exposition_G_eur,
+        ROUND(100.0 * SUM(CASE WHEN statut_contrat = 'En défaut' THEN 1 ELSE 0 END) / COUNT(*), 1) AS taux_defaut_pct
+      FROM data_products.exposition_credit_regionale.exposition_credit
+      WHERE trimestre = 'Q2 2026'
+      GROUP BY region
+      ORDER BY exposition_totale_eur DESC
+  - name: "Tendance trimestrielle"
+    description: "Évolution de l'exposition et du nombre de défauts trimestre par trimestre sur l'ensemble du portefeuille"
+    query: |
+      SELECT
+        trimestre,
+        SUM(exposition_eur) AS exposition_eur,
+        COUNT(client_id) AS nb_contrats,
+        SUM(CASE WHEN statut_contrat = 'En défaut' THEN 1 ELSE 0 END) AS nb_defauts
+      FROM data_products.exposition_credit_regionale.exposition_credit
+      GROUP BY trimestre
+      ORDER BY trimestre
+  - name: "Risque par secteur"
+    description: "Concentration du risque sub-investment grade (BBB et en dessous) par secteur d'activité au dernier trimestre"
+    query: |
+      SELECT
+        secteur,
+        risk_score,
+        COUNT(client_id) AS nb_contrats,
+        SUM(exposition_eur) AS exposition_eur,
+        ROUND(SUM(exposition_eur) / 1e6, 1) AS exposition_M_eur
+      FROM data_products.exposition_credit_regionale.exposition_credit
+      WHERE risk_score IN ('BBB', 'BB', 'B', 'CCC')
+        AND trimestre = 'Q2 2026'
+      GROUP BY secteur, risk_score
+      ORDER BY exposition_eur DESC
+      LIMIT 20
+  - name: "Défauts notation investment grade"
+    description: "Contrats en défaut avec une notation AA ou A — signal d'alerte pour le comité risque (mismatch score/statut)"
+    query: |
+      SELECT
+        client_name,
+        secteur,
+        region,
+        risk_score,
+        exposition_eur,
+        product_line,
+        trimestre
+      FROM data_products.exposition_credit_regionale.alertes_risque
+      WHERE type_alerte = 'MISMATCH_DEFAUT_BONNE_NOTE'
+      ORDER BY exposition_eur DESC
+  - name: "Tail risk CCC > 300K"
+    description: "Contreparties CCC avec exposition supérieure à 300K€ — outlier à surveiller en comité risque"
+    query: |
+      SELECT
+        client_name,
+        secteur,
+        region,
+        exposition_eur,
+        statut_contrat,
+        trimestre
+      FROM data_products.exposition_credit_regionale.alertes_risque
+      WHERE type_alerte = 'TAIL_RISK_CCC'
+      ORDER BY exposition_eur DESC
+views:
+  - name: exposition_credit
+    description: "Un enregistrement par contrat de crédit corporate — exposition, risk score, région et statut contractuel."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        client_id,
+        client_name,
+        secteur,
+        region,
+        ville,
+        region_code,
+        exposition_eur,
+        risk_score,
+        product_line,
+        trimestre,
+        statut_contrat
+      FROM iceberg.credit_regional_raw.exposition_credit
+    columns:
+      - name: client_id
+        type: integer
+        description: "Identifiant unique du contrat de crédit dans le portefeuille"
+      - name: client_name
+        type: varchar
+        description: "Raison sociale de la contrepartie emprunteuse"
+      - name: secteur
+        type: varchar
+        description: "Secteur d'activité : Industrie, Banque & Finance, Public & Collectivités, Assurance, Énergie, Transport & Logistique, Santé"
+      - name: region
+        type: varchar
+        description: "Région administrative française où est domiciliée la contrepartie"
+      - name: ville
+        type: varchar
+        description: "Ville principale de la contrepartie dans la région"
+      - name: region_code
+        type: varchar
+        description: "Code court de la région (idf, ara, paca…) — utilisé pour les politiques Row Level Security"
+      - name: exposition_eur
+        type: bigint
+        description: "Exposition crédit en euros, corrélée au risk score : AAA 150M–500M, BBB 3M–15M, CCC 20K–100K"
+      - name: risk_score
+        type: varchar
+        description: "Note de risque : AAA/AA/A = investment grade, BBB = frontière, BB/B/CCC = sub-investment grade ou surveillance"
+      - name: product_line
+        type: varchar
+        description: "Ligne de produit : Crédit Corporate, Financement de Projet, Leasing, Assurance Crédit"
+      - name: trimestre
+        type: varchar
+        description: "Trimestre de reporting (Q1 2025 à Q2 2026). Toujours filtrer sur un trimestre ou plage précise avant d'agréger."
+      - name: statut_contrat
+        type: varchar
+        description: "Statut du contrat : Actif, En renouvellement, En défaut. Les contrats En défaut doivent être analysés séparément."
+  - name: exposition_par_region
+    description: "Exposition agrégée par région et trimestre — vue pré-calculée pour les graphiques direction et comparaisons géographiques."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        region,
+        trimestre,
+        COUNT(client_id) AS nb_contrats,
+        SUM(exposition_eur) AS exposition_totale_eur,
+        SUM(CASE WHEN statut_contrat = 'En défaut' THEN exposition_eur ELSE 0 END) AS exposition_defaut_eur,
+        SUM(CASE WHEN risk_score IN ('BB','B','CCC') THEN exposition_eur ELSE 0 END) AS exposition_subig_eur,
+        ROUND(100.0 * SUM(CASE WHEN statut_contrat = 'En défaut' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS taux_defaut_pct
+      FROM iceberg.credit_regional_raw.exposition_credit
+      GROUP BY region, trimestre
+    columns:
+      - name: region
+        type: varchar
+        description: "Région administrative française"
+      - name: trimestre
+        type: varchar
+        description: "Trimestre de reporting"
+      - name: nb_contrats
+        type: bigint
+        description: "Nombre total de contrats dans la région pour ce trimestre"
+      - name: exposition_totale_eur
+        type: bigint
+        description: "Exposition crédit totale en euros, tous statuts confondus"
+      - name: exposition_defaut_eur
+        type: bigint
+        description: "Part de l'exposition portée par des contrats en défaut"
+      - name: exposition_subig_eur
+        type: bigint
+        description: "Exposition sur les contreparties sub-investment grade (BB, B, CCC)"
+      - name: taux_defaut_pct
+        type: double
+        description: "Pourcentage de contrats en défaut sur le total de la région pour le trimestre"
+  - name: alertes_risque
+    description: "Anomalies du portefeuille : mismatches risk/défaut et tail risk CCC — pour le comité risque et les alertes AIDA."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        client_id,
+        client_name,
+        secteur,
+        region,
+        exposition_eur,
+        risk_score,
+        product_line,
+        trimestre,
+        statut_contrat,
+        CASE
+          WHEN statut_contrat = 'En défaut' AND risk_score IN ('AA','A') THEN 'MISMATCH_DEFAUT_BONNE_NOTE'
+          WHEN risk_score = 'CCC' AND exposition_eur > 300000 THEN 'TAIL_RISK_CCC'
+        END AS type_alerte
+      FROM iceberg.credit_regional_raw.exposition_credit
+      WHERE (statut_contrat = 'En défaut' AND risk_score IN ('AA','A'))
+         OR (risk_score = 'CCC' AND exposition_eur > 300000)
+    columns:
+      - name: client_id
+        type: integer
+        description: "Identifiant unique du contrat"
+      - name: client_name
+        type: varchar
+        description: "Raison sociale de la contrepartie"
+      - name: secteur
+        type: varchar
+        description: "Secteur d'activité de la contrepartie"
+      - name: region
+        type: varchar
+        description: "Région de la contrepartie"
+      - name: exposition_eur
+        type: bigint
+        description: "Montant d'exposition en euros"
+      - name: risk_score
+        type: varchar
+        description: "Note de risque — AA ou A pour les mismatches, CCC pour le tail risk"
+      - name: product_line
+        type: varchar
+        description: "Ligne de produit du contrat"
+      - name: trimestre
+        type: varchar
+        description: "Trimestre de reporting"
+      - name: statut_contrat
+        type: varchar
+        description: "Statut du contrat — En défaut pour les mismatches"
+      - name: type_alerte
+        type: varchar
+        description: "Catégorie d'anomalie : MISMATCH_DEFAUT_BONNE_NOTE (bonne note mais en défaut) ou TAIL_RISK_CCC (exposition CCC > 300K€)"
+materializedViews: []
+exportMetadata: {}

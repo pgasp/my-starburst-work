@@ -1,0 +1,541 @@
+apiVersion: v1
+kind: DataProduct
+metadata:
+  name: b4-corp-credit-risk-data-product
+  catalogName: data_product
+  schemaName: b4_demo_dataproduct
+  dataDomainName: Credit Agricole
+  summary: "Expositions corporates Bale IV - EAD, parametres prudentiels et profils contreparties"
+  description: |-
+    ## Overview
+    Data product Bale IV expositions corporates - EAD, calculs prudentiels (PD, LGD, CCF, RW) et profils contreparties du portefeuille corporate Credit Agricole CA-GIP. Proprietaire : Mohamed Biane (CA-GIP).
+
+    ## Business context
+    Donnees issues du lac Iceberg (`iceberg.bale_iv_raw`), partitionne par entite juridique (`ent_id`) et reference accord (`baapid`), sur 4 arretes trimestriels 2024. Six vues analytiques couvrent expositions, calculs prudentiels, contreparties, mitigants et provisions pour la conformite Bale IV et CRR3.
+
+    ## Business use cases
+    - Calcul du ratio de solvabilite et du RWA par entite juridique et portefeuille Bale
+    - Analyse des contreparties en defaut avec leur notation interne BdF et Moody's
+    - Suivi trimestriel de l'EAD et identification des expositions les plus critiques
+
+    ## Data model
+    ```
+    corp_det_exposure
+      +--1:N--> corp_calculation              (det_exposure_id_fk)
+      +--1:N--> corp_exposure_counterparty    (det_exposure_id_fk)
+                  +--N:1--> counterparty_data_vertical  (counterparty_id_fk)
+      +--1:N--> corp_provision_exposure       (det_exposure_id_fk)
+
+    corp_mitigant
+      +--1:N--> corp_counterparty_mitigant    (mitigant_id_fk)
+                  +--N:1--> counterparty_data_vertical  (counterparty_id_fk)
+    ```
+
+    ## Sample questions for AIDA
+    - Quel est l'EAD total par type de risque sur le dernier arrete ?
+    - Quelles contreparties sont en defaut et quelle est leur note BdF ?
+    - Quelle est la PD moyenne par mode de calcul IRB ?
+    - Quels sont les 10 expositions les plus elevees en EAD euros ?
+    - Comment evolue l'EAD trimestriel par entite juridique ?
+owners:
+  - name: Mohamed Biane
+    email: mohamed.biane-prestataire@ca-gip.fr
+relevantLinks: []
+tags:
+  - "basel4"
+  - "credit-risk"
+  - "corporate"
+  - "regulatory"
+  - "cagip"
+sampleQueries:
+  - name: "EAD total par type de risque"
+    description: "EAD total en euros par type de risque sur le dernier arrete trimestriel"
+    query: |
+      SELECT risk_type_cd,
+             SUM(ead_euro_amt) AS total_ead_eur,
+             COUNT(*) AS nb_expositions
+      FROM data_product.b4_demo_dataproduct.corp_exposure_detail
+      WHERE closing_date = DATE '2024-12-31'
+      GROUP BY risk_type_cd
+      ORDER BY total_ead_eur DESC
+  - name: "Evolution EAD par arrete"
+    description: "Evolution trimestrielle de l'EAD total et du nombre d'expositions sur 2024"
+    query: |
+      SELECT closing_date,
+             SUM(ead_euro_amt) AS total_ead_eur,
+             COUNT(*) AS nb_expositions
+      FROM data_product.b4_demo_dataproduct.corp_exposure_detail
+      GROUP BY closing_date
+      ORDER BY closing_date
+  - name: "PD moyenne par mode de calcul"
+    description: "PD initiale moyenne par mode de calcul prudentiel (IRB-A, IRB-F, STD)"
+    query: |
+      SELECT calculation_mode,
+             ROUND(AVG(pd_cpy_init), 5) AS pd_moyenne,
+             ROUND(AVG(lgd_unsecured), 4) AS lgd_moyenne,
+             COUNT(*) AS nb_calculs
+      FROM data_product.b4_demo_dataproduct.corp_calculation_detail
+      WHERE closing_date = DATE '2024-12-31'
+      GROUP BY calculation_mode
+      ORDER BY pd_moyenne DESC
+  - name: "Contreparties en defaut"
+    description: "Contreparties avec une date de defaut enregistree - notation interne et BdF"
+    query: |
+      SELECT counterparty_id, prty_short_name, def_date,
+             intrnl_risk_grade_val, monthly_rating_bdf, monthly_rating_moodys,
+             basel_cpy_ptf, risk_ctry_cd
+      FROM data_product.b4_demo_dataproduct.counterparty_profile
+      WHERE def_date IS NOT NULL
+        AND closing_date = DATE '2024-12-31'
+      ORDER BY def_date DESC
+  - name: "Top 10 EAD dernier arrete"
+    description: "Dix expositions les plus elevees en EAD euros au 31/12/2024 avec contrepartie"
+    query: |
+      SELECT det_exposure_id, ead_euro_amt, risk_type_cd,
+             prty_short_name, intrnl_risk_grade_val, def_date
+      FROM data_product.b4_demo_dataproduct.exposure_counterparty_summary
+      WHERE closing_date = DATE '2024-12-31'
+        AND cpy_role = 'emprunteur'
+      ORDER BY ead_euro_amt DESC
+      LIMIT 10
+  - name: "Profil risque complet par expo"
+    description: "EAD, PD, LGD, RW et contrepartie par exposition au dernier arrete - vue consolidee multi-vues"
+    query: |
+      SELECT e.det_exposure_id,
+             e.ead_euro_amt,
+             e.risk_type_cd,
+             c.pd_cpy_init,
+             c.lgd_unsecured,
+             c.rw_curve,
+             c.calculation_mode,
+             c.cap,
+             s.prty_short_name,
+             s.intrnl_risk_grade_val,
+             s.def_date
+      FROM data_product.b4_demo_dataproduct.corp_exposure_detail e
+      JOIN data_product.b4_demo_dataproduct.corp_calculation_detail c
+        ON e.det_exposure_id = c.det_exposure_id_fk
+       AND e.closing_date = c.closing_date
+       AND e.ent_id = c.ent_id
+       AND e.baapid = c.baapid
+      JOIN data_product.b4_demo_dataproduct.exposure_counterparty_summary s
+        ON e.det_exposure_id = s.det_exposure_id
+       AND e.closing_date = s.closing_date
+       AND e.ent_id = s.ent_id
+       AND e.baapid = s.baapid
+      WHERE e.closing_date = DATE '2024-12-31'
+        AND s.cpy_role = 'emprunteur'
+      ORDER BY e.ead_euro_amt DESC
+      LIMIT 20
+  - name: "EAD et PD contreparties defaut"
+    description: "EAD total et PD moyenne des contreparties en defaut au dernier arrete"
+    query: |
+      SELECT cp.counterparty_id,
+             cp.prty_short_name,
+             cp.def_date,
+             cp.intrnl_risk_grade_val,
+             cp.monthly_rating_bdf,
+             SUM(s.ead_euro_amt)  AS total_ead_eur,
+             AVG(c.pd_cpy_init)   AS pd_moyenne
+      FROM data_product.b4_demo_dataproduct.counterparty_profile cp
+      JOIN data_product.b4_demo_dataproduct.exposure_counterparty_summary s
+        ON cp.counterparty_id = s.counterparty_id
+       AND cp.closing_date = s.closing_date
+       AND cp.ent_id = s.ent_id
+       AND cp.baapid = s.baapid
+      JOIN data_product.b4_demo_dataproduct.corp_calculation_detail c
+        ON s.det_exposure_id = c.det_exposure_id_fk
+       AND s.closing_date = c.closing_date
+       AND s.ent_id = c.ent_id
+       AND s.baapid = c.baapid
+      WHERE cp.def_date IS NOT NULL
+        AND cp.closing_date = DATE '2024-12-31'
+      GROUP BY cp.counterparty_id, cp.prty_short_name, cp.def_date,
+               cp.intrnl_risk_grade_val, cp.monthly_rating_bdf
+      ORDER BY total_ead_eur DESC
+  - name: "Expositions provisionnees"
+    description: "Expositions couvertes par une provision avec EAD et profil contrepartie"
+    query: |
+      SELECT p.provision_exposure_id,
+             p.ead_euro_amt,
+             p.risk_type_cd,
+             s.prty_short_name,
+             s.intrnl_risk_grade_val,
+             s.def_date,
+             s.monthly_rating_bdf
+      FROM data_product.b4_demo_dataproduct.corp_provision_detail p
+      JOIN data_product.b4_demo_dataproduct.exposure_counterparty_summary s
+        ON p.det_exposure_id_fk = s.det_exposure_id
+       AND p.closing_date = s.closing_date
+       AND p.ent_id = s.ent_id
+       AND p.baapid = s.baapid
+      WHERE p.closing_date = DATE '2024-12-31'
+        AND s.cpy_role = 'emprunteur'
+      ORDER BY p.ead_euro_amt DESC
+views:
+  - name: corp_exposure_detail
+    description: "Détail des expositions corporates Bâle IV - EAD, montants bruts et type de risque par exposition et arrêté"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        closing_date,
+        det_exposure_id,
+        ead_amt,
+        ead_euro_amt,
+        risk_type_cd,
+        ent_id,
+        baapid,
+        gross_expo
+      FROM iceberg.bale_iv_raw.corp_det_exposure
+    columns:
+      - name: closing_date
+        type: date
+        description: "Date de clôture réglementaire à laquelle l'exposition est mesurée (arrêté trimestriel)"
+      - name: det_exposure_id
+        type: varchar
+        description: "Identifiant unique de l'exposition détaillée"
+      - name: ead_amt
+        type: decimal(22,4)
+        description: "Exposure at Default en devise locale de la contrepartie"
+      - name: ead_euro_amt
+        type: decimal(22,4)
+        description: "Exposure at Default converti en euros - montant de référence pour le calcul du RWA"
+      - name: risk_type_cd
+        type: varchar
+        description: "Type de risque - valeurs : bilan (credits au bilan), hors_bilan_confirme (engagements irrevocables, CCF applique), hors_bilan_revocable (lignes revocables, CCF=0), repo (mises en pension), derive (instruments derives OTC)"
+      - name: ent_id
+        type: bigint
+        description: "Identifiant de l'entité juridique Crédit Agricole propriétaire de l'exposition"
+      - name: baapid
+        type: varchar
+        description: "Référence de l'accord de crédit (Basel Agreement And Position ID)"
+      - name: gross_expo
+        type: decimal(22,4)
+        description: "Exposition brute avant application du Credit Conversion Factor (CCF)"
+  - name: corp_calculation_detail
+    description: "Paramètres prudentiels Bâle IV par exposition - PD, LGD, CCF, RW, base de solvabilité et méthode de calcul"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        closing_date,
+        det_exposure_id_fk,
+        calculation_mode,
+        cap,
+        lgd_unsecured,
+        ccf_calculated,
+        gross_expo_ccr,
+        sme_factor,
+        rw_curve,
+        wtg_rate_bfr_pi,
+        wtg_methd_cd,
+        risk_wtg_cd,
+        pd_cpy_init,
+        eff_maturty_val,
+        init_solvcy_base,
+        gross_expo,
+        ent_id,
+        baapid,
+        calculation_cd
+      FROM iceberg.bale_iv_raw.corp_calculation
+    columns:
+      - name: closing_date
+        type: date
+        description: "Date de clôture réglementaire de l'arrêté"
+      - name: det_exposure_id_fk
+        type: varchar
+        description: "Référence vers l'exposition détaillée (clé étrangère vers corp_exposure_detail)"
+      - name: calculation_mode
+        type: varchar
+        description: "Mode de calcul prudentiel - valeurs : IRB_AVANCE (PD et LGD estimes en interne, modele avance), IRB_FONDATION (PD estime en interne, LGD reglementaire 45%), STANDARD (ponderation forfaitaire sans modele interne)"
+      - name: cap
+        type: varchar
+        description: "Output floor CRR3 - valeurs : OUI (RWA plancher a 72.5% du RWA standardise, art. 465 CRR3), NON (RWA IRB sans plancher applique)"
+      - name: lgd_unsecured
+        type: decimal(10,5)
+        description: "Loss Given Default pour la partie non sécurisée - taux de perte en cas de défaut (0 à 1)"
+      - name: ccf_calculated
+        type: decimal(10,5)
+        description: "Credit Conversion Factor calculé - taux de conversion des engagements hors-bilan en équivalent bilan"
+      - name: gross_expo_ccr
+        type: decimal(22,4)
+        description: "Exposition brute après CCF pour le risque de contrepartie (CCR) - applicable aux dérivés"
+      - name: sme_factor
+        type: decimal(7,6)
+        description: "Facteur de soutien PME appliqué au RWA (0.7619 pour les PME éligibles, 1.0 sinon)"
+      - name: rw_curve
+        type: decimal(10,0)
+        description: "Pondération des risques issue de la courbe IRB, exprimée en pourcentage (ex : 75 pour 75%)"
+      - name: wtg_rate_bfr_pi
+        type: decimal(9,7)
+        description: "Taux de pondération avant application du plancher prudentiel (PI - prudential input floor)"
+      - name: wtg_methd_cd
+        type: varchar
+        description: "Code de la méthode de pondération utilisée : IRB_AVANCE, IRB_FONDATION ou STANDARD"
+      - name: risk_wtg_cd
+        type: decimal(9,7)
+        description: "Coefficient de pondération du risque final appliqué à l'exposition après tous ajustements"
+      - name: pd_cpy_init
+        type: decimal(8,7)
+        description: "Probabilité de Défaut initiale estimée pour la contrepartie sur un horizon d'un an (0 à 1)"
+      - name: eff_maturty_val
+        type: decimal(11,4)
+        description: "Maturité effective de l'exposition en années - paramètre d'ajustement de maturité IRB"
+      - name: init_solvcy_base
+        type: decimal(22,4)
+        description: "Base de solvabilité initiale - assiette de calcul du capital réglementaire requis en euros"
+      - name: gross_expo
+        type: double
+        description: "Exposition brute totale en euros utilisée comme base dans le calcul prudentiel"
+      - name: ent_id
+        type: bigint
+        description: "Identifiant de l'entité juridique"
+      - name: baapid
+        type: varchar
+        description: "Référence de l'accord de crédit"
+      - name: calculation_cd
+        type: varchar
+        description: "Code du type de calcul prudentiel appliqué : IRB-A_CORP, IRB-F_CORP ou STD_CORP"
+  - name: counterparty_profile
+    description: "Profil des contreparties corporates - notation interne, agences externes (BdF, Moody's), pays de risque et indicateur de défaut"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        counterparty_id,
+        prty_short_name,
+        prty_long_name,
+        actor_type_cd,
+        rtg_agncy_cd,
+        intrnl_risk_grade_val,
+        monthly_rating_bdf,
+        trnvr_amt,
+        turnover_cur,
+        risk_ctry_cd,
+        resid_ctry_cpy,
+        cntpty_qty,
+        monthly_rating_moodys,
+        basel_cpy_ptf,
+        def_date,
+        closing_date,
+        sme_factor,
+        ent_id,
+        baapid
+      FROM iceberg.bale_iv_raw.counterparty_data_vertical
+    columns:
+      - name: counterparty_id
+        type: varchar
+        description: "Identifiant unique de la contrepartie dans le référentiel CA"
+      - name: prty_short_name
+        type: varchar
+        description: "Nom court de la contrepartie (raison sociale abrégée)"
+      - name: prty_long_name
+        type: varchar
+        description: "Raison sociale complète de la contrepartie"
+      - name: actor_type_cd
+        type: varchar
+        description: "Type d'acteur - valeurs : GE (grande entreprise, CA > 500M EUR), ETI (entreprise taille intermediaire, 50-500M EUR), PME (< 50M EUR, eligible sme_factor 0.7619), TPE, collectivite_locale, etablissement_credit"
+      - name: rtg_agncy_cd
+        type: varchar
+        description: "Code de l'agence de notation externe de référence utilisée pour cette contrepartie"
+      - name: intrnl_risk_grade_val
+        type: varchar
+        description: "Note de risque interne CA - echelle du meilleur au plus risque : A+ A A- B+ B B- C+ C C- D (D = defaut declare au sens Bale IV, correle avec def_date non NULL)"
+      - name: monthly_rating_bdf
+        type: varchar
+        description: "Cotation FIBEN BdF - echelle : 3++ 3+ 3 (investment grade) / 4+ 4 5+ 5 6 (surveille) / 7 8 9 (defaillance probable) / P (incidents de paiement caracterises)"
+      - name: trnvr_amt
+        type: decimal(22,4)
+        description: "Chiffre d'affaires annuel de la contrepartie en devise locale - critère de classification PME"
+      - name: turnover_cur
+        type: varchar
+        description: "Devise du chiffre d'affaires (code ISO 4217, ex : EUR)"
+      - name: risk_ctry_cd
+        type: varchar
+        description: "Code pays du risque prudentiel (pays de l'exposition réglementaire, code ISO 3166-1 alpha-2)"
+      - name: resid_ctry_cpy
+        type: varchar
+        description: "Code pays de résidence fiscale et juridique de la contrepartie"
+      - name: cntpty_qty
+        type: bigint
+        description: "Nombre d'entités économiques consolidées dans ce groupe de contreparties"
+      - name: monthly_rating_moodys
+        type: varchar
+        description: "Notation Moody's - investment grade : Aaa Aa1 Aa2 Aa3 A1 A2 A3 Baa1 Baa2 Baa3 ; speculative : Ba1 Ba2 Ba3 B1 B2 B3 Caa1 ; defaut : Ca C D ; NULL si non notee par Moody's"
+      - name: basel_cpy_ptf
+        type: varchar
+        description: "Portefeuille Bâle de rattachement de la contrepartie : corporate, souverain, etablissement ou clientele_de_detail"
+      - name: def_date
+        type: date
+        description: "Date d'entrée en défaut - NULL si la contrepartie n'est pas en défaut au sens Bâle IV"
+      - name: closing_date
+        type: date
+        description: "Date de clôture réglementaire de l'arrêté"
+      - name: sme_factor
+        type: decimal(7,6)
+        description: "Facteur de soutien PME applicable à la contrepartie (0.7619 si PME éligible, 1.0 sinon)"
+      - name: ent_id
+        type: bigint
+        description: "Identifiant de l'entité juridique CA propriétaire de la relation"
+      - name: baapid
+        type: varchar
+        description: "Référence de l'accord de crédit"
+  - name: corp_mitigant_detail
+    description: "Mitigants de crédit par contrepartie - garanties et sûretés éligibles réduisant l'exposition nette"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        m.mitigant_id,
+        m.mitigant_orignl_euro_amt,
+        m.closing_date,
+        m.ent_id,
+        m.baapid,
+        cm.counterparty_id_fk
+      FROM iceberg.bale_iv_raw.corp_mitigant m
+      JOIN iceberg.bale_iv_raw.corp_counterparty_mitigant cm
+        ON m.mitigant_id = cm.mitigant_id_fk
+        AND m.ent_id = cm.ent_id
+        AND m.baapid = cm.baapid
+    columns:
+      - name: mitigant_id
+        type: varchar
+        description: "Identifiant unique du mitigant de crédit (garantie personnelle, sûreté réelle ou dérivé de crédit)"
+      - name: mitigant_orignl_euro_amt
+        type: decimal(22,4)
+        description: "Montant d'origine du mitigant en euros à la date de constitution"
+      - name: closing_date
+        type: date
+        description: "Date de clôture réglementaire à laquelle le mitigant est valorisé"
+      - name: ent_id
+        type: bigint
+        description: "Identifiant de l'entité juridique CA bénéficiaire du mitigant"
+      - name: baapid
+        type: varchar
+        description: "Référence de l'accord de crédit auquel le mitigant est rattaché"
+      - name: counterparty_id_fk
+        type: varchar
+        description: "Identifiant de la contrepartie fournissant le mitigant (garant ou constituant)"
+  - name: exposure_counterparty_summary
+    description: "Vue consolidée exposition + contrepartie - EAD, rôle, notation interne et statut de défaut par arrêté"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        e.closing_date,
+        e.det_exposure_id,
+        e.ead_amt,
+        e.ead_euro_amt,
+        e.risk_type_cd,
+        e.gross_expo,
+        ec.cpy_role,
+        c.counterparty_id,
+        c.prty_short_name,
+        c.prty_long_name,
+        c.basel_cpy_ptf,
+        c.intrnl_risk_grade_val,
+        c.risk_ctry_cd,
+        c.def_date,
+        e.ent_id,
+        e.baapid
+      FROM iceberg.bale_iv_raw.corp_det_exposure e
+      JOIN iceberg.bale_iv_raw.corp_exposure_counterparty ec
+        ON e.det_exposure_id = ec.det_exposure_id_fk
+        AND e.closing_date = ec.closing_date
+        AND e.ent_id = ec.ent_id
+        AND e.baapid = ec.baapid
+      JOIN iceberg.bale_iv_raw.counterparty_data_vertical c
+        ON ec.counterparty_id_fk = c.counterparty_id
+        AND ec.closing_date = c.closing_date
+        AND ec.ent_id = c.ent_id
+        AND ec.baapid = c.baapid
+    columns:
+      - name: closing_date
+        type: date
+        description: "Date de clôture réglementaire de l'arrêté"
+      - name: det_exposure_id
+        type: varchar
+        description: "Identifiant unique de l'exposition"
+      - name: ead_amt
+        type: decimal(22,4)
+        description: "Exposure at Default en devise locale"
+      - name: ead_euro_amt
+        type: decimal(22,4)
+        description: "Exposure at Default en euros"
+      - name: risk_type_cd
+        type: varchar
+        description: "Type de risque de l'exposition"
+      - name: gross_expo
+        type: decimal(22,4)
+        description: "Exposition brute avant CCF"
+      - name: cpy_role
+        type: varchar
+        description: "Role dans l'exposition - valeurs : emprunteur (debiteur principal, porte le risque de credit), garant (fournit une garantie personnelle ou reelle - mitigant de credit eligible Bale IV)"
+      - name: counterparty_id
+        type: varchar
+        description: "Identifiant de la contrepartie"
+      - name: prty_short_name
+        type: varchar
+        description: "Nom court de la contrepartie"
+      - name: prty_long_name
+        type: varchar
+        description: "Raison sociale complète de la contrepartie"
+      - name: basel_cpy_ptf
+        type: varchar
+        description: "Portefeuille Bâle de la contrepartie"
+      - name: intrnl_risk_grade_val
+        type: varchar
+        description: "Note de risque interne Crédit Agricole de la contrepartie"
+      - name: risk_ctry_cd
+        type: varchar
+        description: "Code pays du risque prudentiel"
+      - name: def_date
+        type: date
+        description: "Date de défaut de la contrepartie - NULL si non en défaut"
+      - name: ent_id
+        type: bigint
+        description: "Identifiant de l'entité juridique"
+      - name: baapid
+        type: varchar
+        description: "Référence de l'accord de crédit"
+  - name: corp_provision_detail
+    description: "Provisions liées aux expositions corporates - EAD et type de risque de l'exposition provisionnée par arrêté"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        p.provision_exposure_id,
+        p.det_exposure_id_fk,
+        p.ent_id,
+        p.baapid,
+        e.closing_date,
+        e.ead_euro_amt,
+        e.risk_type_cd,
+        e.gross_expo
+      FROM iceberg.bale_iv_raw.corp_provision_exposure p
+      JOIN iceberg.bale_iv_raw.corp_det_exposure e
+        ON p.det_exposure_id_fk = e.det_exposure_id
+        AND p.ent_id = e.ent_id
+        AND p.baapid = e.baapid
+    columns:
+      - name: provision_exposure_id
+        type: varchar
+        description: "Identifiant unique de la provision associée à l'exposition"
+      - name: det_exposure_id_fk
+        type: varchar
+        description: "Référence vers l'exposition provisionnée (clé étrangère vers corp_exposure_detail)"
+      - name: ent_id
+        type: bigint
+        description: "Identifiant de l'entité juridique"
+      - name: baapid
+        type: varchar
+        description: "Référence de l'accord de crédit"
+      - name: closing_date
+        type: date
+        description: "Date de clôture réglementaire de l'arrêté (issue de l'exposition)"
+      - name: ead_euro_amt
+        type: decimal(22,4)
+        description: "EAD en euros de l'exposition provisionnée - montant sur lequel la provision est calculée"
+      - name: risk_type_cd
+        type: varchar
+        description: "Type de risque de l'exposition provisionnée"
+      - name: gross_expo
+        type: decimal(22,4)
+        description: "Exposition brute avant CCF de l'exposition provisionnée"
+materializedViews: []
+exportMetadata: {}

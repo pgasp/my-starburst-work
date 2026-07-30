@@ -1,0 +1,233 @@
+{
+  "main": {
+    "id": "7491fb784ce9c650",
+    "type": "split",
+    "children": [
+      {
+        "id": "3ae893ba26ccbf4a",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "7e97a39afc12a34e",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "account/Credit Agricole/CACIB/2026-07-29 - Demo Starburst RADAR CACIB ISAP - Fil Conducteur.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "2026-07-29 - Demo Starburst RADAR CACIB ISAP - Fil Conducteur"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "cbeed01979c021d9",
+    "type": "split",
+    "children": [
+      {
+        "id": "ac5e9e4812290dd9",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "9a12e8a0a7426fd2",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Explorateur de fichiers"
+            }
+          },
+          {
+            "id": "0007829d145dee6c",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Rechercher"
+            }
+          },
+          {
+            "id": "2470241b099efa8d",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Signets"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 209.50390243530273
+  },
+  "right": {
+    "id": "e2973ed78cd9ed4b",
+    "type": "split",
+    "children": [
+      {
+        "id": "88ec7f8eba045c5f",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "ede60776adfff8f3",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "research/sizing/questionnaire-client-en.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Rétrolien pour questionnaire-client-en"
+            }
+          },
+          {
+            "id": "ebabac6799bba1f0",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "account/IMSA/2026-04-14 Point iMSA.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Liens sortants de 2026-04-14 Point iMSA"
+            }
+          },
+          {
+            "id": "0ac63048abc7d2e1",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Mots-clés"
+            }
+          },
+          {
+            "id": "fb5b4ff657140b8b",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "Toutes les propriétés"
+            }
+          },
+          {
+            "id": "e225a04c6e147036",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "account/IMSA/2026-04-14 Point iMSA.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Plan de 2026-04-14 Point iMSA"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Ouvrir le sélecteur rapide": false,
+      "graph:Ouvrir la vue graphique": false,
+      "canvas:Créer une nouvelle toile": false,
+      "daily-notes:Ouvrir la note quotidienne": false,
+      "templates:Insérer le modèle": false,
+      "command-palette:Ouvrir la palette de commandes": false,
+      "bases:Créer une nouvelle base": false
+    }
+  },
+  "active": "7e97a39afc12a34e",
+  "lastOpenFiles": [
+    "dataproduct/Credit Agricole/CACIB/cacib-radar-credit-risk.yaml",
+    "account/IMSA/2026-07-28 - Homerun Update POC Data Virtualisation.md",
+    "account/IMSA/2026-07-28 - Session Installation et Tests Connecteur Informix Natif.md",
+    "account/Partner/Datanexion/~$26-07-28 - Cluster Sizing Recommendation.docx",
+    "account/Partner/Datanexion/2026-07-28 - Cluster Sizing Recommendation.docx",
+    "account/Credit Agricole/CACIB/radar-data-lineage.html",
+    "account/MGEN/MGEN.md",
+    "account/Credit Agricole/CACIB/2026-07-29 - Demo Starburst RADAR CACIB ISAP - Fil Conducteur.md",
+    "dataproduct/Credit Agricole/CACIB/radar-expositions-credit-data.py",
+    "dataproduct/Credit Agricole/CACIB",
+    "account/Credit Agricole/CACIB/2026-07-28 - Call de Préparation Demo Starburst RADAR CACIB ISAP.md",
+    "ONBOARDING.md",
+    "account/BNPP/BNPP.md",
+    "account/BNPP/_context.md",
+    "account/ADP/_context.md",
+    "CLAUDE.md",
+    "todo.md",
+    "account/La Banque Postale/_context.md",
+    "account/La Banque Postale/2026-07-24 - Présentation Starburst LBPAM et La Financière de l'Echiquier.md",
+    "account/La Banque Postale/2026-06-18 La Banque Postale AM <> Starburst.md",
+    "account/BNPP/2026-07-21 - Suivi Dominique - Denodo Fortis Cash Management.md",
+    "account/BNPP/2026-07-22 - Workshop POC AIDA - Connecteur TigerGraph PA3i.md",
+    "account/BNPP/2025-11-24 Point BNPP - Starburst.md",
+    "account/France Travail/Questionnaire Discovery Cloudera — Starburst.docx",
+    "account/France Travail/Questionnaire Discovery Cloudera — Starburst - rempli.docx",
+    "account/Questionnaire Discovery Cloudera — Starburst - rempli.docx",
+    "account/La Banque Postale/2025-11-12 La Banque Postale - Présentation Starburst.md",
+    "weekly/2026-07-23 - Weekly 1:1 Korbi.md",
+    "template/Starburst_Rev_Enterprise_Logo_White.png",
+    "template/Starburst_Logo_Horizontal_RGB.png",
+    "template/Starburst_Logo_Horizontal_Black_RGB.jpg",
+    "account/BNPP/CARDIF/2026-07-22 - Atelier Optimisation Requêtes Starburst Insights.md",
+    "account/Partner/Datanexion.md",
+    "account/Credit Agricole/CACIB/2026-07-22 - Présentation et Hands-on CACIB ISAP.md",
+    "account/France Travail/2026-04-29 Présentation et Démo Starburst.md",
+    "account/IMSA/2026-07-23 - Homerun Update POC Data Virtualisation.md",
+    "account/Credit Agricole/CAGIP/2026-07-22 - Point de Synchro CAGIP Starburst.md",
+    "account/BNPP/_context.md.tmp.57845.1d746634e4e5",
+    "account/Uniko/Uniko Cloud Data Platform - Requirements & Statement of Work.pdf",
+    "research/SAS Migration/Migration_architecture.png",
+    "research/Migration_architecture.png",
+    "Picture 1.png",
+    "Sans titre.canvas",
+    "Sans titre 1.canvas"
+  ]
+}

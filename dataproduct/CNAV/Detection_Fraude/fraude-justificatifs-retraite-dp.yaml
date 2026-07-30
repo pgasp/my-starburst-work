@@ -1,0 +1,561 @@
+apiVersion: v1
+kind: DataProduct
+metadata:
+  name: fraude-justificatifs-retraite
+  catalogName: data_products
+  schemaName: fraude_justificatifs_retraite
+  dataDomainName: "Caisse_National_Assurance"
+  summary: "Détection de fraude sur justificatifs de régularisation de trimestres manquants"
+  description: |
+    ## Overview
+    Ce data product expose les dossiers de régularisation de trimestres soumis par les assurés CNAV, les pièces justificatives associées, et les signaux de fraude détectés. Il permet aux équipes fraude et aux contrôleurs d'identifier les bulletins de salaire suspects, les SIRET fictifs et les patterns de réutilisation de templates.
+
+    ## Business context
+    Les assurés peuvent déposer des bulletins de salaire via le portail de régularisation pour valider des trimestres manquants. Des fraudes ont été détectées : fausses entreprises, SIRET inventés ou invalides, et templates de documents identiques réutilisés dans plusieurs caisses CARSAT. Le croisement avec le référentiel Sirene permet d'identifier les employeurs fictifs.
+
+    ## Business use cases
+    - Identifier les dossiers de régularisation contenant des justificatifs avec des SIRET absents du référentiel Sirene
+    - Détecter les patterns de fraude par template de document réutilisé à travers plusieurs caisses CARSAT
+    - Prioriser les dossiers à contrôler en fonction du score de risque agrégé par dossier
+
+    ## Sample questions for AIDA
+    - Quels dossiers de régularisation présentent des signaux de fraude actifs ce mois-ci ?
+    - Montre-moi les bulletins de salaire suspects avec un SIRET inconnu du référentiel Sirene
+    - Quelles sont les entreprises les plus fréquemment citées dans des dossiers frauduleux ?
+    - Quel est le score de risque moyen par type de signal détecté ?
+    - Combien de dossiers ont plusieurs justificatifs marqués frauduleux sur la même période de régularisation ?
+    - Quelles caisses CARSAT concentrent le plus d'alertes de fraude actives sur les 6 derniers mois ?
+owners:
+  - name: "Direction des Systèmes d'Information"
+    email: "dsi@demo.starburst.io"
+tags:
+  - "fraude"
+  - "retraite"
+  - "public-sector"
+  - "sirene"
+  - "justificatifs"
+  - "cnav"
+sampleQueries:
+  - name: "Dossiers risque eleve ce mois"
+    description: "Dossiers avec signal actif et score >= 70 déposés dans le mois courant"
+    query: |
+      SELECT
+        d.id_dossier,
+        d.nir,
+        d.date_depot,
+        d.caisse_carsat,
+        d.statut,
+        s.type_signal,
+        s.score_risque,
+        s.detail
+      FROM fraude_justificatifs_retraite.signaux_dossiers s
+      JOIN fraude_justificatifs_retraite.dossiers_regularisation d
+        ON s.id_dossier = d.id_dossier
+      WHERE s.alerte_active = true
+        AND s.score_risque >= 70
+        AND d.date_depot >= DATE_TRUNC('month', CURRENT_DATE)
+      ORDER BY s.score_risque DESC
+  - name: "Justificatifs SIRET inconnu Sirene"
+    description: "Bulletins dont le SIRET déclaré est absent du référentiel Sirene"
+    query: |
+      SELECT
+        j.id_justificatif,
+        j.id_dossier,
+        j.employeur_declare,
+        j.siret_declare,
+        j.type_document,
+        j.date_document,
+        j.montant_salaire_brut
+      FROM fraude_justificatifs_retraite.justificatifs_sirene js
+      WHERE js.siret IS NULL
+      ORDER BY js.date_document DESC
+  - name: "Top employeurs frauduleux"
+    description: "Employeurs déclarés classés par nombre de justificatifs frauduleux"
+    query: |
+      SELECT
+        employeur_declare,
+        siret_declare,
+        COUNT(*) AS nb_justificatifs_fraude,
+        COUNT(DISTINCT id_dossier) AS nb_dossiers
+      FROM fraude_justificatifs_retraite.justificatifs
+      WHERE fraude_flag = true
+      GROUP BY employeur_declare, siret_declare
+      ORDER BY nb_justificatifs_fraude DESC
+      LIMIT 20
+  - name: "Score risque par type signal"
+    description: "Score de risque moyen, min et max par catégorie de signal"
+    query: |
+      SELECT
+        type_signal,
+        COUNT(*) AS nb_signaux,
+        AVG(score_risque) AS score_moyen,
+        MIN(score_risque) AS score_min,
+        MAX(score_risque) AS score_max,
+        SUM(CASE WHEN alerte_active = true THEN 1 ELSE 0 END) AS alertes_actives
+      FROM fraude_justificatifs_retraite.signaux_fraude
+      GROUP BY type_signal
+      ORDER BY score_moyen DESC
+  - name: "Templates reutilises cross-CARSAT"
+    description: "Templates détectés dans plusieurs caisses CARSAT (nb_occurrences >= 3)"
+    query: |
+      SELECT
+        template_id,
+        COUNT(*) AS nb_justificatifs,
+        COUNT(DISTINCT id_dossier) AS nb_dossiers,
+        MAX(nb_occurrences_template) AS max_occurrences,
+        COUNT(DISTINCT caisse_carsat) AS nb_caisses
+      FROM fraude_justificatifs_retraite.justificatifs_dossiers
+      WHERE template_id IS NOT NULL
+        AND nb_occurrences_template >= 3
+      GROUP BY template_id
+      ORDER BY nb_caisses DESC, nb_justificatifs DESC
+  - name: "Dossiers avec justificatifs frauduleux"
+    description: "Dossiers ayant plusieurs justificatifs marqués frauduleux sur la même période de régularisation"
+    query: |
+      SELECT
+        j.id_dossier,
+        d.nir,
+        d.periode_debut,
+        d.periode_fin,
+        d.caisse_carsat,
+        COUNT(*) AS nb_justificatifs_fraude,
+        COUNT(DISTINCT j.template_id) AS nb_templates_suspects,
+        MIN(j.date_document) AS date_doc_min,
+        MAX(j.date_document) AS date_doc_max
+      FROM fraude_justificatifs_retraite.justificatifs j
+      JOIN fraude_justificatifs_retraite.dossiers_regularisation d
+        ON j.id_dossier = d.id_dossier
+      WHERE j.fraude_flag = true
+      GROUP BY j.id_dossier, d.nir, d.periode_debut, d.periode_fin, d.caisse_carsat
+      HAVING COUNT(*) > 1
+      ORDER BY nb_justificatifs_fraude DESC
+  - name: "Alertes actives par caisse CARSAT"
+    description: "Caisses CARSAT concentrant le plus d'alertes de fraude actives sur les 6 derniers mois"
+    query: |
+      SELECT
+        d.caisse_carsat,
+        COUNT(DISTINCT s.id_signal) AS nb_alertes_actives,
+        COUNT(DISTINCT s.id_dossier) AS nb_dossiers_concernes,
+        AVG(s.score_risque) AS score_risque_moyen,
+        COUNT(DISTINCT s.type_signal) AS nb_types_signaux
+      FROM fraude_justificatifs_retraite.signaux_dossiers s
+      JOIN fraude_justificatifs_retraite.dossiers_regularisation d
+        ON s.id_dossier = d.id_dossier
+      WHERE s.alerte_active = true
+        AND s.date_detection >= DATE_ADD('month', -6, CURRENT_DATE)
+      GROUP BY d.caisse_carsat
+      ORDER BY nb_alertes_actives DESC
+views:
+  - name: dossiers_regularisation
+    description: "Dossiers de demande de régularisation de trimestres soumis par les assurés via le portail CNAV"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        id_dossier,
+        nir,
+        date_depot,
+        periode_debut,
+        periode_fin,
+        nb_trimestres_demandes,
+        statut,
+        caisse_carsat,
+        date_traitement
+      FROM iceberg.cnav_raw.dossiers_regularisation
+    columns:
+      - name: id_dossier
+        type: varchar
+        description: "Identifiant unique du dossier de régularisation"
+      - name: nir
+        type: varchar
+        description: "Numéro d'Inscription au Répertoire (numéro de sécurité sociale) de l'assuré"
+      - name: date_depot
+        type: date
+        description: "Date de dépôt du dossier de régularisation"
+      - name: periode_debut
+        type: date
+        description: "Début de la période de trimestres manquants à régulariser"
+      - name: periode_fin
+        type: date
+        description: "Fin de la période de trimestres manquants à régulariser"
+      - name: nb_trimestres_demandes
+        type: integer
+        description: "Nombre de trimestres dont la régularisation est demandée dans ce dossier"
+      - name: statut
+        type: varchar
+        description: "Statut du dossier : EN_COURS, VALIDE, REJETE, EN_CONTROLE"
+      - name: caisse_carsat
+        type: varchar
+        description: "Code de la caisse CARSAT régionale traitant le dossier"
+      - name: date_traitement
+        type: date
+        description: "Date de traitement ou de clôture du dossier par la caisse"
+  - name: justificatifs
+    description: "Pièces justificatives (bulletins de salaire, attestations) déposées dans les dossiers de régularisation"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        id_justificatif,
+        id_dossier,
+        type_document,
+        employeur_declare,
+        siret_declare,
+        date_document,
+        montant_salaire_brut,
+        template_id,
+        nb_occurrences_template,
+        fraude_flag
+      FROM iceberg.cnav_raw.justificatifs
+    columns:
+      - name: id_justificatif
+        type: varchar
+        description: "Identifiant unique de la pièce justificative"
+      - name: id_dossier
+        type: varchar
+        description: "Référence au dossier de régularisation auquel appartient ce justificatif"
+      - name: type_document
+        type: varchar
+        description: "Type de pièce : BULLETIN_SALAIRE, ATTESTATION_EMPLOYEUR, CONTRAT_TRAVAIL, AUTRE"
+      - name: employeur_declare
+        type: varchar
+        description: "Nom de l'employeur tel que déclaré sur le justificatif par l'assuré"
+      - name: siret_declare
+        type: varchar
+        description: "Numéro SIRET de l'employeur tel que déclaré sur le justificatif"
+      - name: date_document
+        type: date
+        description: "Date figurant sur la pièce justificative (ex : date du bulletin de salaire)"
+      - name: montant_salaire_brut
+        type: decimal(10,2)
+        description: "Montant du salaire brut figurant sur le bulletin de salaire"
+      - name: template_id
+        type: varchar
+        description: "Identifiant du template de document détecté par analyse forensique (même mise en page réutilisée)"
+      - name: nb_occurrences_template
+        type: integer
+        description: "Nombre de fois où ce template a été détecté dans l'ensemble des caisses CARSAT"
+      - name: fraude_flag
+        type: boolean
+        description: "Indicateur de suspicion de fraude sur ce justificatif (SIRET inconnu, template suspect, incohérence montant)"
+  - name: referentiel_entreprises
+    description: "Référentiel des entreprises françaises issu de la base Sirene (INSEE), utilisé pour valider les SIRET déclarés"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        siret,
+        siren,
+        raison_sociale,
+        code_naf,
+        actif,
+        date_creation,
+        date_fermeture,
+        code_postal
+      FROM postgresql.cnav_raw.referentiel_entreprises
+    columns:
+      - name: siret
+        type: varchar
+        description: "Numéro SIRET de l'établissement (14 chiffres, identifiant unique)"
+      - name: siren
+        type: varchar
+        description: "Numéro SIREN de l'entreprise (9 premiers chiffres du SIRET)"
+      - name: raison_sociale
+        type: varchar
+        description: "Dénomination légale de l'entreprise dans le registre Sirene"
+      - name: code_naf
+        type: varchar
+        description: "Code d'activité principale (NAF/APE) de l'établissement"
+      - name: actif
+        type: boolean
+        description: "Indique si l'établissement est actif (true) ou fermé/radié (false) dans Sirene"
+      - name: date_creation
+        type: date
+        description: "Date de création de l'établissement dans le registre Sirene"
+      - name: date_fermeture
+        type: date
+        description: "Date de fermeture ou de radiation de l'établissement (null si actif)"
+      - name: code_postal
+        type: varchar
+        description: "Code postal du siège de l'établissement"
+  - name: signaux_fraude
+    description: "Alertes et signaux de fraude générés automatiquement sur les dossiers de régularisation suspects"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        id_signal,
+        id_dossier,
+        type_signal,
+        score_risque,
+        date_detection,
+        detail,
+        alerte_active,
+        controleur_assigne,
+        nb_caisses_touchees
+      FROM mysql.cnav_raw.signaux_fraude
+    columns:
+      - name: id_signal
+        type: varchar
+        description: "Identifiant unique du signal de fraude"
+      - name: id_dossier
+        type: varchar
+        description: "Référence au dossier de régularisation ayant déclenché ce signal"
+      - name: type_signal
+        type: varchar
+        description: "Catégorie du signal : SIRET_INCONNU, SIRET_INACTIF, TEMPLATE_REUTILISE, MONTANT_ANORMAL, EMPLOYEUR_FICTIF"
+      - name: score_risque
+        type: integer
+        description: "Score de risque de 0 à 100 attribué au signal (100 = risque maximal de fraude)"
+      - name: date_detection
+        type: date
+        description: "Date à laquelle le signal a été détecté par le système"
+      - name: detail
+        type: varchar
+        description: "Description détaillée du signal détecté (ex : SIRET absent Sirene, template vu N fois)"
+      - name: alerte_active
+        type: boolean
+        description: "Indique si l'alerte est encore active et non traitée par un contrôleur"
+      - name: controleur_assigne
+        type: varchar
+        description: "Identifiant du contrôleur CNAV/CARSAT assigné à l'instruction de ce signal"
+      - name: nb_caisses_touchees
+        type: integer
+        description: "Nombre de caisses CARSAT différentes ayant reçu des justificatifs liés au même pattern"
+  - name: justificatifs_dossiers
+    description: "Vue dénormalisée justificatifs enrichis des informations du dossier de régularisation parent"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.id_justificatif,
+        a.id_dossier,
+        a.type_document,
+        a.employeur_declare,
+        a.siret_declare,
+        a.date_document,
+        a.montant_salaire_brut,
+        a.template_id,
+        a.nb_occurrences_template,
+        a.fraude_flag,
+        b.nir,
+        b.date_depot,
+        b.periode_debut,
+        b.periode_fin,
+        b.nb_trimestres_demandes,
+        b.statut,
+        b.caisse_carsat,
+        b.date_traitement
+      FROM iceberg.cnav_raw.justificatifs a
+      JOIN iceberg.cnav_raw.dossiers_regularisation b
+        ON a.id_dossier = b.id_dossier
+    columns:
+      - name: id_justificatif
+        type: varchar
+        description: "Identifiant unique de la pièce justificative"
+      - name: id_dossier
+        type: varchar
+        description: "Identifiant du dossier de régularisation parent"
+      - name: type_document
+        type: varchar
+        description: "Type de pièce : BULLETIN_SALAIRE, ATTESTATION_EMPLOYEUR, CONTRAT_TRAVAIL, AUTRE"
+      - name: employeur_declare
+        type: varchar
+        description: "Nom de l'employeur tel que déclaré sur le justificatif par l'assuré"
+      - name: siret_declare
+        type: varchar
+        description: "Numéro SIRET de l'employeur tel que déclaré sur le justificatif"
+      - name: date_document
+        type: date
+        description: "Date figurant sur la pièce justificative"
+      - name: montant_salaire_brut
+        type: decimal(10,2)
+        description: "Montant du salaire brut figurant sur le bulletin de salaire"
+      - name: template_id
+        type: varchar
+        description: "Identifiant du template de document détecté par analyse forensique"
+      - name: nb_occurrences_template
+        type: integer
+        description: "Nombre de fois où ce template a été détecté dans l'ensemble des caisses CARSAT"
+      - name: fraude_flag
+        type: boolean
+        description: "Indicateur de suspicion de fraude sur ce justificatif"
+      - name: nir
+        type: varchar
+        description: "Numéro de sécurité sociale de l'assuré (du dossier parent)"
+      - name: date_depot
+        type: date
+        description: "Date de dépôt du dossier de régularisation"
+      - name: periode_debut
+        type: date
+        description: "Début de la période de trimestres manquants à régulariser"
+      - name: periode_fin
+        type: date
+        description: "Fin de la période de trimestres manquants à régulariser"
+      - name: nb_trimestres_demandes
+        type: integer
+        description: "Nombre de trimestres demandés dans le dossier"
+      - name: statut
+        type: varchar
+        description: "Statut du dossier : EN_COURS, VALIDE, REJETE, EN_CONTROLE"
+      - name: caisse_carsat
+        type: varchar
+        description: "Code de la caisse CARSAT régionale traitant le dossier"
+      - name: date_traitement
+        type: date
+        description: "Date de traitement ou de clôture du dossier"
+  - name: justificatifs_sirene
+    description: "Vue dénormalisée justificatifs avec informations Sirene sur l'employeur déclaré (LEFT JOIN pour détecter les SIRET inconnus)"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.id_justificatif,
+        a.id_dossier,
+        a.type_document,
+        a.employeur_declare,
+        a.siret_declare,
+        a.date_document,
+        a.montant_salaire_brut,
+        a.template_id,
+        a.nb_occurrences_template,
+        a.fraude_flag,
+        b.siret,
+        b.siren,
+        b.raison_sociale,
+        b.code_naf,
+        b.actif,
+        b.date_creation,
+        b.date_fermeture,
+        b.code_postal
+      FROM iceberg.cnav_raw.justificatifs a
+      LEFT JOIN postgresql.cnav_raw.referentiel_entreprises b
+        ON a.siret_declare = b.siret
+    columns:
+      - name: id_justificatif
+        type: varchar
+        description: "Identifiant unique de la pièce justificative"
+      - name: id_dossier
+        type: varchar
+        description: "Identifiant du dossier de régularisation parent"
+      - name: type_document
+        type: varchar
+        description: "Type de pièce : BULLETIN_SALAIRE, ATTESTATION_EMPLOYEUR, CONTRAT_TRAVAIL, AUTRE"
+      - name: employeur_declare
+        type: varchar
+        description: "Nom de l'employeur tel que déclaré sur le justificatif"
+      - name: siret_declare
+        type: varchar
+        description: "Numéro SIRET déclaré sur le justificatif"
+      - name: date_document
+        type: date
+        description: "Date figurant sur la pièce justificative"
+      - name: montant_salaire_brut
+        type: decimal(10,2)
+        description: "Montant du salaire brut figurant sur le bulletin de salaire"
+      - name: template_id
+        type: varchar
+        description: "Identifiant du template de document détecté par analyse forensique"
+      - name: nb_occurrences_template
+        type: integer
+        description: "Nombre de fois où ce template a été détecté dans l'ensemble des caisses CARSAT"
+      - name: fraude_flag
+        type: boolean
+        description: "Indicateur de suspicion de fraude sur ce justificatif"
+      - name: siret
+        type: varchar
+        description: "SIRET Sirene correspondant (null si SIRET inconnu du référentiel)"
+      - name: siren
+        type: varchar
+        description: "SIREN de l'entreprise dans Sirene (null si SIRET inconnu)"
+      - name: raison_sociale
+        type: varchar
+        description: "Dénomination légale dans Sirene (null si SIRET inconnu)"
+      - name: code_naf
+        type: varchar
+        description: "Code NAF/APE de l'établissement dans Sirene"
+      - name: actif
+        type: boolean
+        description: "Indique si l'établissement est actif dans Sirene (null si SIRET inconnu)"
+      - name: date_creation
+        type: date
+        description: "Date de création dans Sirene (null si SIRET inconnu)"
+      - name: date_fermeture
+        type: date
+        description: "Date de fermeture dans Sirene (null si SIRET inconnu)"
+      - name: code_postal
+        type: varchar
+        description: "Code postal de l'établissement dans Sirene (null si SIRET inconnu)"
+  - name: signaux_dossiers
+    description: "Vue dénormalisée signaux de fraude enrichis des informations du dossier de régularisation associé"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.id_signal,
+        a.id_dossier,
+        a.type_signal,
+        a.score_risque,
+        a.date_detection,
+        a.detail,
+        a.alerte_active,
+        a.controleur_assigne,
+        a.nb_caisses_touchees,
+        b.nir,
+        b.date_depot,
+        b.periode_debut,
+        b.periode_fin,
+        b.nb_trimestres_demandes,
+        b.statut,
+        b.caisse_carsat,
+        b.date_traitement
+      FROM mysql.cnav_raw.signaux_fraude a
+      JOIN iceberg.cnav_raw.dossiers_regularisation b
+        ON a.id_dossier = b.id_dossier
+    columns:
+      - name: id_signal
+        type: varchar
+        description: "Identifiant unique du signal de fraude"
+      - name: id_dossier
+        type: varchar
+        description: "Identifiant du dossier de régularisation ayant déclenché ce signal"
+      - name: type_signal
+        type: varchar
+        description: "Catégorie du signal : SIRET_INCONNU, SIRET_INACTIF, TEMPLATE_REUTILISE, MONTANT_ANORMAL, EMPLOYEUR_FICTIF"
+      - name: score_risque
+        type: integer
+        description: "Score de risque de 0 à 100 (100 = risque maximal)"
+      - name: date_detection
+        type: date
+        description: "Date à laquelle le signal a été détecté"
+      - name: detail
+        type: varchar
+        description: "Description détaillée du signal détecté"
+      - name: alerte_active
+        type: boolean
+        description: "Indique si l'alerte est encore active et non traitée"
+      - name: controleur_assigne
+        type: varchar
+        description: "Identifiant du contrôleur CNAV/CARSAT assigné"
+      - name: nb_caisses_touchees
+        type: integer
+        description: "Nombre de caisses CARSAT ayant reçu des justificatifs liés au même pattern"
+      - name: nir
+        type: varchar
+        description: "Numéro de sécurité sociale de l'assuré concerné"
+      - name: date_depot
+        type: date
+        description: "Date de dépôt du dossier de régularisation"
+      - name: periode_debut
+        type: date
+        description: "Début de la période de trimestres manquants"
+      - name: periode_fin
+        type: date
+        description: "Fin de la période de trimestres manquants"
+      - name: nb_trimestres_demandes
+        type: integer
+        description: "Nombre de trimestres demandés dans le dossier"
+      - name: statut
+        type: varchar
+        description: "Statut du dossier : EN_COURS, VALIDE, REJETE, EN_CONTROLE"
+      - name: caisse_carsat
+        type: varchar
+        description: "Code de la caisse CARSAT régionale traitant le dossier"
+      - name: date_traitement
+        type: date
+        description: "Date de traitement ou de clôture du dossier"
+materializedViews: []
+exportMetadata: {}

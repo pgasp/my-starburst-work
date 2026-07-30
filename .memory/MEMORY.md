@@ -1,0 +1,40 @@
+# Memory Index
+
+## Comptes actifs
+- [Crédit Agricole](account_credit_agricole.md) — CAGIP + EDFG + CAE + Assurance + CACIB — last_updated: 2026-05-18
+- [BNP Paribas](account_bnpp.md) — ITG + Fresh + Cardif + PA3i + Fortis + BCEF — last_updated: 2026-05-18
+
+## User Profile
+- [Pascal — Identity & Role](user_pascal_profile.md) — Sr. SA Starburst, FSI/Gov South EMEA, 4 AEs (Thierry/Christophe/Vanessa/Vincent), manager Korbi, 16 customers
+
+## Pipeline demo Starburst
+- [Pipeline multi-agent /starburst-demo](project_demo_pipeline.md) — Architecture 4 agents, conventions de nommage, règles SQLAlchemy/YAML, déploiement warpspeed2
+- [Sync repo standalone starburst-demo](project_starburst_demo_standalone_sync.md) — Tout changement sur starburst-demo-* skills → répercuter dans pgasp/starburst-agentic-demo-pipeline
+
+## IMSA
+- [Connecteur Informix — décision no-build](project_imsa_informix_connector.md) — Pas de connecteur Trino dédié tant que POC non concluant ; wrapper v1.8.0 + IBM 4.10.13 suffit
+
+## Projets en cours
+- [France Travail — Sizing 2026-07-22](project_france_travail_sizing.md) — T-shirt L, 15 workers prod, 736 vCPUs licensed, Warp Speed BI (11 NVMe) ; hot data TBC ; artifact HTML publié
+- [Geodis — Move to Galaxy TCO](project_geodis_galaxy_tco.md) — TCO révisé : on-prem $2,387K vs Galaxy $2,034K (+$353K Galaxy) ; PPTX Delio Amato généré
+
+## Références cluster
+- [Skill /starburst-sizing — repo standalone](reference_sizing_skill_repo.md) — https://github.com/pgasp/starburst-sizing-skill — symlink depuis workspace, même pattern que starburst-demo
+- [Starburst POC Toolkit — repo standalone](reference_poc_toolkit_repo.md) — https://github.com/pgasp/starburst-poc-toolkit — povdocument-* + starburst-poc-yaml-config, symlinks workspace
+- [Warpspeed2 — Data Domains](reference_warpspeed2_domains.md) — Liste des domaines disponibles sur warpspeed2 ; `Hôpital Universitaire` pour santé/PMSI (pas `Healthcare`)
+
+## Feedback
+- [PPTX account plan — style visuel](feedback_pptx_visual_style.md) — Blank layout + manual shapes ; palette couleurs, helpers, hiérarchie typo, structure 18 slides
+- [Data Product YAML — champs critiques](feedback_data_product_yaml.md) — catalogName + dataDomainName doivent exister sur le cluster, ne jamais inventer
+- [No hallucination — hard rule](feedback_ai_hallucination.md) — Never invent or fabricate; creativity only within established scope
+- [GitHub workflow — backup only](feedback_github_workflow.md) — Push directly to main on pgasp/my-starburst-work, no PRs ever
+- [Convention — Fiche client <Client>.md](project_account_sheets.md) — À chaque nouveau dossier account/, créer <Client>.md avec SFDC (ARR, dates, lien opp) + liens Drive
+- [Homerun status — always in English](feedback_homerun_language.md) — Homerun statuses must be in English (copied directly into the global presales tool)
+- [Résumés — précision stricte](feedback_summarization_accuracy.md) — Ne jamais inventer lors d'un résumé ; demander des précisions si quelque chose n'est pas clair
+- [Signature email — Pascal uniquement](feedback_email_signature.md) — Ne jamais signer "Pascal & Thierry", toujours "Pascal" seul
+- [Data Product YAML — caracteres speciaux](feedback_starburst_dp_special_chars.md) — Champs name: en ASCII pur uniquement ; em-dashes et accents interdits dans les names
+- [Sizing — RAM worker dérivée du workload](feedback_sizing_ram_formula.md) — Formule non-circulaire ; 64 GB valide pour BI basse concurrence ; override 128 GB pour Ad-hoc/ETL
+- [Slack — brouillon uniquement](feedback_slack_draft_only.md) — Ne jamais envoyer avec slack_send_message ; toujours draft + confirmation explicite avant envoi
+- [Artifact design — charger le skill en premier](feedback_artifact_design_first.md) — Toujours invoquer Skill("artifact-design") AVANT de coder un artifact HTML (correction Pascal 2026-07-23)
+- [Pas de co-auteur Claude dans les commits](feedback_no_coauthor.md) — Ne jamais ajouter Co-Authored-By: Claude dans les messages de commit git
+- [trino-informix — versioning strict](feedback_trino_informix_versioning.md) — Bump pom.xml AVANT chaque build+release ; ne jamais clobber un release existant

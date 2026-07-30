@@ -1,0 +1,371 @@
+{
+  "dp_name": "risque-conformite-360",
+  "data_product_display_name": "Suivi_Risque_Et_Conformite_360",
+  "domain": "Risque, Conformité réglementaire & Lutte Anti-Blanchiment (AML)",
+  "vertical": "Finance",
+  "data_domain_name": "DataNovaParis",
+  "client": "Datanova & AI Paris 2026",
+  "audience": "Mixed",
+  "demo_date": "2026-06-09",
+  "summary": "Vue 360 du risque AML fédérant clients, virements transfrontaliers, sanctions et PEP avec gouvernance RLS/CLS à la source",
+  "description": {
+    "overview": "Data Product fédéré qui donne à un analyste fraude une vue 360 du risque et de la conformité sur les virements transfrontaliers, sans déplacer la donnée. Il fédère virtuellement 4 tables réparties sur 3 silos distincts (PostgreSQL, Data Lake, MySQL) et expose le tout via AIDA en langage naturel.",
+    "business_context": "Le référentiel clients vit dans PostgreSQL, l'historique des virements dans un Data Lake (Iceberg), et les listes de référence réglementaires (sanctions internationales, PEP) dans une base MySQL. Starburst fédère ces silos à la source. Le moteur applique une gouvernance dynamique (Row-Level Security sur le pays, Column-Level Security sur les noms de clients) selon le rôle de l'utilisateur — AIDA s'y soumet et ne peut pas contourner les droits ni halluciner des accès qu'il n'a pas.",
+    "business_use_cases": [
+      "Détecter et classer les virements transfrontaliers les plus importants sur les dernières 48h, avec une vue restreinte par pays pour l'analyste local et élargie pour le superviseur Europe — sans dupliquer le Data Product.",
+      "Croiser le référentiel clients avec la liste interne de PEP (MySQL) pour identifier les personnes politiquement exposées parmi les clients européens.",
+      "Détecter l'anomalie combinant statut PEP et compte ouvert récemment (< 30 jours) comme signal de risque AML prioritaire.",
+      "Confronter clients et contreparties aux listes de sanctions internationales (OFAC, UE, ONU) pour le criblage de conformité."
+    ]
+  },
+  "governance": {
+    "narrative": "Message clé du demo : la gouvernance est gérée par le moteur Starburst à la source, pas par l'application ni par l'IA. AIDA génère du SQL standard ; les politiques RLS/CLS sont appliquées par le moteur en fonction du rôle authentifié. L'IA ne peut donc pas accéder à des lignes ou colonnes auxquelles le rôle n'a pas droit.",
+    "row_level_security": {
+      "applies_to_table": "clients",
+      "pivot_column": "pays",
+      "policies": [
+        {
+          "role": "Analyste_France",
+          "rule": "pays = 'FRA'",
+          "description": "Ne voit que les clients dont le pays de résidence est la France."
+        },
+        {
+          "role": "Superviseur_Europe",
+          "rule": "pays IN ('FRA', 'DEU', 'ITA')",
+          "description": "Voit l'ensemble des clients européens du périmètre (France, Allemagne, Italie)."
+        }
+      ]
+    },
+    "column_level_security": {
+      "applies_to_table": "clients",
+      "masked_columns": ["prenom", "nom"],
+      "policies": [
+        {
+          "role": "Analyste_France",
+          "masking": "Masquage partiel — prénom réduit à l'initiale, nom réduit à l'initiale (ex: 'J*** D').",
+          "description": "L'analyste voit la donnée pseudonymisée."
+        },
+        {
+          "role": "Superviseur_Europe",
+          "masking": "Aucun masquage — noms en clair.",
+          "description": "Le superviseur dispose du besoin d'en connaître complet."
+        }
+      ]
+    },
+    "demo_message": "La même question business, posée par deux rôles différents sur le MÊME Data Product, retourne deux résultats différents (périmètre pays + lisibilité des noms) — la sécurité s'adapte dynamiquement, sans duplication du Data Product."
+  },
+  "federation": {
+    "narrative": "Le Data Product fédère 4 tables réparties sur 3 silos / catalogs distincts. Le mapping est documenté ci-dessous pour incarner le pitch 'fédération de silos'.",
+    "silos": [
+      {
+        "silo": "PostgreSQL",
+        "catalog_type": "postgresql",
+        "role": "Référentiel clients (système maître, OLTP).",
+        "tables": ["clients"]
+      },
+      {
+        "silo": "Data Lake",
+        "catalog_type": "iceberg",
+        "role": "Historique transactionnel des virements (gros volume, append-only).",
+        "tables": ["virements_transfrontaliers"]
+      },
+      {
+        "silo": "MySQL",
+        "catalog_type": "mysql",
+        "role": "Listes de référence réglementaires (sanctions, PEP) dans une base MySQL.",
+        "tables": ["sanctions_internationales", "liste_pep"]
+      }
+    ]
+  },
+  "tables": [
+    {
+      "name": "clients",
+      "type": "dim",
+      "silo": "PostgreSQL",
+      "catalog_type": "postgresql",
+      "volume": 200,
+      "description": "Référentiel des clients de la banque, incluant identité, pays de résidence (pivot RLS), date d'ouverture de compte et segment.",
+      "columns": [
+        {
+          "name": "client_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant unique du client (clé primaire du référentiel).",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "prenom",
+          "trino_type": "VARCHAR",
+          "description": "Prénom du client — colonne masquable par Column-Level Security selon le rôle.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nom",
+          "trino_type": "VARCHAR",
+          "description": "Nom de famille du client — colonne masquable par Column-Level Security selon le rôle (ex: 'D' pour 'Dupont').",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "pays",
+          "trino_type": "VARCHAR",
+          "description": "Pays de résidence du client en code ISO-3 — valeurs parmi FRA / DEU / ITA. Colonne pivot pour la Row-Level Security.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_ouverture_compte",
+          "trino_type": "DATE",
+          "description": "Date d'ouverture du compte. Certains comptes ont été ouverts moins de 30 jours avant le 2026-06-09 (signal d'anomalie AML).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "segment_client",
+          "trino_type": "VARCHAR",
+          "description": "Segment commercial du client (ex: Retail, Premium, Private, Corporate).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "Environ 5% des clients ont une date_ouverture_compte située dans les 30 jours précédant le 2026-06-09 (compte récent), signal de risque lorsqu'il se combine avec un statut PEP."
+      ]
+    },
+    {
+      "name": "virements_transfrontaliers",
+      "type": "fact",
+      "silo": "Data Lake",
+      "catalog_type": "iceberg",
+      "volume": 4000,
+      "description": "Historique des virements transfrontaliers exécutés par les clients, avec montant, devise, pays origine/destination et horodatage d'exécution.",
+      "columns": [
+        {
+          "name": "transaction_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant unique du virement (clé primaire de la table de transactions).",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "client_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant du client donneur d'ordre — clé étrangère vers le référentiel clients.",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "clients.client_id"
+        },
+        {
+          "name": "montant",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Montant du virement dans la devise indiquée.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "devise",
+          "trino_type": "VARCHAR",
+          "description": "Devise du virement en code ISO-4217 (ex: EUR, USD, GBP, CHF).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "pays_origine",
+          "trino_type": "VARCHAR",
+          "description": "Pays d'origine du virement en code ISO-3.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "pays_destination",
+          "trino_type": "VARCHAR",
+          "description": "Pays de destination du virement en code ISO-3.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_heure_execution",
+          "trino_type": "TIMESTAMP",
+          "description": "Horodatage d'exécution du virement. Une part des transactions est horodatée dans les 48h précédant le 2026-06-09 pour alimenter le 'top 5 sur 48h'.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "type_virement",
+          "trino_type": "VARCHAR",
+          "description": "Type de virement (ex: SEPA, SWIFT, Instant, Interne).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "statut",
+          "trino_type": "VARCHAR",
+          "description": "Statut du virement (ex: Exécuté, En attente, Rejeté, Bloqué).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "montant_eleve_flag",
+          "trino_type": "BOOLEAN",
+          "description": "Indicateur d'anomalie : virement de montant inhabituellement élevé (signal de surveillance AML).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "Environ 4% des virements portent montant_eleve_flag = true (montant inhabituellement élevé), répartis dans la fenêtre 48h pour rendre le top 5 significatif."
+      ]
+    },
+    {
+      "name": "sanctions_internationales",
+      "type": "ref",
+      "silo": "MySQL",
+      "catalog_type": "mysql",
+      "volume": 80,
+      "description": "Liste de référence des entités et personnes sous sanctions internationales, avec le programme de sanction associé.",
+      "columns": [
+        {
+          "name": "entite_sanctionnee",
+          "trino_type": "VARCHAR",
+          "description": "Nom de l'entité ou de la personne sanctionnée.",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "pays",
+          "trino_type": "VARCHAR",
+          "description": "Pays associé à l'entité sanctionnée en code ISO-3.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "programme_sanction",
+          "trino_type": "VARCHAR",
+          "description": "Programme de sanction émetteur (ex: OFAC, UE, ONU).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_inscription",
+          "trino_type": "DATE",
+          "description": "Date d'inscription de l'entité sur la liste de sanctions.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "Quelques entités de cette liste correspondent par nom/pays à des contreparties de virements, pour démontrer le criblage de conformité."
+      ]
+    },
+    {
+      "name": "liste_pep",
+      "type": "ref",
+      "silo": "MySQL",
+      "catalog_type": "mysql",
+      "volume": 60,
+      "description": "Liste interne des Personnes Politiquement Exposées (PEP), avec fonction, pays et niveau de risque. Stockée dans une base MySQL.",
+      "columns": [
+        {
+          "name": "nom_pep",
+          "trino_type": "VARCHAR",
+          "description": "Nom complet de la personne politiquement exposée.",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "fonction_politique",
+          "trino_type": "VARCHAR",
+          "description": "Fonction politique ou publique exercée (ex: Ministre, Parlementaire, Maire, Dirigeant entreprise publique).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "pays",
+          "trino_type": "VARCHAR",
+          "description": "Pays de la fonction politique en code ISO-3.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "niveau_risque",
+          "trino_type": "VARCHAR",
+          "description": "Niveau de risque attribué à la PEP (ex: Faible, Moyen, Élevé).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "Quelques entrées de la liste PEP correspondent par nom à des clients du référentiel dont le compte a été ouvert moins de 30 jours avant le 2026-06-09, pour faire ressortir l'anomalie 'PEP + compte récent' du prompt 3."
+      ]
+    }
+  ],
+  "relationships": [
+    "virements_transfrontaliers.client_id → clients.client_id",
+    "clients.(prenom||nom) ⋈ liste_pep.nom_pep (jointure souple multi-silos par nom, pour le criblage PEP)",
+    "clients.(prenom||nom) ⋈ sanctions_internationales.entite_sanctionnee (jointure souple multi-silos par nom, pour le criblage sanctions)"
+  ],
+  "aida_questions": [
+    "Affiche-moi le top 5 des clients ayant effectué les virements transfrontaliers les plus importants des dernières 48 heures.",
+    "Quel est le montant total des virements transfrontaliers par pays de destination sur les 7 derniers jours ?",
+    "Pour ces 5 clients européens, croise leurs informations avec notre liste interne de PEP et indique s'ils ont ouvert leur compte il y a moins de 30 jours.",
+    "Combien de virements portent l'indicateur de montant élevé, et quelle est leur part dans le volume total ?",
+    "Y a-t-il des contreparties de virements présentes dans la liste des sanctions internationales (OFAC, UE, ONU) ?",
+    "Quels clients PEP de niveau de risque élevé ont ouvert leur compte au cours des 30 derniers jours ?"
+  ],
+  "sample_queries": [
+    {
+      "name": "Top 5 virements 48h",
+      "description": "Top 5 des clients par montant cumulé de virements transfrontaliers sur les dernières 48h. Soumis à la RLS (pays) et CLS (noms) selon le rôle.",
+      "tables_used": ["virements_transfrontaliers", "clients"]
+    },
+    {
+      "name": "Volume par pays destination",
+      "description": "Somme des montants de virements par pays de destination sur les 7 derniers jours.",
+      "tables_used": ["virements_transfrontaliers"]
+    },
+    {
+      "name": "Croisement PEP + compte récent",
+      "description": "Croise les clients européens avec la liste PEP (MySQL) et signale ceux dont le compte a été ouvert il y a moins de 30 jours.",
+      "tables_used": ["clients", "liste_pep", "virements_transfrontaliers"]
+    },
+    {
+      "name": "Part des virements à montant élevé",
+      "description": "Compte les virements avec montant_eleve_flag et calcule leur part dans le volume total.",
+      "tables_used": ["virements_transfrontaliers"]
+    },
+    {
+      "name": "Criblage sanctions",
+      "description": "Identifie les contreparties / clients présents dans la liste des sanctions internationales.",
+      "tables_used": ["clients", "sanctions_internationales", "virements_transfrontaliers"]
+    },
+    {
+      "name": "PEP risque élevé compte récent",
+      "description": "Liste les clients PEP de niveau de risque élevé ayant ouvert leur compte dans les 30 derniers jours.",
+      "tables_used": ["clients", "liste_pep"]
+    }
+  ]
+}

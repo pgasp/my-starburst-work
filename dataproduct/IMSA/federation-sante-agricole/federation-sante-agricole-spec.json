@@ -1,0 +1,422 @@
+{
+  "dp_name": "federation-sante-agricole",
+  "domain": "Protection sociale agricole — Fédération multi-sources",
+  "vertical": "Protection sociale / Assurance maladie",
+  "data_domain_name": "Healthcare",
+  "client": "iMSA — Mutualité Sociale Agricole",
+  "audience": "DSI + Équipe data",
+  "summary": "Fédération live Informix/Oracle/PostgreSQL/Hive — cotisations, remboursements et profil actuariel MSA sans ETL",
+  "description": {
+    "overview": "Ce data product fédère en temps réel les données cotisants (Informix), remboursements santé (Oracle), référentiel adhérents (PostgreSQL) et profils actuariels (CDP/Hive) via une requête SQL unique sans pipeline ETL. Il permet à la DSI et aux équipes data iMSA de piloter la consommation santé, les anomalies de remboursement et le risque actuariel sur l'ensemble du portefeuille adhérents. La fédération Starburst répond en quelques secondes à des questions qui nécessitaient auparavant des jours de traitement inter-systèmes.",
+    "business_context": "Les données MSA sont historiquement silotées dans 4 systèmes hétérogènes : Informix (cotisations legacy), Oracle (gestion prestations santé), PostgreSQL (référentiel adhérents actifs) et CDP/Hive (analytics actuarielles). Starburst virtualise ces 4 sources en un accès SQL unifié sans duplication ni ETL, démontrant un avantage direct face aux solutions Denodo et Trino standalone dans le cadre du POC.",
+    "business_use_cases": [
+      "Détection des anomalies de remboursement croisées avec le profil de risque actuariel en temps réel",
+      "Pilotage des cotisations vs consommation santé par région agricole et type d'exploitation",
+      "Requête fédérée live : JOIN entre 4 sources hétérogènes en moins de 5 secondes sans ETL"
+    ]
+  },
+  "tables": [
+    {
+      "name": "adherent",
+      "type": "dim",
+      "volume": 100,
+      "description": "Référentiel des adhérents actifs iMSA — source PostgreSQL",
+      "columns": [
+        {
+          "name": "adherent_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant unique adhérent MSA",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nom_usage",
+          "trino_type": "VARCHAR",
+          "description": "Nom de famille de l'adhérent",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "prenom",
+          "trino_type": "VARCHAR",
+          "description": "Prénom de l'adhérent",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "code_nir",
+          "trino_type": "VARCHAR",
+          "description": "Numéro de sécurité sociale (NIR) sur 13 chiffres — identifiant régime obligatoire",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "region_agricole",
+          "trino_type": "VARCHAR",
+          "description": "Région agricole de rattachement MSA (ex: Bretagne, Occitanie, Grand Est, Nouvelle-Aquitaine)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "type_exploitation",
+          "trino_type": "VARCHAR",
+          "description": "Type d'activité agricole : eleveur, cerealier, viticulteur, maraicher, salarie_agricole",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_adhesion",
+          "trino_type": "DATE",
+          "description": "Date d'entrée dans le régime MSA",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "statut_actif",
+          "trino_type": "BOOLEAN",
+          "description": "Indique si l'adhérent est en situation active au régime MSA",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "name": "profil_actuariel",
+      "type": "ref",
+      "volume": 100,
+      "description": "Profil de risque actuariel par adhérent calculé sur CDP/Hive — source analytics",
+      "columns": [
+        {
+          "name": "adherent_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant adhérent MSA — clé de jointure avec le référentiel adhérents",
+          "is_pk": true,
+          "is_fk": true,
+          "fk_ref": "adherent.adherent_id"
+        },
+        {
+          "name": "score_risque_sante",
+          "trino_type": "INTEGER",
+          "description": "Score de risque santé actuariel de 0 à 100 (100 = risque maximal de consommation)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "cout_previsionnel_annuel",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Coût annuel prévisionnel des remboursements en euros, calculé par modèle actuariel",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "segment_risque",
+          "trino_type": "VARCHAR",
+          "description": "Segment de risque actuariel : faible, moyen, eleve, tres_eleve",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "annee_reference",
+          "trino_type": "INTEGER",
+          "description": "Année de référence du calcul actuariel",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_calcul",
+          "trino_type": "DATE",
+          "description": "Date de dernière mise à jour du profil actuariel",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "name": "remboursement_sante",
+      "type": "fact",
+      "volume": 3000,
+      "description": "Prestations de santé remboursées aux adhérents iMSA — source Oracle",
+      "columns": [
+        {
+          "name": "remboursement_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant unique de l'acte de remboursement",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "adherent_id",
+          "trino_type": "VARCHAR",
+          "description": "Référence adhérent MSA — jointure avec le référentiel adhérents",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "adherent.adherent_id"
+        },
+        {
+          "name": "date_soin",
+          "trino_type": "DATE",
+          "description": "Date de réalisation de l'acte médical",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_remboursement",
+          "trino_type": "DATE",
+          "description": "Date de versement du remboursement à l'adhérent",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "acte_code",
+          "trino_type": "VARCHAR",
+          "description": "Code acte médical selon nomenclature CCAM ou NGAP",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "type_soin",
+          "trino_type": "VARCHAR",
+          "description": "Catégorie de soin : consultation, hospitalisation, medicament, specialiste, dentaire, optique",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "montant_total_acte",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Montant total de l'acte médical facturé en euros",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "montant_rembourse",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Montant effectivement remboursé par la MSA en euros",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "taux_remboursement",
+          "trino_type": "DOUBLE",
+          "description": "Taux de remboursement appliqué, entre 0.0 et 1.0",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "region_agricole",
+          "trino_type": "VARCHAR",
+          "description": "Région agricole de l'adhérent — dénormalisée pour filtrage RLS et analyse géographique",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "anomalie_remboursement",
+          "trino_type": "BOOLEAN",
+          "description": "Indicateur d'anomalie sur ce remboursement : taux anormal, doublon ou montant hors norme",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "anomalie_remboursement à 4% des lignes — remboursement avec taux anormal, montant hors norme ou acte en doublon (maps to column anomalie_remboursement)"
+      ]
+    },
+    {
+      "name": "cotisation_historique",
+      "type": "fact",
+      "volume": 2000,
+      "description": "Historique des cotisations MSA par adhérent et par trimestre — source Informix",
+      "columns": [
+        {
+          "name": "cotisation_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant unique de la ligne de cotisation",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "adherent_id",
+          "trino_type": "VARCHAR",
+          "description": "Référence adhérent MSA — jointure avec le référentiel adhérents",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "adherent.adherent_id"
+        },
+        {
+          "name": "date_debut_periode",
+          "trino_type": "DATE",
+          "description": "Date de début de la période de cotisation (premier jour du trimestre)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "annee_cotisation",
+          "trino_type": "INTEGER",
+          "description": "Année de la période de cotisation",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "trimestre",
+          "trino_type": "INTEGER",
+          "description": "Trimestre de cotisation : 1, 2, 3 ou 4",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "montant_cotise",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Montant de cotisation versé en euros pour ce trimestre",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "classe_cotisation",
+          "trino_type": "VARCHAR",
+          "description": "Classe de cotisation MSA : CHEF_EXPLOIT, CONJOINT_COLLAB, SALARIE_AGRI, AIDE_FAMILIAL",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "regime_code",
+          "trino_type": "VARCHAR",
+          "description": "Code régime agricole : AGRI_NON_SAL, SALARIE_AGRI, CHEF_FAMILLE",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nb_jours_cotises",
+          "trino_type": "INTEGER",
+          "description": "Nombre de jours cotisés sur le trimestre",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "region_agricole",
+          "trino_type": "VARCHAR",
+          "description": "Région agricole de l'adhérent — dénormalisée pour filtrage RLS et analyse régionale",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "ecart_cotisation_flag",
+          "trino_type": "BOOLEAN",
+          "description": "Indicateur d'écart anormal entre cotisation attendue et cotisation versée selon la classe",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "ecart_cotisation_flag à 3% des lignes — cotisation versée significativement inférieure ou supérieure au montant attendu selon la classe de cotisation (maps to column ecart_cotisation_flag)"
+      ]
+    }
+  ],
+  "relationships": [
+    "remboursement_sante.adherent_id → adherent.adherent_id",
+    "cotisation_historique.adherent_id → adherent.adherent_id",
+    "profil_actuariel.adherent_id → adherent.adherent_id"
+  ],
+  "aida_questions": [
+    "Quels adhérents ont des remboursements anormaux cette année, et quel est leur score de risque actuariel ?",
+    "Quel est le montant total remboursé par type de soin et par région agricole en 2025 ?",
+    "Quels adhérents du segment risque 'eleve' ont cotisé moins de 90 jours sur le dernier trimestre ?",
+    "Quelle est la tendance trimestrielle des cotisations par classe de cotisation sur les 3 dernières années ?",
+    "Pour quels adhérents le coût prévisionnel actuariel dépasse-t-il de plus de 20% leurs remboursements réels cumulés ?",
+    "Combien d'adhérents actifs présentent simultanément une anomalie de remboursement et un score de risque supérieur à 70 ?"
+  ],
+  "sample_queries": [
+    {
+      "name": "Requête fédérée 4 sources",
+      "description": "JOIN live entre Informix + Oracle + PostgreSQL + Hive : cotisations, remboursements, profil actuariel et statut adhérent en une seule requête sans ETL",
+      "tables_used": ["adherent", "cotisation_historique", "remboursement_sante", "profil_actuariel"]
+    },
+    {
+      "name": "Anomalies croisées risque-remboursement",
+      "description": "Adhérents avec anomalie de remboursement ET score de risque élevé — détection multi-source en temps réel",
+      "tables_used": ["remboursement_sante", "profil_actuariel", "adherent"]
+    },
+    {
+      "name": "Pilotage cotisations vs consommation",
+      "description": "Ratio montant cotisé vs montant remboursé par région agricole et type d'exploitation",
+      "tables_used": ["cotisation_historique", "remboursement_sante", "adherent"]
+    },
+    {
+      "name": "Top adhérents à risque actuariel",
+      "description": "Top 10 adhérents par coût prévisionnel avec historique cotisations et remboursements réels",
+      "tables_used": ["profil_actuariel", "adherent", "remboursement_sante", "cotisation_historique"]
+    }
+  ],
+  "rls_column": "region_agricole",
+  "sensitive_columns": [
+    {
+      "name": "code_nir",
+      "type": "id",
+      "mask": "prefix",
+      "trino_type": "VARCHAR"
+    },
+    {
+      "name": "montant_rembourse",
+      "type": "amount",
+      "mask": "range",
+      "trino_type": "DECIMAL(10,2)"
+    },
+    {
+      "name": "montant_total_acte",
+      "type": "amount",
+      "mask": "range",
+      "trino_type": "DECIMAL(10,2)"
+    },
+    {
+      "name": "montant_cotise",
+      "type": "amount",
+      "mask": "range",
+      "trino_type": "DECIMAL(10,2)"
+    },
+    {
+      "name": "cout_previsionnel_annuel",
+      "type": "amount",
+      "mask": "range",
+      "trino_type": "DECIMAL(10,2)"
+    },
+    {
+      "name": "score_risque_sante",
+      "type": "score",
+      "mask": "round",
+      "trino_type": "INTEGER"
+    }
+  ]
+}

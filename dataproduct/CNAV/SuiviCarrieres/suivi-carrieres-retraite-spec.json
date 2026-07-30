@@ -1,0 +1,318 @@
+{
+  "dp_name": "suivi-carrieres-retraite",
+  "domain": "Gestion des droits retraite",
+  "vertical": "Public Sector",
+  "data_domain_name": "Public Sector",
+  "client": "CNAV",
+  "audience": "DSI",
+  "summary": "Reconstitution et pilotage des droits retraite par fédération multi-sources (CNAV, MSA, AGIRC-ARRCO, DSN).",
+  "description": {
+    "overview": "Ce data product centralise les périodes de carrière de chaque assuré issues de l'ensemble des régimes déclarants, et les flux DSN reçus des employeurs. Il permet de piloter la complétude des carrières, de détecter les trous et incohérences bloquant la liquidation, et de surveiller la qualité des flux entrants.",
+    "business_context": "Les données proviennent de 4 sources hétérogènes fédérées via Starburst : le relevé de carrière CNAV, les déclarations MSA (agricole), les relevés AGIRC-ARRCO (complémentaire), et les DSN employeurs. La fédération sans mouvement de données est le cœur de la valeur Starburst ici.",
+    "business_use_cases": [
+      "Calcul du taux de complétude de carrière par assuré toutes sources confondues",
+      "Détection des assurés avec trous ou incohérences de carrière bloquant la liquidation",
+      "Pilotage de la volumétrie et qualité des flux DSN par employeur et par régime"
+    ]
+  },
+  "tables": [
+    {
+      "name": "assure",
+      "type": "dim",
+      "volume": 150,
+      "description": "Référentiel des assurés sociaux : identité, département de naissance, statut de carrière globale.",
+      "columns": [
+        {
+          "name": "assure_id",
+          "trino_type": "INTEGER",
+          "description": "Identifiant technique interne de l'assuré",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nir_partiel",
+          "trino_type": "VARCHAR",
+          "description": "NIR partiel de l'assuré (6 premiers chiffres, anonymisé pour le demo)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "annee_naissance",
+          "trino_type": "INTEGER",
+          "description": "Année de naissance de l'assuré",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "departement_naissance",
+          "trino_type": "VARCHAR",
+          "description": "Code département de naissance (01–976)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_debut_carriere",
+          "trino_type": "DATE",
+          "description": "Date de début de la première période de carrière connue",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nb_trimestres_attendus",
+          "trino_type": "INTEGER",
+          "description": "Nombre de trimestres théoriquement attendus selon l'année de naissance (taux plein)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "statut_liquidation",
+          "trino_type": "VARCHAR",
+          "description": "Statut de la demande de liquidation : EN_COURS, LIQUIDEE, BLOQUEE, NON_DEMANDEE",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "name": "periode_carriere",
+      "type": "fact",
+      "volume": 4000,
+      "description": "Chaque ligne représente une période d'activité d'un assuré déclarée par un régime source (CNAV, MSA, AGIRC-ARRCO, DSN).",
+      "columns": [
+        {
+          "name": "periode_id",
+          "trino_type": "INTEGER",
+          "description": "Identifiant unique de la période de carrière",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "assure_id",
+          "trino_type": "INTEGER",
+          "description": "Référence à l'assuré concerné",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "assure.assure_id"
+        },
+        {
+          "name": "source_regime",
+          "trino_type": "VARCHAR",
+          "description": "Régime déclarant la période : CNAV, MSA, AGIRC-ARRCO, DSN",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_debut_periode",
+          "trino_type": "DATE",
+          "description": "Date de début de la période d'activité déclarée",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_fin_periode",
+          "trino_type": "DATE",
+          "description": "Date de fin de la période d'activité déclarée",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nb_trimestres_valides",
+          "trino_type": "INTEGER",
+          "description": "Nombre de trimestres validés sur cette période",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "salaire_annuel_brut",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Salaire annuel brut déclaré sur la période (en euros)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "points_retraite",
+          "trino_type": "DOUBLE",
+          "description": "Points retraite complémentaire acquis sur la période (AGIRC-ARRCO)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "trou_carriere_flag",
+          "trino_type": "BOOLEAN",
+          "description": "Vrai si cette période présente un trou non justifié par rapport à la période précédente du même assuré",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "incoherence_flag",
+          "trino_type": "BOOLEAN",
+          "description": "Vrai si la période présente une incohérence inter-régimes (chevauchement, salaire aberrant, trimestres en double)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "annee_declaration",
+          "trino_type": "INTEGER",
+          "description": "Année de déclaration de la période par le régime source",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "trou_carriere_flag à 6% des périodes — période avec gap temporel non justifié par rapport à la précédente",
+        "incoherence_flag à 4% des périodes — chevauchement entre régimes ou trimestres déclarés en double"
+      ]
+    },
+    {
+      "name": "flux_dsn",
+      "type": "fact",
+      "volume": 2500,
+      "description": "Chaque ligne représente un flux DSN mensuel soumis par un employeur pour un régime donné, avec indicateurs de volumétrie et de qualité.",
+      "columns": [
+        {
+          "name": "flux_id",
+          "trino_type": "INTEGER",
+          "description": "Identifiant unique du flux DSN",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "siret_employeur",
+          "trino_type": "VARCHAR",
+          "description": "SIRET de l'employeur émetteur du flux DSN (14 chiffres)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "regime_destinataire",
+          "trino_type": "VARCHAR",
+          "description": "Régime destinataire du flux : CNAV, MSA, AGIRC-ARRCO",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "mois_declaration",
+          "trino_type": "DATE",
+          "description": "Mois de déclaration du flux DSN (premier jour du mois)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nb_salaries_declares",
+          "trino_type": "INTEGER",
+          "description": "Nombre de salariés couverts par ce flux DSN",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nb_lignes_recues",
+          "trino_type": "INTEGER",
+          "description": "Nombre total de lignes reçues dans le flux",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nb_lignes_en_erreur",
+          "trino_type": "INTEGER",
+          "description": "Nombre de lignes en erreur de validation dans le flux",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "taux_erreur",
+          "trino_type": "DOUBLE",
+          "description": "Taux d'erreur du flux = nb_lignes_en_erreur / nb_lignes_recues (entre 0 et 1)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "delai_depot_jours",
+          "trino_type": "INTEGER",
+          "description": "Délai de dépôt en jours par rapport à la date limite réglementaire",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "flux_hors_delai_flag",
+          "trino_type": "BOOLEAN",
+          "description": "Vrai si le flux a été déposé après la date limite réglementaire",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "flux_qualite_insuffisante_flag",
+          "trino_type": "BOOLEAN",
+          "description": "Vrai si le taux d'erreur du flux dépasse le seuil de 5% de lignes en erreur",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "flux_hors_delai_flag à 5% des flux — dépôt après la date limite réglementaire mensuelle",
+        "flux_qualite_insuffisante_flag à 3% des flux — taux d'erreur > 5% sur les lignes du flux"
+      ]
+    }
+  ],
+  "relationships": [
+    "periode_carriere.assure_id → assure.assure_id"
+  ],
+  "aida_questions": [
+    "Quel est le taux de complétude de carrière moyen par régime source (CNAV, MSA, AGIRC-ARRCO, DSN) ?",
+    "Quels assurés ont le plus grand nombre de trous de carrière non justifiés, et quel est leur statut de liquidation ?",
+    "Combien d'assurés présentent à la fois un trou de carrière et une incohérence inter-régimes, bloquant potentiellement leur liquidation ?",
+    "Quelle est la volumétrie des flux DSN reçus ce mois-ci par régime destinataire, et quel est le taux d'erreur moyen ?",
+    "Quels employeurs (SIRET) ont soumis des flux DSN avec un taux d'erreur supérieur à 5% ce trimestre ?",
+    "Quelle est l'évolution mensuelle du nombre de périodes de carrière déclarées par source sur les 24 derniers mois ?"
+  ],
+  "sample_queries": [
+    {
+      "name": "Complétude carrière par régime",
+      "description": "Calcule pour chaque régime source le nombre total de trimestres validés et le nombre d'assurés couverts",
+      "tables_used": ["periode_carriere", "assure"]
+    },
+    {
+      "name": "Assurés à risque de blocage",
+      "description": "Liste les assurés avec au moins 1 trou et 1 incohérence, triés par nombre de trimestres manquants",
+      "tables_used": ["periode_carriere", "assure"]
+    },
+    {
+      "name": "Qualité flux DSN du mois",
+      "description": "Agrège par régime la volumétrie et le taux d'erreur moyen des flux DSN du mois courant",
+      "tables_used": ["flux_dsn"]
+    },
+    {
+      "name": "Top 10 employeurs en erreur DSN",
+      "description": "Classe les 10 employeurs avec le plus fort taux d'erreur DSN sur le trimestre",
+      "tables_used": ["flux_dsn"]
+    }
+  ]
+}

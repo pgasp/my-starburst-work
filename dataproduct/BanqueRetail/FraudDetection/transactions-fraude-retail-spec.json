@@ -1,0 +1,359 @@
+{
+  "dp_name": "transactions-fraude-retail",
+  "domain": "Finance / Banque Retail",
+  "vertical": "Finance",
+  "data_domain_name": "Finance",
+  "client": "Banque Retail (demo générique)",
+  "audience": "DSI + Responsable Risques / Conformité",
+  "summary": "Détection de fraude multi-sources : transactions core banking, sessions digitales, KYC et alertes externes.",
+  "description": {
+    "overview": "Ce data product centralise les signaux de fraude issus de quatre sources distinctes : le core banking (transactions), les logs digitaux (sessions web/mobile), le référentiel KYC/CRM (profil client) et les alertes de fraude externes (listes noires, signalements interbancaires). Il permet une vision 360° du risque fraude par client, canal et type d'incident.",
+    "business_context": "Les données proviennent de systèmes hétérogènes : CBS (core banking system), gateway API mobile/web, CRM onboarding KYC, et flux externes (ACPR, réseau interbancaire). Le problème central est l'incapacité à corréler ces sources en temps quasi-réel pour déclencher des alertes précoces.",
+    "business_use_cases": [
+      "Identification en quasi-temps réel des transactions à risque élevé pour blocage préventif",
+      "Analyse comportementale des sessions digitales pour détecter les prises de contrôle de compte",
+      "Pilotage de l'exposition financière aux fraudes par canal, segment client et type d'alerte"
+    ]
+  },
+  "tables": [
+    {
+      "name": "transaction",
+      "type": "fact",
+      "volume": 5000,
+      "description": "Enregistrement de chaque transaction bancaire issue du core banking, avec score de risque et flag de fraude détectée.",
+      "columns": [
+        {
+          "name": "transaction_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant unique de la transaction",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "client_id",
+          "trino_type": "VARCHAR",
+          "description": "Référence client — jointure avec la table client (CRM/KYC)",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "client.client_id"
+        },
+        {
+          "name": "type_alerte_id",
+          "trino_type": "INTEGER",
+          "description": "Référence au type d'alerte externe ayant déclenché une vérification",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "alerte_fraude_externe.alerte_id"
+        },
+        {
+          "name": "date_transaction",
+          "trino_type": "TIMESTAMP",
+          "description": "Horodatage de la transaction au niveau de la seconde",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "montant",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Montant de la transaction en euros",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "canal",
+          "trino_type": "VARCHAR",
+          "description": "Canal de la transaction : WEB, MOBILE, AGENCE, ATM, VIREMENT",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "pays_destination",
+          "trino_type": "VARCHAR",
+          "description": "Pays de destination des fonds (code ISO 3166)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "score_risque",
+          "trino_type": "DOUBLE",
+          "description": "Score de risque fraude calculé par le moteur de règles (0.0 à 1.0)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "fraude_flag",
+          "trino_type": "BOOLEAN",
+          "description": "Indique si la transaction a été identifiée comme frauduleuse (taux ~5%)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "statut_transaction",
+          "trino_type": "VARCHAR",
+          "description": "Statut de traitement : VALIDEE, BLOQUEE, EN_COURS, ANNULEE",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "fraude_flag = TRUE à ~5% des transactions ; corrélé avec score_risque > 0.75 et pays_destination hors zone SEPA"
+      ]
+    },
+    {
+      "name": "session_digitale",
+      "type": "fact",
+      "volume": 3500,
+      "description": "Log de chaque session web ou mobile client, avec indicateurs comportementaux et flag d'anomalie.",
+      "columns": [
+        {
+          "name": "session_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant unique de la session",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "client_id",
+          "trino_type": "VARCHAR",
+          "description": "Référence client — jointure avec la table client (CRM/KYC)",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "client.client_id"
+        },
+        {
+          "name": "date_session",
+          "trino_type": "TIMESTAMP",
+          "description": "Horodatage de début de session",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "canal_digital",
+          "trino_type": "VARCHAR",
+          "description": "Canal digital utilisé : WEB, MOBILE_IOS, MOBILE_ANDROID",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "duree_session",
+          "trino_type": "INTEGER",
+          "description": "Durée de la session en secondes",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nb_tentatives_connexion",
+          "trino_type": "INTEGER",
+          "description": "Nombre de tentatives de connexion lors de cette session",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "ip_pays",
+          "trino_type": "VARCHAR",
+          "description": "Pays de l'adresse IP de connexion (code ISO 3166)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nb_actions",
+          "trino_type": "INTEGER",
+          "description": "Nombre d'actions effectuées pendant la session (clics, navigations)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "transaction_declenchee",
+          "trino_type": "BOOLEAN",
+          "description": "Indique si une transaction a été initiée pendant cette session",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "anomalie_comportement",
+          "trino_type": "BOOLEAN",
+          "description": "Flag d'anomalie comportementale détectée par le moteur ML (taux ~3%) : IP inhabituelle, vitesse navigation anormale, tentatives multiples",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "anomalie_comportement = TRUE à ~3% des sessions ; corrélé avec nb_tentatives_connexion > 3 ou ip_pays différent du pays_residence du client"
+      ]
+    },
+    {
+      "name": "client",
+      "type": "dim",
+      "volume": 500,
+      "description": "Référentiel client issu du CRM et du processus KYC, incluant le profil de risque et le segment commercial.",
+      "columns": [
+        {
+          "name": "client_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant unique client — clé primaire du référentiel",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "segment",
+          "trino_type": "VARCHAR",
+          "description": "Segment commercial : PARTICULIER, PROFESSIONNEL, PREMIUM, PRIVE",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "pays_residence",
+          "trino_type": "VARCHAR",
+          "description": "Pays de résidence déclaré lors du KYC (code ISO 3166)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "statut_kyc",
+          "trino_type": "VARCHAR",
+          "description": "Statut du dossier KYC : VALIDE, EN_COURS, EXPIRE, SUSPENDU",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_onboarding",
+          "trino_type": "DATE",
+          "description": "Date d'entrée en relation avec la banque",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "score_risque_client",
+          "trino_type": "DOUBLE",
+          "description": "Score de risque KYC global du client (0.0 à 1.0)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "agence_code",
+          "trino_type": "VARCHAR",
+          "description": "Code de l'agence gestionnaire du client",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "name": "alerte_fraude_externe",
+      "type": "ref",
+      "volume": 80,
+      "description": "Référentiel des types d'alertes externes (ACPR, signalements interbancaires, listes noires) utilisées pour scorer les transactions.",
+      "columns": [
+        {
+          "name": "alerte_id",
+          "trino_type": "INTEGER",
+          "description": "Identifiant unique du type d'alerte externe",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "type_alerte",
+          "trino_type": "VARCHAR",
+          "description": "Catégorie d'alerte : LISTE_NOIRE, SIGNALEMENT_BANCAIRE, ALERTE_ACPR, FRAUDE_CARTE, PHISHING",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "source_externe",
+          "trino_type": "VARCHAR",
+          "description": "Organisme source de l'alerte : ACPR, TRACFIN, VISA, MASTERCARD, FBF",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "niveau_criticite",
+          "trino_type": "VARCHAR",
+          "description": "Niveau de criticité de l'alerte : FAIBLE, MOYEN, ELEVE, CRITIQUE",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "impact_financier_moyen",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Montant moyen de perte constatée pour ce type d'alerte, en euros",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_mise_a_jour",
+          "trino_type": "DATE",
+          "description": "Date de dernière mise à jour de cette entrée dans le référentiel",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": []
+    }
+  ],
+  "relationships": [
+    "transaction.client_id → client.client_id",
+    "session_digitale.client_id → client.client_id",
+    "transaction.type_alerte_id → alerte_fraude_externe.alerte_id"
+  ],
+  "aida_questions": [
+    "Quelles transactions présentent un score de risque supérieur à 0.75 sur les 7 derniers jours ?",
+    "Quels clients ont eu plus de 3 tentatives de connexion échouées au cours des 30 derniers jours ?",
+    "Quelle est l'exposition financière totale aux fraudes détectées, ventilée par canal et type d'alerte externe ?",
+    "Quels clients cumulent une anomalie comportementale en session ET au moins une transaction frauduleuse ce mois-ci ?",
+    "Quel est le top 10 des montants de transactions frauduleuses par type d'alerte externe ?",
+    "Quelle est l'évolution hebdomadaire du taux de fraude sur les 30 derniers jours ?"
+  ],
+  "sample_queries": [
+    {
+      "name": "Transactions à risque élevé",
+      "description": "Liste des transactions avec score_risque > 0.75 ou fraude_flag = TRUE sur les 7 derniers jours, avec le profil client associé",
+      "tables_used": ["transaction", "client"]
+    },
+    {
+      "name": "Exposition financière par canal",
+      "description": "Somme des montants frauduleux (fraude_flag = TRUE) groupée par canal et type d'alerte externe",
+      "tables_used": ["transaction", "alerte_fraude_externe"]
+    },
+    {
+      "name": "Clients à double signal de fraude",
+      "description": "Clients ayant à la fois une session avec anomalie_comportement = TRUE et une transaction avec fraude_flag = TRUE dans les 30 derniers jours",
+      "tables_used": ["transaction", "session_digitale", "client"]
+    },
+    {
+      "name": "Taux de fraude hebdomadaire",
+      "description": "Évolution semaine par semaine du ratio transactions frauduleuses / total transactions sur 30 jours",
+      "tables_used": ["transaction"]
+    }
+  ]
+}

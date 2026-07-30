@@ -1,0 +1,558 @@
+apiVersion: v1
+kind: DataProduct
+metadata:
+  name: fraude-securite-sociale
+  catalogName: data_products
+  schemaName: fraude_securite_sociale
+  dataDomainName: Santexpo
+  summary: "Détection de fraude à la Sécurité Sociale : prescriptions anormales et remboursements suspects."
+  description: |
+    ## Overview
+    Ce data product centralise les données de remboursements et de prescriptions pour identifier les praticiens et assurés présentant des comportements frauduleux. Il permet aux équipes de contrôle médical de prioriser les investigations et de quantifier l'exposition financière. Conçu pour un usage décisionnel C-level avec des indicateurs clés actionnables.
+
+    ## Business context
+    Les données proviennent du système de liquidation des actes médicaux (NOEMIE/SNIIRAM) et du référentiel praticiens (RPPS). Le problème adressé est la détection automatisée de fraudes documentaires, de prescription excessive et de cumul abusif de remboursements, aujourd'hui traités manuellement avec un taux de couverture faible.
+
+    ## Business use cases
+    - Identifier les praticiens avec un profil de prescription statistiquement anormal par rapport à leur spécialité et région
+    - Détecter les assurés cumulant des remboursements suspects sur plusieurs organismes ou pathologies
+    - Quantifier l'économie potentielle réalisable par confirmation et recouvrement des cas de fraude détectés
+
+    ## Sample questions for AIDA
+    - Quels praticiens ont le taux de prescriptions anormales le plus élevé ce trimestre ?
+    - Quels assurés cumulent le plus de remboursements suspects sur les 12 derniers mois ?
+    - Quelles sont les économies potentielles si 30 % des cas détectés sont confirmés comme fraude ?
+    - Quelle spécialité médicale concentre le plus de prescriptions anormales en volume et en montant ?
+    - Quel est le montant total des remboursements suspects par département ?
+    - Comment évoluent les détections de fraude mois par mois depuis le début de l'année ?
+owners:
+  - name: "Direction des Systèmes d'Information"
+    email: "dsi@demo.starburst.io"
+tags:
+  - "healthcare"
+  - "fraude"
+  - "assurance-maladie"
+  - "prescriptions"
+  - "remboursements"
+  - "detection-anomalies"
+sampleQueries:
+  - name: "Top praticiens suspects"
+    description: "Classe les praticiens par taux de prescriptions anormales et montant prescrit total"
+    query: |
+      SELECT
+        p.praticien_id,
+        p.nom_praticien,
+        p.specialite,
+        p.departement,
+        COUNT(o.ordonnance_id) AS nb_ordonnances,
+        SUM(CASE WHEN o.prescription_anormale THEN 1 ELSE 0 END) AS nb_anormales,
+        ROUND(100.0 * SUM(CASE WHEN o.prescription_anormale THEN 1 ELSE 0 END) / COUNT(o.ordonnance_id), 2) AS taux_anomalie_pct,
+        SUM(o.montant_prescrit) AS montant_prescrit_total
+      FROM fraude_securite_sociale.ordonnances_praticiens op
+      JOIN fraude_securite_sociale.praticiens p ON op.praticien_id = p.praticien_id
+      JOIN fraude_securite_sociale.ordonnances o ON op.praticien_id = o.praticien_id
+      GROUP BY p.praticien_id, p.nom_praticien, p.specialite, p.departement
+      HAVING COUNT(o.ordonnance_id) > 10
+      ORDER BY taux_anomalie_pct DESC
+      LIMIT 20
+  - name: "Assures a risque eleve"
+    description: "Identifie les assurés avec le cumul de remboursements suspects le plus fort et un score d'anomalie élevé"
+    query: |
+      SELECT
+        a.assure_id,
+        a.regime,
+        a.departement,
+        a.age_tranche,
+        a.nb_praticiens_consultes,
+        a.cumul_remboursements_12m,
+        COUNT(r.remboursement_id) AS nb_remboursements_suspects,
+        SUM(r.montant_rembourse) AS montant_suspect_total,
+        AVG(r.score_anomalie) AS score_anomalie_moyen
+      FROM fraude_securite_sociale.remboursements_assures ra
+      JOIN fraude_securite_sociale.assures a ON ra.assure_id = a.assure_id
+      JOIN fraude_securite_sociale.remboursements r ON ra.assure_id = r.assure_id
+      WHERE r.fraude_flag = TRUE
+      GROUP BY a.assure_id, a.regime, a.departement, a.age_tranche, a.nb_praticiens_consultes, a.cumul_remboursements_12m
+      ORDER BY montant_suspect_total DESC
+      LIMIT 25
+  - name: "Economies par departement"
+    description: "Calcule le montant récupérable (30 % des remboursements flaggés) agrégé par département d'assuré"
+    query: |
+      SELECT
+        a.departement,
+        COUNT(r.remboursement_id) AS nb_cas_suspects,
+        SUM(r.montant_rembourse) AS exposition_totale,
+        ROUND(SUM(r.montant_rembourse) * 0.30, 2) AS economie_potentielle_30pct
+      FROM fraude_securite_sociale.remboursements r
+      JOIN fraude_securite_sociale.assures a ON r.assure_id = a.assure_id
+      WHERE r.fraude_flag = TRUE
+      GROUP BY a.departement
+      ORDER BY economie_potentielle_30pct DESC
+  - name: "Tendance mensuelle detections"
+    description: "Évolution du nombre et du montant des remboursements suspects mois par mois"
+    query: |
+      SELECT
+        DATE_TRUNC('month', date_remboursement) AS mois,
+        COUNT(remboursement_id) AS nb_detections,
+        SUM(montant_rembourse) AS montant_suspect,
+        AVG(score_anomalie) AS score_moyen
+      FROM fraude_securite_sociale.remboursements
+      WHERE fraude_flag = TRUE
+      GROUP BY DATE_TRUNC('month', date_remboursement)
+      ORDER BY mois ASC
+  - name: "Montant suspects par specialite"
+    description: "Concentration des prescriptions anormales par spécialité médicale en volume et en montant"
+    query: |
+      SELECT
+        p.specialite,
+        COUNT(o.ordonnance_id) AS nb_ordonnances_anormales,
+        SUM(o.montant_prescrit) AS montant_total_anormal,
+        AVG(o.ecart_norme_pct) AS ecart_moyen_pct
+      FROM fraude_securite_sociale.ordonnances o
+      JOIN fraude_securite_sociale.praticiens p ON o.praticien_id = p.praticien_id
+      WHERE o.prescription_anormale = TRUE
+      GROUP BY p.specialite
+      ORDER BY montant_total_anormal DESC
+views:
+  - name: remboursements
+    description: "Un enregistrement par demande de remboursement d'acte médical, avec montant, statut et flag de suspicion de fraude."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        remboursement_id,
+        praticien_id,
+        assure_id,
+        date_remboursement,
+        code_acte,
+        montant_rembourse,
+        montant_facture,
+        fraude_flag,
+        score_anomalie,
+        motif_suspicion
+      FROM iceberg.fraude_securite_sociale_raw.remboursement
+    columns:
+      - name: remboursement_id
+        type: varchar
+        description: "Identifiant unique du remboursement"
+      - name: praticien_id
+        type: varchar
+        description: "Référence au praticien prescripteur"
+      - name: assure_id
+        type: varchar
+        description: "Référence à l'assuré bénéficiaire du remboursement"
+      - name: date_remboursement
+        type: date
+        description: "Date de règlement du remboursement par la caisse"
+      - name: code_acte
+        type: varchar
+        description: "Code CCAM ou NGAP de l'acte médical remboursé"
+      - name: montant_rembourse
+        type: decimal(10,2)
+        description: "Montant en euros remboursé par l'Assurance Maladie"
+      - name: montant_facture
+        type: decimal(10,2)
+        description: "Montant total facturé par le praticien ou l'établissement"
+      - name: fraude_flag
+        type: boolean
+        description: "Indique si ce remboursement est signalé comme suspect par le moteur de détection"
+      - name: score_anomalie
+        type: double
+        description: "Score de risque entre 0 et 1 calculé par le modèle de détection d'anomalies"
+      - name: motif_suspicion
+        type: varchar
+        description: "Catégorie de suspicion : CUMUL_EXCESSIF, ACTE_INCOMPATIBLE, DOUBLONS, PRESCRIPTEUR_ATYPIQUE"
+  - name: ordonnances
+    description: "Un enregistrement par ordonnance émise, permettant d'analyser le comportement prescripteur de chaque praticien."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        ordonnance_id,
+        praticien_id,
+        assure_id,
+        date_ordonnance,
+        nb_actes_prescrits,
+        montant_prescrit,
+        categorie_prescription,
+        prescription_anormale,
+        ecart_norme_pct
+      FROM iceberg.fraude_securite_sociale_raw.ordonnance
+    columns:
+      - name: ordonnance_id
+        type: varchar
+        description: "Identifiant unique de l'ordonnance"
+      - name: praticien_id
+        type: varchar
+        description: "Référence au praticien ayant émis l'ordonnance"
+      - name: assure_id
+        type: varchar
+        description: "Référence à l'assuré pour qui l'ordonnance a été émise"
+      - name: date_ordonnance
+        type: date
+        description: "Date d'émission de l'ordonnance par le praticien"
+      - name: nb_actes_prescrits
+        type: integer
+        description: "Nombre d'actes ou de médicaments prescrits sur l'ordonnance"
+      - name: montant_prescrit
+        type: decimal(10,2)
+        description: "Valeur totale estimée des actes et médicaments prescrits"
+      - name: categorie_prescription
+        type: varchar
+        description: "Type de prescription : MEDICAMENT, ACTE_BIOLOGIQUE, IMAGERIE, KINESITHERAPIE, SPECIALISTE"
+      - name: prescription_anormale
+        type: boolean
+        description: "Indique si la prescription dépasse statistiquement la norme de la spécialité du praticien"
+      - name: ecart_norme_pct
+        type: double
+        description: "Écart en pourcentage par rapport à la moyenne de la spécialité pour ce type de prescription"
+  - name: praticiens
+    description: "Référentiel des professionnels de santé habilités à prescrire, avec leur spécialité et indicateurs de risque agrégés."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        praticien_id,
+        nom_praticien,
+        specialite,
+        departement,
+        type_exercice,
+        score_risque,
+        nb_ordonnances_annuelles
+      FROM iceberg.fraude_securite_sociale_raw.praticien
+    columns:
+      - name: praticien_id
+        type: varchar
+        description: "Identifiant RPPS unique du praticien"
+      - name: nom_praticien
+        type: varchar
+        description: "Nom complet du praticien (anonymisé pour le demo)"
+      - name: specialite
+        type: varchar
+        description: "Spécialité médicale : GENERALISTE, CARDIOLOGUE, DERMATOLOGUE, KINESITHERAPEUTE, etc."
+      - name: departement
+        type: varchar
+        description: "Département d'exercice du praticien (code INSEE 2 chiffres)"
+      - name: type_exercice
+        type: varchar
+        description: "Mode d'exercice : LIBERAL, SALARIE, MIXTE"
+      - name: score_risque
+        type: double
+        description: "Score de risque global du praticien calculé sur les 12 derniers mois (0 = faible, 1 = élevé)"
+      - name: nb_ordonnances_annuelles
+        type: integer
+        description: "Nombre total d'ordonnances émises sur les 12 derniers mois"
+  - name: assures
+    description: "Référentiel des assurés sociaux, avec indicateurs de comportement et d'exposition au risque de fraude."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        assure_id,
+        regime,
+        departement,
+        age_tranche,
+        cumul_remboursements_12m,
+        nb_praticiens_consultes,
+        ald_flag
+      FROM iceberg.fraude_securite_sociale_raw.assure
+    columns:
+      - name: assure_id
+        type: varchar
+        description: "Numéro de sécurité sociale anonymisé (NIR)"
+      - name: regime
+        type: varchar
+        description: "Régime d'affiliation : GENERAL, AGRICOLE, RSI, CNAM"
+      - name: departement
+        type: varchar
+        description: "Département de résidence de l'assuré (code INSEE 2 chiffres)"
+      - name: age_tranche
+        type: varchar
+        description: "Tranche d'âge : 18-30, 31-45, 46-60, 61-75, 75+"
+      - name: cumul_remboursements_12m
+        type: decimal(10,2)
+        description: "Montant total remboursé à cet assuré sur les 12 derniers mois"
+      - name: nb_praticiens_consultes
+        type: integer
+        description: "Nombre de praticiens distincts consultés sur les 12 derniers mois (indicateur de doctor shopping)"
+      - name: ald_flag
+        type: boolean
+        description: "Indique si l'assuré est en Affection de Longue Durée (remboursement à 100%)"
+  - name: remboursements_praticiens
+    description: "Remboursements enrichis avec les attributs du praticien prescripteur (spécialité, département, score de risque)."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.remboursement_id,
+        a.praticien_id,
+        a.assure_id,
+        a.date_remboursement,
+        a.code_acte,
+        a.montant_rembourse,
+        a.montant_facture,
+        a.fraude_flag,
+        a.score_anomalie,
+        a.motif_suspicion,
+        b.nom_praticien,
+        b.specialite,
+        b.departement,
+        b.type_exercice,
+        b.score_risque,
+        b.nb_ordonnances_annuelles
+      FROM iceberg.fraude_securite_sociale_raw.remboursement a
+      JOIN iceberg.fraude_securite_sociale_raw.praticien b ON a.praticien_id = b.praticien_id
+    columns:
+      - name: remboursement_id
+        type: varchar
+        description: "Identifiant unique du remboursement"
+      - name: praticien_id
+        type: varchar
+        description: "Référence au praticien prescripteur"
+      - name: assure_id
+        type: varchar
+        description: "Référence à l'assuré bénéficiaire du remboursement"
+      - name: date_remboursement
+        type: date
+        description: "Date de règlement du remboursement par la caisse"
+      - name: code_acte
+        type: varchar
+        description: "Code CCAM ou NGAP de l'acte médical remboursé"
+      - name: montant_rembourse
+        type: decimal(10,2)
+        description: "Montant en euros remboursé par l'Assurance Maladie"
+      - name: montant_facture
+        type: decimal(10,2)
+        description: "Montant total facturé par le praticien ou l'établissement"
+      - name: fraude_flag
+        type: boolean
+        description: "Indique si ce remboursement est signalé comme suspect par le moteur de détection"
+      - name: score_anomalie
+        type: double
+        description: "Score de risque entre 0 et 1 calculé par le modèle de détection d'anomalies"
+      - name: motif_suspicion
+        type: varchar
+        description: "Catégorie de suspicion : CUMUL_EXCESSIF, ACTE_INCOMPATIBLE, DOUBLONS, PRESCRIPTEUR_ATYPIQUE"
+      - name: nom_praticien
+        type: varchar
+        description: "Nom complet du praticien (anonymisé pour le demo)"
+      - name: specialite
+        type: varchar
+        description: "Spécialité médicale : GENERALISTE, CARDIOLOGUE, DERMATOLOGUE, KINESITHERAPEUTE, etc."
+      - name: departement
+        type: varchar
+        description: "Département d'exercice du praticien (code INSEE 2 chiffres)"
+      - name: type_exercice
+        type: varchar
+        description: "Mode d'exercice : LIBERAL, SALARIE, MIXTE"
+      - name: score_risque
+        type: double
+        description: "Score de risque global du praticien calculé sur les 12 derniers mois (0 = faible, 1 = élevé)"
+      - name: nb_ordonnances_annuelles
+        type: integer
+        description: "Nombre total d'ordonnances émises sur les 12 derniers mois"
+  - name: remboursements_assures
+    description: "Remboursements enrichis avec les attributs de l'assuré (régime, département, doctor shopping, ALD)."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.remboursement_id,
+        a.praticien_id,
+        a.assure_id,
+        a.date_remboursement,
+        a.code_acte,
+        a.montant_rembourse,
+        a.montant_facture,
+        a.fraude_flag,
+        a.score_anomalie,
+        a.motif_suspicion,
+        b.regime,
+        b.departement,
+        b.age_tranche,
+        b.cumul_remboursements_12m,
+        b.nb_praticiens_consultes,
+        b.ald_flag
+      FROM iceberg.fraude_securite_sociale_raw.remboursement a
+      JOIN iceberg.fraude_securite_sociale_raw.assure b ON a.assure_id = b.assure_id
+    columns:
+      - name: remboursement_id
+        type: varchar
+        description: "Identifiant unique du remboursement"
+      - name: praticien_id
+        type: varchar
+        description: "Référence au praticien prescripteur"
+      - name: assure_id
+        type: varchar
+        description: "Référence à l'assuré bénéficiaire du remboursement"
+      - name: date_remboursement
+        type: date
+        description: "Date de règlement du remboursement par la caisse"
+      - name: code_acte
+        type: varchar
+        description: "Code CCAM ou NGAP de l'acte médical remboursé"
+      - name: montant_rembourse
+        type: decimal(10,2)
+        description: "Montant en euros remboursé par l'Assurance Maladie"
+      - name: montant_facture
+        type: decimal(10,2)
+        description: "Montant total facturé par le praticien ou l'établissement"
+      - name: fraude_flag
+        type: boolean
+        description: "Indique si ce remboursement est signalé comme suspect par le moteur de détection"
+      - name: score_anomalie
+        type: double
+        description: "Score de risque entre 0 et 1 calculé par le modèle de détection d'anomalies"
+      - name: motif_suspicion
+        type: varchar
+        description: "Catégorie de suspicion : CUMUL_EXCESSIF, ACTE_INCOMPATIBLE, DOUBLONS, PRESCRIPTEUR_ATYPIQUE"
+      - name: regime
+        type: varchar
+        description: "Régime d'affiliation de l'assuré : GENERAL, AGRICOLE, RSI, CNAM"
+      - name: departement
+        type: varchar
+        description: "Département de résidence de l'assuré (code INSEE 2 chiffres)"
+      - name: age_tranche
+        type: varchar
+        description: "Tranche d'âge de l'assuré : 18-30, 31-45, 46-60, 61-75, 75+"
+      - name: cumul_remboursements_12m
+        type: decimal(10,2)
+        description: "Montant total remboursé à cet assuré sur les 12 derniers mois"
+      - name: nb_praticiens_consultes
+        type: integer
+        description: "Nombre de praticiens distincts consultés sur les 12 derniers mois (indicateur de doctor shopping)"
+      - name: ald_flag
+        type: boolean
+        description: "Indique si l'assuré est en Affection de Longue Durée (remboursement à 100%)"
+  - name: ordonnances_praticiens
+    description: "Ordonnances enrichies avec les attributs du praticien émetteur (spécialité, score de risque, volumétrie)."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.ordonnance_id,
+        a.praticien_id,
+        a.assure_id,
+        a.date_ordonnance,
+        a.nb_actes_prescrits,
+        a.montant_prescrit,
+        a.categorie_prescription,
+        a.prescription_anormale,
+        a.ecart_norme_pct,
+        b.nom_praticien,
+        b.specialite,
+        b.departement,
+        b.type_exercice,
+        b.score_risque,
+        b.nb_ordonnances_annuelles
+      FROM iceberg.fraude_securite_sociale_raw.ordonnance a
+      JOIN iceberg.fraude_securite_sociale_raw.praticien b ON a.praticien_id = b.praticien_id
+    columns:
+      - name: ordonnance_id
+        type: varchar
+        description: "Identifiant unique de l'ordonnance"
+      - name: praticien_id
+        type: varchar
+        description: "Référence au praticien ayant émis l'ordonnance"
+      - name: assure_id
+        type: varchar
+        description: "Référence à l'assuré pour qui l'ordonnance a été émise"
+      - name: date_ordonnance
+        type: date
+        description: "Date d'émission de l'ordonnance par le praticien"
+      - name: nb_actes_prescrits
+        type: integer
+        description: "Nombre d'actes ou de médicaments prescrits sur l'ordonnance"
+      - name: montant_prescrit
+        type: decimal(10,2)
+        description: "Valeur totale estimée des actes et médicaments prescrits"
+      - name: categorie_prescription
+        type: varchar
+        description: "Type de prescription : MEDICAMENT, ACTE_BIOLOGIQUE, IMAGERIE, KINESITHERAPIE, SPECIALISTE"
+      - name: prescription_anormale
+        type: boolean
+        description: "Indique si la prescription dépasse statistiquement la norme de la spécialité du praticien"
+      - name: ecart_norme_pct
+        type: double
+        description: "Écart en pourcentage par rapport à la moyenne de la spécialité pour ce type de prescription"
+      - name: nom_praticien
+        type: varchar
+        description: "Nom complet du praticien (anonymisé pour le demo)"
+      - name: specialite
+        type: varchar
+        description: "Spécialité médicale : GENERALISTE, CARDIOLOGUE, DERMATOLOGUE, KINESITHERAPEUTE, etc."
+      - name: departement
+        type: varchar
+        description: "Département d'exercice du praticien (code INSEE 2 chiffres)"
+      - name: type_exercice
+        type: varchar
+        description: "Mode d'exercice : LIBERAL, SALARIE, MIXTE"
+      - name: score_risque
+        type: double
+        description: "Score de risque global du praticien calculé sur les 12 derniers mois (0 = faible, 1 = élevé)"
+      - name: nb_ordonnances_annuelles
+        type: integer
+        description: "Nombre total d'ordonnances émises sur les 12 derniers mois"
+  - name: ordonnances_assures
+    description: "Ordonnances enrichies avec les attributs de l'assuré (régime, comportement, ALD, doctor shopping)."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.ordonnance_id,
+        a.praticien_id,
+        a.assure_id,
+        a.date_ordonnance,
+        a.nb_actes_prescrits,
+        a.montant_prescrit,
+        a.categorie_prescription,
+        a.prescription_anormale,
+        a.ecart_norme_pct,
+        b.regime,
+        b.departement,
+        b.age_tranche,
+        b.cumul_remboursements_12m,
+        b.nb_praticiens_consultes,
+        b.ald_flag
+      FROM iceberg.fraude_securite_sociale_raw.ordonnance a
+      JOIN iceberg.fraude_securite_sociale_raw.assure b ON a.assure_id = b.assure_id
+    columns:
+      - name: ordonnance_id
+        type: varchar
+        description: "Identifiant unique de l'ordonnance"
+      - name: praticien_id
+        type: varchar
+        description: "Référence au praticien ayant émis l'ordonnance"
+      - name: assure_id
+        type: varchar
+        description: "Référence à l'assuré pour qui l'ordonnance a été émise"
+      - name: date_ordonnance
+        type: date
+        description: "Date d'émission de l'ordonnance par le praticien"
+      - name: nb_actes_prescrits
+        type: integer
+        description: "Nombre d'actes ou de médicaments prescrits sur l'ordonnance"
+      - name: montant_prescrit
+        type: decimal(10,2)
+        description: "Valeur totale estimée des actes et médicaments prescrits"
+      - name: categorie_prescription
+        type: varchar
+        description: "Type de prescription : MEDICAMENT, ACTE_BIOLOGIQUE, IMAGERIE, KINESITHERAPIE, SPECIALISTE"
+      - name: prescription_anormale
+        type: boolean
+        description: "Indique si la prescription dépasse statistiquement la norme de la spécialité du praticien"
+      - name: ecart_norme_pct
+        type: double
+        description: "Écart en pourcentage par rapport à la moyenne de la spécialité pour ce type de prescription"
+      - name: regime
+        type: varchar
+        description: "Régime d'affiliation de l'assuré : GENERAL, AGRICOLE, RSI, CNAM"
+      - name: departement
+        type: varchar
+        description: "Département de résidence de l'assuré (code INSEE 2 chiffres)"
+      - name: age_tranche
+        type: varchar
+        description: "Tranche d'âge de l'assuré : 18-30, 31-45, 46-60, 61-75, 75+"
+      - name: cumul_remboursements_12m
+        type: decimal(10,2)
+        description: "Montant total remboursé à cet assuré sur les 12 derniers mois"
+      - name: nb_praticiens_consultes
+        type: integer
+        description: "Nombre de praticiens distincts consultés sur les 12 derniers mois (indicateur de doctor shopping)"
+      - name: ald_flag
+        type: boolean
+        description: "Indique si l'assuré est en Affection de Longue Durée (remboursement à 100%)"
+materializedViews: []
+exportMetadata: {}

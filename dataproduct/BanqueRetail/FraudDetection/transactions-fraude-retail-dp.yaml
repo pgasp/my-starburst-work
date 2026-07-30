@@ -1,0 +1,516 @@
+apiVersion: v1
+kind: DataProduct
+metadata:
+  name: transactions-fraude-retail
+  catalogName: data_products
+  schemaName: transactions_fraude_retail
+  dataDomainName: Finance
+  summary: "Détection de fraude multi-sources : transactions core banking, sessions digitales, KYC et alertes externes."
+  description: |
+    ## Overview
+    Ce data product centralise les signaux de fraude issus de quatre sources distinctes : le core banking (transactions), les logs digitaux (sessions web/mobile), le référentiel KYC/CRM (profil client) et les alertes de fraude externes (listes noires, signalements interbancaires). Il permet une vision 360° du risque fraude par client, canal et type d'incident.
+
+    ## Business context
+    Les données proviennent de systèmes hétérogènes : CBS (core banking system), gateway API mobile/web, CRM onboarding KYC, et flux externes (ACPR, réseau interbancaire). Le problème central est l'incapacité à corréler ces sources en temps quasi-réel pour déclencher des alertes précoces.
+
+    ## Business use cases
+    - Identification en quasi-temps réel des transactions à risque élevé pour blocage préventif
+    - Analyse comportementale des sessions digitales pour détecter les prises de contrôle de compte
+    - Pilotage de l'exposition financière aux fraudes par canal, segment client et type d'alerte
+
+    ## Sample questions for AIDA
+    - Quelles transactions présentent un score de risque supérieur à 0.75 sur les 7 derniers jours ?
+    - Quels clients ont eu plus de 3 tentatives de connexion échouées au cours des 30 derniers jours ?
+    - Quelle est l'exposition financière totale aux fraudes détectées, ventilée par canal et type d'alerte externe ?
+    - Quels clients cumulent une anomalie comportementale en session ET au moins une transaction frauduleuse ce mois-ci ?
+    - Quel est le top 10 des montants de transactions frauduleuses par type d'alerte externe ?
+    - Quelle est l'évolution hebdomadaire du taux de fraude sur les 30 derniers jours ?
+owners:
+  - name: "DSI"
+    email: "dsi@demo.starburst.io"
+tags:
+  - "finance"
+  - "fraude"
+  - "banque-retail"
+  - "kyc"
+  - "conformite"
+sampleQueries:
+  - name: "Transactions risque eleve 7j"
+    description: "Transactions avec score_risque > 0.75 ou fraude_flag = TRUE sur les 7 derniers jours, avec profil client"
+    query: |
+      SELECT
+        tc.transaction_id,
+        tc.date_transaction,
+        tc.montant,
+        tc.canal,
+        tc.pays_destination,
+        tc.score_risque,
+        tc.fraude_flag,
+        tc.statut_transaction,
+        tc.segment,
+        tc.pays_residence,
+        tc.statut_kyc,
+        tc.score_risque_client
+      FROM transactions_fraude_retail.transactions_clients tc
+      WHERE (tc.score_risque > 0.75 OR tc.fraude_flag = TRUE)
+        AND tc.date_transaction >= NOW() - INTERVAL '7' DAY
+      ORDER BY tc.score_risque DESC
+  - name: "Exposition fraude par canal"
+    description: "Somme des montants frauduleux groupée par canal et type d'alerte externe"
+    query: |
+      SELECT
+        ta.canal,
+        ta.type_alerte,
+        ta.source_externe,
+        ta.niveau_criticite,
+        COUNT(*) AS nb_transactions_fraude,
+        SUM(ta.montant) AS exposition_totale_eur,
+        AVG(ta.montant) AS montant_moyen_eur
+      FROM transactions_fraude_retail.transactions_alertes ta
+      WHERE ta.fraude_flag = TRUE
+      GROUP BY ta.canal, ta.type_alerte, ta.source_externe, ta.niveau_criticite
+      ORDER BY exposition_totale_eur DESC
+  - name: "Clients double signal fraude"
+    description: "Clients ayant une session avec anomalie_comportement = TRUE et une transaction avec fraude_flag = TRUE dans les 30 derniers jours"
+    query: |
+      SELECT
+        c.client_id,
+        c.segment,
+        c.pays_residence,
+        c.statut_kyc,
+        c.score_risque_client,
+        COUNT(DISTINCT t.transaction_id) AS nb_transactions_fraude,
+        COUNT(DISTINCT s.session_id) AS nb_sessions_anomalie
+      FROM transactions_fraude_retail.client c
+      JOIN transactions_fraude_retail.transaction t
+        ON c.client_id = t.client_id
+      JOIN transactions_fraude_retail.session_digitale s
+        ON c.client_id = s.client_id
+      WHERE t.fraude_flag = TRUE
+        AND t.date_transaction >= NOW() - INTERVAL '30' DAY
+        AND s.anomalie_comportement = TRUE
+        AND s.date_session >= NOW() - INTERVAL '30' DAY
+      GROUP BY c.client_id, c.segment, c.pays_residence, c.statut_kyc, c.score_risque_client
+      ORDER BY nb_transactions_fraude DESC
+  - name: "Clients connexion suspectes 30j"
+    description: "Clients ayant eu plus de 3 tentatives de connexion échouées (sessions avec nb_tentatives_connexion > 3) au cours des 30 derniers jours"
+    query: |
+      SELECT
+        sc.client_id,
+        sc.segment,
+        sc.pays_residence,
+        sc.statut_kyc,
+        sc.score_risque_client,
+        COUNT(DISTINCT sc.session_id) AS nb_sessions_suspectes,
+        MAX(sc.nb_tentatives_connexion) AS max_tentatives,
+        SUM(sc.nb_tentatives_connexion) AS total_tentatives
+      FROM transactions_fraude_retail.sessions_clients sc
+      WHERE sc.nb_tentatives_connexion > 3
+        AND sc.date_session >= NOW() - INTERVAL '30' DAY
+      GROUP BY sc.client_id, sc.segment, sc.pays_residence, sc.statut_kyc, sc.score_risque_client
+      ORDER BY total_tentatives DESC
+  - name: "Taux fraude hebdomadaire"
+    description: "Évolution semaine par semaine du ratio transactions frauduleuses / total transactions sur 30 jours"
+    query: |
+      SELECT
+        DATE_TRUNC('week', date_transaction) AS semaine,
+        COUNT(*) AS nb_total_transactions,
+        SUM(CASE WHEN fraude_flag = TRUE THEN 1 ELSE 0 END) AS nb_fraudes,
+        ROUND(
+          100.0 * SUM(CASE WHEN fraude_flag = TRUE THEN 1 ELSE 0 END) / COUNT(*),
+          2
+        ) AS taux_fraude_pct
+      FROM transactions_fraude_retail.transaction
+      WHERE date_transaction >= NOW() - INTERVAL '30' DAY
+      GROUP BY DATE_TRUNC('week', date_transaction)
+      ORDER BY semaine
+  - name: "Top 10 montants par alerte"
+    description: "Top 10 des montants de transactions frauduleuses groupés par type d'alerte externe"
+    query: |
+      SELECT
+        ta.type_alerte,
+        ta.source_externe,
+        ta.niveau_criticite,
+        ta.impact_financier_moyen,
+        COUNT(*) AS nb_fraudes,
+        SUM(ta.montant) AS montant_total_fraude_eur
+      FROM transactions_fraude_retail.transactions_alertes ta
+      WHERE ta.fraude_flag = TRUE
+      GROUP BY ta.type_alerte, ta.source_externe, ta.niveau_criticite, ta.impact_financier_moyen
+      ORDER BY montant_total_fraude_eur DESC
+      LIMIT 10
+views:
+  - name: transaction
+    description: "Enregistrement de chaque transaction bancaire issue du core banking, avec score de risque et flag de fraude détectée."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        transaction_id,
+        client_id,
+        type_alerte_id,
+        date_transaction,
+        montant,
+        canal,
+        pays_destination,
+        score_risque,
+        fraude_flag,
+        statut_transaction
+      FROM iceberg.transactions_fraude_retail_raw.transaction
+    columns:
+      - name: transaction_id
+        type: varchar
+        description: "Identifiant unique de la transaction"
+      - name: client_id
+        type: varchar
+        description: "Référence client — jointure avec la table client (CRM/KYC)"
+      - name: type_alerte_id
+        type: integer
+        description: "Référence au type d'alerte externe ayant déclenché une vérification"
+      - name: date_transaction
+        type: timestamp
+        description: "Horodatage de la transaction au niveau de la seconde"
+      - name: montant
+        type: decimal(10,2)
+        description: "Montant de la transaction en euros"
+      - name: canal
+        type: varchar
+        description: "Canal de la transaction : WEB, MOBILE, AGENCE, ATM, VIREMENT"
+      - name: pays_destination
+        type: varchar
+        description: "Pays de destination des fonds (code ISO 3166)"
+      - name: score_risque
+        type: double
+        description: "Score de risque fraude calculé par le moteur de règles (0.0 à 1.0)"
+      - name: fraude_flag
+        type: boolean
+        description: "Indique si la transaction a été identifiée comme frauduleuse (taux ~5%)"
+      - name: statut_transaction
+        type: varchar
+        description: "Statut de traitement : VALIDEE, BLOQUEE, EN_COURS, ANNULEE"
+  - name: session_digitale
+    description: "Log de chaque session web ou mobile client, avec indicateurs comportementaux et flag d'anomalie."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        session_id,
+        client_id,
+        date_session,
+        canal_digital,
+        duree_session,
+        nb_tentatives_connexion,
+        ip_pays,
+        nb_actions,
+        transaction_declenchee,
+        anomalie_comportement
+      FROM iceberg.transactions_fraude_retail_raw.session_digitale
+    columns:
+      - name: session_id
+        type: varchar
+        description: "Identifiant unique de la session"
+      - name: client_id
+        type: varchar
+        description: "Référence client — jointure avec la table client (CRM/KYC)"
+      - name: date_session
+        type: timestamp
+        description: "Horodatage de début de session"
+      - name: canal_digital
+        type: varchar
+        description: "Canal digital utilisé : WEB, MOBILE_IOS, MOBILE_ANDROID"
+      - name: duree_session
+        type: integer
+        description: "Durée de la session en secondes"
+      - name: nb_tentatives_connexion
+        type: integer
+        description: "Nombre de tentatives de connexion lors de cette session"
+      - name: ip_pays
+        type: varchar
+        description: "Pays de l'adresse IP de connexion (code ISO 3166)"
+      - name: nb_actions
+        type: integer
+        description: "Nombre d'actions effectuées pendant la session (clics, navigations)"
+      - name: transaction_declenchee
+        type: boolean
+        description: "Indique si une transaction a été initiée pendant cette session"
+      - name: anomalie_comportement
+        type: boolean
+        description: "Flag d'anomalie comportementale détectée par le moteur ML (taux ~3%)"
+  - name: client
+    description: "Référentiel client issu du CRM et du processus KYC, incluant le profil de risque et le segment commercial."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        client_id,
+        segment,
+        pays_residence,
+        statut_kyc,
+        date_onboarding,
+        score_risque_client,
+        agence_code
+      FROM iceberg.transactions_fraude_retail_raw.client
+    columns:
+      - name: client_id
+        type: varchar
+        description: "Identifiant unique client — clé primaire du référentiel"
+      - name: segment
+        type: varchar
+        description: "Segment commercial : PARTICULIER, PROFESSIONNEL, PREMIUM, PRIVE"
+      - name: pays_residence
+        type: varchar
+        description: "Pays de résidence déclaré lors du KYC (code ISO 3166)"
+      - name: statut_kyc
+        type: varchar
+        description: "Statut du dossier KYC : VALIDE, EN_COURS, EXPIRE, SUSPENDU"
+      - name: date_onboarding
+        type: date
+        description: "Date d'entrée en relation avec la banque"
+      - name: score_risque_client
+        type: double
+        description: "Score de risque KYC global du client (0.0 à 1.0)"
+      - name: agence_code
+        type: varchar
+        description: "Code de l'agence gestionnaire du client"
+  - name: alerte_fraude_externe
+    description: "Référentiel des types d'alertes externes (ACPR, interbancaires, listes noires) utilisées pour scorer les transactions."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        alerte_id,
+        type_alerte,
+        source_externe,
+        niveau_criticite,
+        impact_financier_moyen,
+        date_mise_a_jour
+      FROM iceberg.transactions_fraude_retail_raw.alerte_fraude_externe
+    columns:
+      - name: alerte_id
+        type: integer
+        description: "Identifiant unique du type d'alerte externe"
+      - name: type_alerte
+        type: varchar
+        description: "Catégorie d'alerte : LISTE_NOIRE, SIGNALEMENT_BANCAIRE, ALERTE_ACPR, FRAUDE_CARTE, PHISHING"
+      - name: source_externe
+        type: varchar
+        description: "Organisme source de l'alerte : ACPR, TRACFIN, VISA, MASTERCARD, FBF"
+      - name: niveau_criticite
+        type: varchar
+        description: "Niveau de criticité de l'alerte : FAIBLE, MOYEN, ELEVE, CRITIQUE"
+      - name: impact_financier_moyen
+        type: decimal(10,2)
+        description: "Montant moyen de perte constatée pour ce type d'alerte, en euros"
+      - name: date_mise_a_jour
+        type: date
+        description: "Date de dernière mise à jour de cette entrée dans le référentiel"
+  - name: transactions_clients
+    description: "Vue dénormalisée transaction + profil client KYC — corrélation score risque transaction et score risque client."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.transaction_id,
+        a.client_id,
+        a.type_alerte_id,
+        a.date_transaction,
+        a.montant,
+        a.canal,
+        a.pays_destination,
+        a.score_risque,
+        a.fraude_flag,
+        a.statut_transaction,
+        b.segment,
+        b.pays_residence,
+        b.statut_kyc,
+        b.date_onboarding,
+        b.score_risque_client,
+        b.agence_code
+      FROM iceberg.transactions_fraude_retail_raw.transaction a
+      JOIN iceberg.transactions_fraude_retail_raw.client b ON a.client_id = b.client_id
+    columns:
+      - name: transaction_id
+        type: varchar
+        description: "Identifiant unique de la transaction"
+      - name: client_id
+        type: varchar
+        description: "Référence client"
+      - name: type_alerte_id
+        type: integer
+        description: "Référence au type d'alerte externe ayant déclenché une vérification"
+      - name: date_transaction
+        type: timestamp
+        description: "Horodatage de la transaction au niveau de la seconde"
+      - name: montant
+        type: decimal(10,2)
+        description: "Montant de la transaction en euros"
+      - name: canal
+        type: varchar
+        description: "Canal de la transaction : WEB, MOBILE, AGENCE, ATM, VIREMENT"
+      - name: pays_destination
+        type: varchar
+        description: "Pays de destination des fonds (code ISO 3166)"
+      - name: score_risque
+        type: double
+        description: "Score de risque fraude calculé par le moteur de règles (0.0 à 1.0)"
+      - name: fraude_flag
+        type: boolean
+        description: "Indique si la transaction a été identifiée comme frauduleuse"
+      - name: statut_transaction
+        type: varchar
+        description: "Statut de traitement : VALIDEE, BLOQUEE, EN_COURS, ANNULEE"
+      - name: segment
+        type: varchar
+        description: "Segment commercial du client : PARTICULIER, PROFESSIONNEL, PREMIUM, PRIVE"
+      - name: pays_residence
+        type: varchar
+        description: "Pays de résidence déclaré lors du KYC (code ISO 3166)"
+      - name: statut_kyc
+        type: varchar
+        description: "Statut du dossier KYC : VALIDE, EN_COURS, EXPIRE, SUSPENDU"
+      - name: date_onboarding
+        type: date
+        description: "Date d'entrée en relation avec la banque"
+      - name: score_risque_client
+        type: double
+        description: "Score de risque KYC global du client (0.0 à 1.0)"
+      - name: agence_code
+        type: varchar
+        description: "Code de l'agence gestionnaire du client"
+  - name: sessions_clients
+    description: "Vue dénormalisée session digitale + profil client KYC — détection de prise de contrôle de compte."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.session_id,
+        a.client_id,
+        a.date_session,
+        a.canal_digital,
+        a.duree_session,
+        a.nb_tentatives_connexion,
+        a.ip_pays,
+        a.nb_actions,
+        a.transaction_declenchee,
+        a.anomalie_comportement,
+        b.segment,
+        b.pays_residence,
+        b.statut_kyc,
+        b.date_onboarding,
+        b.score_risque_client,
+        b.agence_code
+      FROM iceberg.transactions_fraude_retail_raw.session_digitale a
+      JOIN iceberg.transactions_fraude_retail_raw.client b ON a.client_id = b.client_id
+    columns:
+      - name: session_id
+        type: varchar
+        description: "Identifiant unique de la session"
+      - name: client_id
+        type: varchar
+        description: "Référence client"
+      - name: date_session
+        type: timestamp
+        description: "Horodatage de début de session"
+      - name: canal_digital
+        type: varchar
+        description: "Canal digital utilisé : WEB, MOBILE_IOS, MOBILE_ANDROID"
+      - name: duree_session
+        type: integer
+        description: "Durée de la session en secondes"
+      - name: nb_tentatives_connexion
+        type: integer
+        description: "Nombre de tentatives de connexion lors de cette session"
+      - name: ip_pays
+        type: varchar
+        description: "Pays de l'adresse IP de connexion (code ISO 3166)"
+      - name: nb_actions
+        type: integer
+        description: "Nombre d'actions effectuées pendant la session"
+      - name: transaction_declenchee
+        type: boolean
+        description: "Indique si une transaction a été initiée pendant cette session"
+      - name: anomalie_comportement
+        type: boolean
+        description: "Flag d'anomalie comportementale détectée par le moteur ML (taux ~3%)"
+      - name: segment
+        type: varchar
+        description: "Segment commercial du client : PARTICULIER, PROFESSIONNEL, PREMIUM, PRIVE"
+      - name: pays_residence
+        type: varchar
+        description: "Pays de résidence déclaré lors du KYC (code ISO 3166)"
+      - name: statut_kyc
+        type: varchar
+        description: "Statut du dossier KYC : VALIDE, EN_COURS, EXPIRE, SUSPENDU"
+      - name: date_onboarding
+        type: date
+        description: "Date d'entrée en relation avec la banque"
+      - name: score_risque_client
+        type: double
+        description: "Score de risque KYC global du client (0.0 à 1.0)"
+      - name: agence_code
+        type: varchar
+        description: "Code de l'agence gestionnaire du client"
+  - name: transactions_alertes
+    description: "Vue dénormalisée transaction + alerte externe — exposition financière par type d'alerte et criticité."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.transaction_id,
+        a.client_id,
+        a.type_alerte_id,
+        a.date_transaction,
+        a.montant,
+        a.canal,
+        a.pays_destination,
+        a.score_risque,
+        a.fraude_flag,
+        a.statut_transaction,
+        b.type_alerte,
+        b.source_externe,
+        b.niveau_criticite,
+        b.impact_financier_moyen,
+        b.date_mise_a_jour
+      FROM iceberg.transactions_fraude_retail_raw.transaction a
+      JOIN iceberg.transactions_fraude_retail_raw.alerte_fraude_externe b ON a.type_alerte_id = b.alerte_id
+    columns:
+      - name: transaction_id
+        type: varchar
+        description: "Identifiant unique de la transaction"
+      - name: client_id
+        type: varchar
+        description: "Référence client"
+      - name: type_alerte_id
+        type: integer
+        description: "Clé de jointure vers le référentiel des alertes externes"
+      - name: date_transaction
+        type: timestamp
+        description: "Horodatage de la transaction au niveau de la seconde"
+      - name: montant
+        type: decimal(10,2)
+        description: "Montant de la transaction en euros"
+      - name: canal
+        type: varchar
+        description: "Canal de la transaction : WEB, MOBILE, AGENCE, ATM, VIREMENT"
+      - name: pays_destination
+        type: varchar
+        description: "Pays de destination des fonds (code ISO 3166)"
+      - name: score_risque
+        type: double
+        description: "Score de risque fraude calculé par le moteur de règles (0.0 à 1.0)"
+      - name: fraude_flag
+        type: boolean
+        description: "Indique si la transaction a été identifiée comme frauduleuse"
+      - name: statut_transaction
+        type: varchar
+        description: "Statut de traitement : VALIDEE, BLOQUEE, EN_COURS, ANNULEE"
+      - name: type_alerte
+        type: varchar
+        description: "Catégorie d'alerte : LISTE_NOIRE, SIGNALEMENT_BANCAIRE, ALERTE_ACPR, FRAUDE_CARTE, PHISHING"
+      - name: source_externe
+        type: varchar
+        description: "Organisme source de l'alerte : ACPR, TRACFIN, VISA, MASTERCARD, FBF"
+      - name: niveau_criticite
+        type: varchar
+        description: "Niveau de criticité de l'alerte : FAIBLE, MOYEN, ELEVE, CRITIQUE"
+      - name: impact_financier_moyen
+        type: decimal(10,2)
+        description: "Montant moyen de perte constatée pour ce type d'alerte, en euros"
+      - name: date_mise_a_jour
+        type: date
+        description: "Date de dernière mise à jour dans le référentiel des alertes"
+materializedViews: []
+exportMetadata: {}

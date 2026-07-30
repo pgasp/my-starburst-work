@@ -1,0 +1,312 @@
+apiVersion: v1
+kind: DataProduct
+metadata:
+  name: "cacib-radar-credit-risk"
+  catalogName: "data_products"
+  schemaName: "zzz_pgasp_cacib_radar"
+  dataDomainName: "CIB"
+  summary: "RADAR CACIB credit exposures - hot/cold federation SQL Server + Iceberg S3"
+  description: |-
+    ## Overview
+    RADAR CACIB data product — federated credit exposures hot/cold (SQL Server + Iceberg S3), enriched with counterparty profiles and business lines. Owner: Pascal Gasp (Starburst).
+
+    ## Business context
+    RADAR is CACIB's central credit risk platform (~3,000 users across risk, finance, and general inspection). Data is stored across two tiers: hot (ASOF >= today-2y, SQL Server, ~100k rows) and cold (ASOF < today-2y, Iceberg S3, ~600k rows). Starburst federates both tiers via a UNION ALL view partitioned on the ASOF field, providing full transparency to consumers such as PRISM, SAP BI, and ETL pipelines.
+
+    ## Business use cases
+    - Compute RWA and EAD by business line, country, and counterparty across the full 7-year history
+    - Monitor Stage 3 (IFRS9 default) exposures and automatically detected credit anomalies
+    - Analyze cross-tier hot/cold data to drive the progressive migration to Iceberg without application refactoring
+
+    ## Sample questions for AIDA
+    - What is the total RWA by business line for the 2026 reporting period?
+    - Which counterparties have an internal rating of CCC or below, and what is their EAD?
+    - How has EAD evolved between hot and cold data tiers over the past 5 years?
+    - Which countries concentrate the most Stage 3 IFRS9 exposures?
+    - What is the average ECL rate by NACE sector in 2026?
+owners:
+  - name: "Pascal Gasp"
+    email: "pascal.gasp@starburstdata.com"
+tags:
+  - "CIB"
+  - "credit-risk"
+  - "IFRS9"
+  - "hot-cold"
+  - "RADAR"
+  - "CACIB"
+sampleQueries:
+  - name: "RWA par business line 2026"
+    description: "RWA and EAD aggregated by business line for the current year (hot tier)"
+    query: |
+      SELECT
+        bl_id,
+        count(*) AS nb_expositions,
+        round(sum(ead) / 1e9, 2) AS ead_mrd_eur,
+        round(sum(rwa) / 1e9, 2) AS rwa_mrd_eur,
+        round(avg(pd) * 100, 3) AS pd_moyen_pct
+      FROM data_products.zzz_pgasp_cacib_radar.credit_exposures
+      WHERE annee_asof = 2026
+      GROUP BY 1
+      ORDER BY ead_mrd_eur DESC
+  - name: "Evolution EAD hot vs cold 5 ans"
+    description: "Annual EAD trend with hot/cold tier breakdown over 5 years"
+    query: |
+      SELECT
+        annee_asof,
+        tier,
+        count(*) AS nb_expositions,
+        round(sum(ead) / 1e9, 2) AS ead_mrd_eur,
+        round(sum(rwa) / 1e9, 2) AS rwa_mrd_eur
+      FROM data_products.zzz_pgasp_cacib_radar.credit_exposures
+      WHERE annee_asof BETWEEN 2021 AND 2026
+      GROUP BY 1, 2
+      ORDER BY 1, 2
+  - name: "Expositions Stage 3 par pays"
+    description: "IFRS9 Stage 3 default concentrations by country with associated ECL"
+    query: |
+      SELECT
+        pays_code,
+        count(*) AS nb_en_defaut,
+        round(sum(ead) / 1e6, 1) AS ead_defaut_m_eur,
+        round(sum(ecl) / 1e6, 1) AS ecl_m_eur,
+        round(sum(ecl) / sum(ead) * 100, 2) AS taux_ecl_pct
+      FROM data_products.zzz_pgasp_cacib_radar.credit_exposures
+      WHERE stage_ifrs9 = 3
+        AND annee_asof >= 2022
+      GROUP BY 1
+      ORDER BY ead_defaut_m_eur DESC
+      LIMIT 15
+  - name: "Anomalies credit par rating"
+    description: "Exposures with credit anomaly flag — distribution by internal rating and year"
+    query: |
+      SELECT
+        annee_asof,
+        rating_interne,
+        count(*) AS nb_anomalies,
+        round(sum(ead) / 1e6, 1) AS ead_m_eur
+      FROM data_products.zzz_pgasp_cacib_radar.credit_exposures
+      WHERE anomalie_flag = true
+      GROUP BY 1, 2
+      ORDER BY 1, nb_anomalies DESC
+  - name: "ECL moyen par secteur NACE"
+    description: "Average ECL rate and EAD by NACE economic sector via counterparty profile"
+    query: |
+      SELECT
+        cp.secteur_nace,
+        count(*) AS nb_expositions,
+        round(avg(e.pd) * 100, 4) AS pd_moy_pct,
+        round(sum(e.ecl) / sum(e.ead) * 100, 3) AS taux_ecl_pct,
+        round(sum(e.ead) / 1e9, 2) AS ead_mrd_eur
+      FROM data_products.zzz_pgasp_cacib_radar.credit_exposures e
+      JOIN data_products.zzz_pgasp_cacib_radar.counterparty_profiles cp
+        ON e.contrepartie_id = cp.contrepartie_id
+      WHERE e.annee_asof = 2026
+      GROUP BY 1
+      ORDER BY ead_mrd_eur DESC
+  - name: "Top 10 contreparties EAD 2026"
+    description: "Top 10 exposures with full counterparty profile and business line for 2026"
+    query: |
+      SELECT
+        cp.nom_contrepartie,
+        cp.secteur_nace,
+        cp.pays_siege,
+        e.rating_interne,
+        e.stage_ifrs9,
+        bl.libelle AS business_line,
+        round(sum(e.ead) / 1e6, 1) AS ead_m_eur,
+        round(sum(e.ecl) / 1e6, 1) AS ecl_m_eur
+      FROM data_products.zzz_pgasp_cacib_radar.credit_exposures e
+      JOIN data_products.zzz_pgasp_cacib_radar.counterparty_profiles cp
+        ON e.contrepartie_id = cp.contrepartie_id
+      JOIN data_products.zzz_pgasp_cacib_radar.business_lines bl
+        ON e.bl_id = bl.bl_id
+      WHERE e.annee_asof = 2026
+      GROUP BY 1, 2, 3, 4, 5, 6
+      ORDER BY ead_m_eur DESC
+      LIMIT 10
+  - name: "RWA par zone eco et division"
+    description: "Cross-analysis of economic zone vs business division over full history"
+    query: |
+      SELECT
+        cp.zone_eco,
+        bl.division,
+        e.annee_asof,
+        round(sum(e.rwa) / 1e9, 2) AS rwa_mrd_eur,
+        round(sum(e.ead) / 1e9, 2) AS ead_mrd_eur,
+        round(avg(e.pd) * 100, 4) AS pd_moy_pct
+      FROM data_products.zzz_pgasp_cacib_radar.credit_exposures e
+      JOIN data_products.zzz_pgasp_cacib_radar.counterparty_profiles cp
+        ON e.contrepartie_id = cp.contrepartie_id
+      JOIN data_products.zzz_pgasp_cacib_radar.business_lines bl
+        ON e.bl_id = bl.bl_id
+      WHERE e.annee_asof BETWEEN 2020 AND 2026
+      GROUP BY 1, 2, 3
+      ORDER BY rwa_mrd_eur DESC
+  - name: "Profil risque groupe 7 ans"
+    description: "Consolidated group risk view: EAD, RWA, ECL cross-tier with max IFRS9 stage"
+    query: |
+      SELECT
+        cp.groupe_id,
+        e.annee_asof,
+        e.tier,
+        count(*) AS nb_expositions,
+        round(sum(e.ead) / 1e6, 1) AS ead_m_eur,
+        round(sum(e.rwa) / 1e6, 1) AS rwa_m_eur,
+        round(sum(e.ecl) / 1e6, 2) AS ecl_m_eur,
+        max(e.stage_ifrs9) AS stage_max
+      FROM data_products.zzz_pgasp_cacib_radar.credit_exposures e
+      JOIN data_products.zzz_pgasp_cacib_radar.counterparty_profiles cp
+        ON e.contrepartie_id = cp.contrepartie_id
+      GROUP BY 1, 2, 3
+      ORDER BY ead_m_eur DESC
+      LIMIT 50
+views:
+  - name: "credit_exposures"
+    description: "Federated RADAR credit exposures hot/cold — primary view with tier, EAD, RWA, PD, LGD, ECL and IFRS9 stage"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        exposition_id,
+        asof_date,
+        annee_asof,
+        contrepartie_id,
+        bl_id,
+        pays_code,
+        type_produit,
+        devise,
+        date_maturite,
+        ead,
+        rwa,
+        pd,
+        lgd,
+        ecl,
+        rating_interne,
+        stage_ifrs9,
+        anomalie_flag,
+        tier
+      FROM iceberg.radar_demo.v_expositions
+    columns:
+      - name: exposition_id
+        type: varchar
+        description: "Unique credit exposure identifier (format EXP-HOT-XXXXXXX or EXP-CLD-XXXXXXX)"
+      - name: asof_date
+        type: date
+        description: "Monthly snapshot date of the exposure"
+      - name: annee_asof
+        type: integer
+        description: "Snapshot year - partition column used for hot/cold routing"
+      - name: contrepartie_id
+        type: varchar
+        description: "Counterparty identifier (format CPT-XXXXX) - join key with counterparty_profiles"
+      - name: bl_id
+        type: varchar
+        description: "Business line identifier (format BL01-BL10) - join key with business_lines"
+      - name: pays_code
+        type: varchar
+        description: "ISO 2-letter country code of the counterparty (e.g. FR, DE, US)"
+      - name: type_produit
+        type: varchar
+        description: "Financial instrument type - values: Syndicated loan, Bond, Bilateral facility, Credit derivative, Liquidity line, Export finance, Project finance, Guarantee, Repo, Structured note"
+      - name: devise
+        type: varchar
+        description: "Exposure currency - values: EUR, USD, GBP, JPY, CHF, CNY, AED, SGD"
+      - name: date_maturite
+        type: date
+        description: "Contractual maturity date of the instrument"
+      - name: ead
+        type: double
+        description: "Exposure At Default in euros - amount at risk in the event of counterparty default"
+      - name: rwa
+        type: double
+        description: "Risk-Weighted Assets in euros - weighted asset computed per Basel III/IV rules"
+      - name: pd
+        type: double
+        description: "Probability of Default - estimated default probability (value between 0 and 1)"
+      - name: lgd
+        type: double
+        description: "Loss Given Default - loss rate in the event of default (value between 0 and 1)"
+      - name: ecl
+        type: double
+        description: "Expected Credit Loss in euros - expected loss computed as PD x LGD x EAD"
+      - name: rating_interne
+        type: varchar
+        description: "Internal counterparty risk rating - values: AAA, AA+, AA, AA-, A+, A, A-, BBB+, BBB, BBB-, BB+, BB, BB-, B+, B, B-, CCC, CC, C, D"
+      - name: stage_ifrs9
+        type: integer
+        description: "IFRS 9 stage of the receivable - values: 1 (performing, low risk), 2 (underperforming, increased risk), 3 (default)"
+      - name: anomalie_flag
+        type: boolean
+        description: "Automatically detected credit anomaly flag - values: true (sudden rating downgrade or abnormal PD), false (normal)"
+      - name: tier
+        type: varchar
+        description: "Source storage tier - values: hot (SQL Server, ASOF >= today-2y), cold (Iceberg S3, ASOF < today-2y)"
+  - name: "counterparty_profiles"
+    description: "RADAR counterparty profiles enriched with country sovereign rating and economic zone"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        c.contrepartie_id,
+        c.nom_contrepartie,
+        c.secteur_nace,
+        c.pays_siege,
+        c.taille,
+        c.groupe_id,
+        p.libelle AS pays_libelle,
+        p.region,
+        p.zone_eco,
+        p.rating_pays
+      FROM sqlserver.radar_hot.dim_contreparties c
+      JOIN sqlserver.radar_hot.ref_pays p
+        ON c.pays_siege = p.pays_code
+    columns:
+      - name: contrepartie_id
+        type: varchar
+        description: "Unique counterparty identifier (format CPT-XXXXX) - join key with credit_exposures"
+      - name: nom_contrepartie
+        type: varchar
+        description: "Legal name of the counterparty"
+      - name: secteur_nace
+        type: varchar
+        description: "NACE economic sector - values: Energy & Natural Resources, Aerospace & Defense, Retail & Consumer Goods, Financial Services, Real Estate, Healthcare & Pharma, Technology & Media, Transportation & Logistics, Utilities, Construction & Infrastructure, Automotive, Agriculture & Food, Telecom"
+      - name: pays_siege
+        type: varchar
+        description: "ISO 2-letter code of the counterparty's country of incorporation"
+      - name: taille
+        type: varchar
+        description: "Counterparty size - values: PME (SME, typical EAD < 10M EUR), ETI (mid-cap, EAD 1-50M EUR), Grande Entreprise (large corp, EAD > 5M EUR)"
+      - name: groupe_id
+        type: varchar
+        description: "Consolidated group identifier (format GRP-XXXX) - enables exposure aggregation at group level"
+      - name: pays_libelle
+        type: varchar
+        description: "Full name of the counterparty's country of incorporation"
+      - name: region
+        type: varchar
+        description: "Geographic region - values: Western Europe, Eastern Europe, Northern Europe, North America, Latin America, Asia-Pacific, Middle East, Africa, Other"
+      - name: zone_eco
+        type: varchar
+        description: "Economic zone - values: EU (European Union), G10 (G10 countries), Emerging (emerging markets), Other"
+      - name: rating_pays
+        type: varchar
+        description: "Sovereign credit rating of the counterparty's country on the S&P scale (e.g. AAA, AA+, BBB-)"
+  - name: "business_lines"
+    description: "Reference table of the 10 RADAR business lines with their parent division"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        bl_id,
+        libelle,
+        division
+      FROM sqlserver.radar_hot.ref_business_lines
+    columns:
+      - name: bl_id
+        type: varchar
+        description: "Business line identifier (format BL01-BL10) - join key with credit_exposures"
+      - name: libelle
+        type: varchar
+        description: "Full business line label - values: Global Investment Banking, Structured Finance, Global Markets, Trade Finance, Real Estate Finance, Leveraged Finance, Project Finance, Financial Institutions, Sovereign & Public Sector, Transaction Banking"
+      - name: division
+        type: varchar
+        description: "Parent division - values: Corporate & Investment Banking, Markets & Treasury, Real Estate"
+materializedViews: []
+exportMetadata: {}

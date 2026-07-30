@@ -1,0 +1,380 @@
+{
+  "dp_name": "assure-carriere-retraite-360",
+  "domain": "Sécurité Sociale — Retraite",
+  "vertical": "Public Sector",
+  "data_domain_name": "Public Sector",
+  "client": "CNAV",
+  "audience": "Métier",
+  "summary": "Vue 360° carrière et droits retraite par assuré : trimestres, revenus, prestations, trous de carrière.",
+  "description": {
+    "overview": "Ce data product reconstitue l'ensemble des éléments de carrière d'un assuré sur toute sa vie active pour calculer ses droits à la retraite. Il croise les données DSN (salaires employeurs), les régimes Agirc-Arrco, MSA et RGCU, ainsi que les prestations sociales (maladie, maternité, invalidité, réversion). Il expose les trous de carrière détectés et leur statut de légitimité pour déclencher des campagnes de régularisation proactives.",
+    "business_context": "Les données proviennent de flux DSN (Déclaration Sociale Nominative), des caisses complémentaires (Agirc-Arrco, MSA, RGCU), et du SNIIRAM pour les prestations sociales. Le problème central est la dispersion des sources : un assuré ayant eu plusieurs employeurs, des périodes de chômage, de maladie, ou un service militaire peut avoir des trimestres non comptabilisés, entraînant un mauvais calcul de pension.",
+    "business_use_cases": [
+      "Détection proactive des trous de carrière non légitimes pour campagnes de régularisation",
+      "Simulation des droits à la retraite (trimestres validés, Salaire Annuel Moyen, taux applicable, montant estimé)",
+      "Audit qualité des dossiers en cours pour identification des risques de mauvais calcul de pension"
+    ]
+  },
+  "tables": [
+    {
+      "name": "assures",
+      "type": "dim",
+      "volume": 500,
+      "description": "Référentiel des assurés : identité, NIR, situation familiale et date de naissance pour calcul d'âge et de génération.",
+      "columns": [
+        {
+          "name": "nir",
+          "trino_type": "VARCHAR",
+          "description": "Numéro d'Inscription au Répertoire (NIR) — identifiant unique de l'assuré (15 chiffres)",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nom",
+          "trino_type": "VARCHAR",
+          "description": "Nom de naissance de l'assuré",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "prenom",
+          "trino_type": "VARCHAR",
+          "description": "Prénom de l'assuré",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_naissance",
+          "trino_type": "DATE",
+          "description": "Date de naissance — utilisée pour calcul de l'âge légal de départ et de la génération de référence",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "situation_familiale",
+          "trino_type": "VARCHAR",
+          "description": "Situation familiale (célibataire, marié, divorcé, veuf) — impacte les droits à pension de réversion",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_debut_activite",
+          "trino_type": "DATE",
+          "description": "Date de début de la première activité professionnelle déclarée",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "age_depart_cible",
+          "trino_type": "INTEGER",
+          "description": "Âge cible de départ à la retraite selon la génération (62, 64 ou 67 ans selon réforme applicable)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "statut_dossier",
+          "trino_type": "VARCHAR",
+          "description": "Statut du dossier retraite (en_cours, liquidé, suspendu, à_régulariser)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "name": "carriere_trimestres",
+      "type": "fact",
+      "volume": 4000,
+      "description": "Trimestres cotisés par assuré et par année, toutes sources confondues (DSN, MSA, Agirc-Arrco, RGCU, service militaire). Inclut les trous de carrière détectés et leur statut.",
+      "columns": [
+        {
+          "name": "id_ligne",
+          "trino_type": "INTEGER",
+          "description": "Identifiant technique de la ligne de carrière",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nir_fk",
+          "trino_type": "VARCHAR",
+          "description": "NIR de l'assuré — clé étrangère vers assures.nir",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "assures.nir"
+        },
+        {
+          "name": "annee",
+          "trino_type": "INTEGER",
+          "description": "Année civile de cotisation",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "trimestres_valides",
+          "trino_type": "INTEGER",
+          "description": "Nombre de trimestres validés cette année pour cet assuré (0 à 4)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "source_cotisation",
+          "trino_type": "VARCHAR",
+          "description": "Régime source de la cotisation (DSN_employeur, MSA, Agirc-Arrco, RGCU, service_militaire, chomage, invalidite)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "salaire_annuel_dsn",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Salaire brut annuel déclaré via DSN pour cette année (0 si source non-employeur)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "trou_detecte",
+          "trino_type": "BOOLEAN",
+          "description": "Indicateur de trou de carrière détecté sur cette période (trimestres_valides = 0 sans justification connue)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "trou_legitime",
+          "trino_type": "BOOLEAN",
+          "description": "Indique si le trou est légitime (congé maternité, maladie longue durée, service militaire) ou à régulariser",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "duree_trou_mois",
+          "trino_type": "INTEGER",
+          "description": "Durée du trou de carrière en mois (0 si pas de trou détecté)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_derniere_maj",
+          "trino_type": "DATE",
+          "description": "Date de la dernière mise à jour de cette ligne de carrière dans le SI CNAV",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "risque_mauvais_calcul",
+          "trino_type": "BOOLEAN",
+          "description": "Flag anomalie : ligne présentant un risque de mauvais calcul de pension (trou non résolu + source incomplète + incohérence SAM)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "trou_detecte = TRUE à ~18% des lignes (taux réaliste pour une carrière fragmentée multi-régimes)",
+        "risque_mauvais_calcul = TRUE à ~5% des lignes — trous non résolus + incohérence source/montant"
+      ]
+    },
+    {
+      "name": "prestations_sociales",
+      "type": "fact",
+      "volume": 2500,
+      "description": "Prestations sociales perçues par assuré : indemnités journalières maladie/maternité, invalidité, pension de réversion. Source : SNIIRAM / Cnam + flux inter-régimes.",
+      "columns": [
+        {
+          "name": "id_prestation",
+          "trino_type": "INTEGER",
+          "description": "Identifiant unique de la prestation",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nir_fk",
+          "trino_type": "VARCHAR",
+          "description": "NIR de l'assuré bénéficiaire — clé étrangère vers assures.nir",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "assures.nir"
+        },
+        {
+          "name": "type_prestation",
+          "trino_type": "VARCHAR",
+          "description": "Nature de la prestation (IJ_maladie, IJ_maternite, invalidite_cat1, invalidite_cat2, reversion, retraite_progressive)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "montant_verse",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Montant total versé pour cette prestation en euros",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_debut",
+          "trino_type": "DATE",
+          "description": "Date de début de la période de prestation",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_fin",
+          "trino_type": "DATE",
+          "description": "Date de fin de la période de prestation (NULL si prestation en cours)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "organisme_payeur",
+          "trino_type": "VARCHAR",
+          "description": "Organisme ayant versé la prestation (CPAM, MSA, CNAV, caisse_complementaire)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "justifie_trou_carriere",
+          "trino_type": "BOOLEAN",
+          "description": "Indique si cette prestation justifie un trou de carrière sur la même période chez cet assuré",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "anomalie_doublon",
+          "trino_type": "BOOLEAN",
+          "description": "Flag anomalie : prestation potentiellement en doublon inter-régimes (même assuré, même période, même type)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "anomalie_doublon = TRUE à ~3% des lignes — doublons inter-régimes détectés (CPAM + MSA même période)"
+      ]
+    },
+    {
+      "name": "calcul_pension",
+      "type": "ref",
+      "volume": 50,
+      "description": "Barème de référence pour le calcul des droits à la retraite par génération : trimestres requis, taux plein, plafond SAM et décote/surcote.",
+      "columns": [
+        {
+          "name": "annee_naissance_ref",
+          "trino_type": "INTEGER",
+          "description": "Année de naissance de référence pour l'application du barème (ex: 1962, 1963, 1964…)",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "trimestres_taux_plein",
+          "trino_type": "INTEGER",
+          "description": "Nombre de trimestres nécessaires pour obtenir le taux plein (ex: 172 pour génération 1965+)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "taux_plein",
+          "trino_type": "DOUBLE",
+          "description": "Taux de liquidation plein applicable (50.0 pour le régime général)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "plafond_sam_annuel",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Plafond annuel de la Sécurité Sociale (PASS) utilisé pour le calcul du Salaire Annuel Moyen",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "age_depart_legal",
+          "trino_type": "INTEGER",
+          "description": "Âge légal minimum de départ à la retraite pour cette génération (62 ou 64 selon réforme 2023)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "decote_par_trimestre",
+          "trino_type": "DOUBLE",
+          "description": "Coefficient de décote appliqué par trimestre manquant (ex: 0.625% par trimestre)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "surcote_par_trimestre",
+          "trino_type": "DOUBLE",
+          "description": "Coefficient de surcote appliqué par trimestre supplémentaire après le taux plein (ex: 1.25%)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": []
+    }
+  ],
+  "relationships": [
+    "carriere_trimestres.nir_fk → assures.nir",
+    "prestations_sociales.nir_fk → assures.nir"
+  ],
+  "aida_questions": [
+    "Quels sont les 5 assurés avec le plus grand risque de mauvais calcul de pension parmi les dossiers en cours ?",
+    "Montre-moi les assurés avec des trous de carrière non justifiés depuis plus de 6 mois",
+    "Pour l'assuré Martin Dupont, reconstitue sa carrière complète année par année et estime sa pension selon le barème de sa génération",
+    "Quel est le nombre moyen de trimestres validés par tranche d'âge et par source de cotisation ?",
+    "Quels assurés ont simultanément des prestations invalidité actives ET des trous de carrière non légitimes non résolus ?",
+    "Quelle est l'évolution du salaire annuel moyen déclaré (DSN) par cohorte de naissance sur les 10 dernières années ?"
+  ],
+  "sample_queries": [
+    {
+      "name": "Top 5 risques calcul pension",
+      "description": "Classe les assurés par nombre de lignes carrière en risque_mauvais_calcul, avec total trimestres manquants",
+      "tables_used": ["carriere_trimestres", "assures"]
+    },
+    {
+      "name": "Trous de carrière non légitimes > 6 mois",
+      "description": "Liste les assurés avec au moins un trou_detecte = TRUE, trou_legitime = FALSE et duree_trou_mois > 6",
+      "tables_used": ["carriere_trimestres", "assures"]
+    },
+    {
+      "name": "Carrière complète + simulation pension",
+      "description": "Pour un assuré donné : somme des trimestres validés par source, SAM calculé, application du taux selon barème génération",
+      "tables_used": ["carriere_trimestres", "prestations_sociales", "assures", "calcul_pension"]
+    },
+    {
+      "name": "Anomalies doublons prestations inter-régimes",
+      "description": "Identifie les assurés avec anomalie_doublon = TRUE sur leurs prestations — risque de trop-versé",
+      "tables_used": ["prestations_sociales", "assures"]
+    },
+    {
+      "name": "Évolution SAM par cohorte",
+      "description": "Salaire annuel moyen par décennie de naissance et par année de cotisation — tendance historique",
+      "tables_used": ["carriere_trimestres", "assures"]
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+# starburst-portal Helm values — IMSA POC
+# Chart: starburst/starburst-portal (separate chart from starburst-enterprise)
+#
+# Additional K8s prerequisites:
+#   kubectl create secret generic starburst-creds \
+#     --from-literal=POSTGRESQL_USER=<user> \
+#     --from-literal=POSTGRESQL_PASSWORD=<password> \
+#     --from-literal=CLUSTERS_ENCRYPTION_SECRET=<base64-random-32-bytes> \
+#     --from-literal=SHARED_SECRET=<same-value-as-sep>
+#
+#   kubectl create secret tls starburst-portal-tls \
+#     --cert=<cert.pem> --key=<key.pem>
+#
+# Deploy:
+#   helm install starburst-portal starburst/starburst-portal \
+#     -f portal-values.yaml
+
+# ── Image ──────────────────────────────────────────────────────────────────────
+# ⚠️ Confirm exact portal image path in IMSA Artifactory
+image:
+  repository: "artefact-prod.sigmap.msanet:8082/msatech-docker-prod-intnord/artefact.ul.agora.msanet/starburst-docker-remote/starburstdata/starburst-portal"
+  tag: "480-e.1"
+  pullPolicy: "IfNotPresent"
+
+# ── License + replicas ─────────────────────────────────────────────────────────
+starburstPlatformLicense: "starburst-license"
+replicaCount: 1
+
+# ── Credentials secret ─────────────────────────────────────────────────────────
+envFrom:
+  - secretRef:
+      name: starburst-creds
+
+# ── Portal configuration ───────────────────────────────────────────────────────
+etcFiles:
+  config: |
+    node.environment=poc_imsa
+    http-server.http.enabled=true
+    http-server.http.port=8080
+    http-server.process-forwarded=true
+    gateway.enabled=false
+    catalog.enabled=true
+    credentials-provider.type=file
+    credentials-provider.credentials-file-path=/etc/starburst/catalog-credentials.json
+    catalog.default.catalog.id=iceberg_catalog
+    catalog.default.location.uri=s3://poc-data/starburst
+    persistence.jdbc.url=jdbc:postgresql://postgresql:5432/starburst?currentSchema=starburst_catalog
+    persistence.jdbc.user=${ENV:POSTGRESQL_USER}
+    persistence.jdbc.password=${ENV:POSTGRESQL_PASSWORD}
+    starburst.access-control.authorized-users=clement
+    internal-communication.shared-secret=${ENV:SHARED_SECRET}
+
+  # ⚠️ catalogCredentials is written as a raw JSON file — no ${ENV:...} interpolation.
+  # Values must match glue_aws_access_key / glue_aws_secret_key in secrets.yaml.
+  catalogCredentials: |
+    [
+      {
+        "emulated": {
+          "accessKey": "<glue_aws_access_key_value>",
+          "secretKey": "<glue_aws_secret_key_value>"
+        }
+      }
+    ]
+
+  gateway:
+    clusterStatsConfiguration:
+      monitorType: INFO_API

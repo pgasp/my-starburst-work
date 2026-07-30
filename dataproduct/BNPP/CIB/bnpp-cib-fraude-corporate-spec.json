@@ -1,0 +1,429 @@
+{
+  "dp_name": "cib-fraude-transactions-corporate",
+  "domain": "Finance",
+  "vertical": "Finance",
+  "data_domain_name": "Finance",
+  "client": "BNP Paribas CIB",
+  "audience": "Mixed",
+  "summary": "Detection de flux inter-entites suspects et comportements anormaux sur contreparties corporate CIB",
+  "description": {
+    "overview": "Ce data product centralise les flux SWIFT/TARGET2 interbancaires, le referentiel des contreparties corporate (entites legales + LEI), et les alertes du risk management interne. Il permet aux analystes fraude CIB de detecter des comportements anormaux : flux hors horaires bancaires, delais de reglement excessifs, concentration anormale vers un seul beneficiaire.",
+    "business_context": "Les donnees proviennent de trois systemes : le bus SWIFT/TARGET2 (transactions_cib), le referentiel juridique des entites legales avec codes LEI (contreparties), et le moteur de signalement interne risk management (alertes_risk). Le perimetre couvre les transactions corporate traitees par les desks CIB avec acces controle par desk_owner via RLS.",
+    "business_use_cases": [
+      "Detection de flux inter-entites hors horaires bancaires (> 5M EUR entre 18h et 8h)",
+      "Identification de contreparties avec delai de reglement anormal superieur a 5 jours ouvrables",
+      "Surveillance de concentration : contreparties concentrant plus de 80% de leur volume vers un seul beneficiaire",
+      "Correlation entre alertes risk management et transactions sous-jacentes pour priorisation des investigations",
+      "Audit trail complet par desk_owner pour conformite reglementaire (MiFID II, EMIR)"
+    ]
+  },
+  "tables": [
+    {
+      "name": "transactions_cib",
+      "type": "fact",
+      "volume": 3500,
+      "description": "Flux SWIFT et TARGET2 interbancaires traites par les desks CIB, avec montants, timing, delai de reglement et flags d anomalie.",
+      "columns": [
+        {
+          "name": "transaction_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant unique de la transaction (reference SWIFT UETR ou TARGET2 TRN)",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_transaction",
+          "trino_type": "DATE",
+          "description": "Date comptable de la transaction",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "timestamp_emission",
+          "trino_type": "TIMESTAMP",
+          "description": "Horodatage precis d emission du message SWIFT ou TARGET2",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "heure_emission",
+          "trino_type": "INTEGER",
+          "description": "Heure d emission (0-23) pour detection des flux hors horaires bancaires (avant 8h ou apres 18h)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "contrepartie_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant de la contrepartie emettrice — cle etrangere vers contreparties.contrepartie_id",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "contreparties.contrepartie_id"
+        },
+        {
+          "name": "beneficiaire_lei",
+          "trino_type": "VARCHAR",
+          "description": "Code LEI du beneficiaire final de la transaction (20 caracteres ISO 17442)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "montant_eur",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Montant de la transaction converti en EUR",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "devise",
+          "trino_type": "VARCHAR",
+          "description": "Devise d origine de la transaction (ISO 4217 : EUR, USD, GBP, CHF...)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "type_flux",
+          "trino_type": "VARCHAR",
+          "description": "Type de message : SWIFT_MT103, SWIFT_MT202, TARGET2_RTGS, TARGET2_STEP2",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "desk_owner",
+          "trino_type": "VARCHAR",
+          "description": "Desk CIB responsable de la transaction — colonne RLS (analyste junior : portefeuille propre uniquement)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "delai_reglement_jours",
+          "trino_type": "INTEGER",
+          "description": "Nombre de jours ouvrables entre emission et reglement effectif (norme : T+2 pour TARGET2)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_reglement",
+          "trino_type": "DATE",
+          "description": "Date effective de reglement de la transaction",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "inter_entite",
+          "trino_type": "BOOLEAN",
+          "description": "Indique si la transaction est un flux interne inter-entites du meme groupe corporate",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "hors_horaires_flag",
+          "trino_type": "BOOLEAN",
+          "description": "Anomalie : transaction emise hors horaires bancaires standards (avant 8h ou apres 18h CET) — taux ~5%",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "delai_reglement_anormal",
+          "trino_type": "BOOLEAN",
+          "description": "Anomalie : delai de reglement superieur a 5 jours ouvrables — taux ~6%",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "score_risque",
+          "trino_type": "INTEGER",
+          "description": "Score de risque calcule par le moteur interne (0-100), alimente par les alertes_risk",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "hors_horaires_flag BOOLEAN a 5% de taux : transaction emise avant 8h ou apres 18h CET",
+        "delai_reglement_anormal BOOLEAN a 6% de taux : reglement effectif > 5 jours ouvrables apres emission"
+      ]
+    },
+    {
+      "name": "contreparties",
+      "type": "ref",
+      "volume": 150,
+      "description": "Referentiel des entites legales corporate avec codes LEI, pays d enregistrement, secteur et flag de concentration.",
+      "columns": [
+        {
+          "name": "contrepartie_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant interne unique de la contrepartie CIB",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "lei_code",
+          "trino_type": "VARCHAR",
+          "description": "Code LEI (Legal Entity Identifier) ISO 17442 — 20 caracteres alphanumeriques",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "raison_sociale",
+          "trino_type": "VARCHAR",
+          "description": "Denomination legale de l entite (telle qu enregistree aupres du registre LEI GLEIF)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "pays_enregistrement",
+          "trino_type": "VARCHAR",
+          "description": "Code pays ISO 3166-1 alpha-2 du pays d incorporation de l entite",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "secteur_activite",
+          "trino_type": "VARCHAR",
+          "description": "Secteur economique de la contrepartie : BANQUE, ASSURANCE, CORPORATE, FONDS, SPV",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "rating_interne",
+          "trino_type": "VARCHAR",
+          "description": "Rating credit interne BNP CIB attribue a la contrepartie (AAA, AA, A, BBB, BB, B, NR)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "volume_30j_eur",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Volume total de transactions sur les 30 derniers jours en EUR (calcul rolling)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nb_beneficiaires_distincts_30j",
+          "trino_type": "INTEGER",
+          "description": "Nombre de beneficiaires distincts sur les 30 derniers jours",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "pct_volume_beneficiaire_principal",
+          "trino_type": "DOUBLE",
+          "description": "Part du volume (%) allee vers le beneficiaire le plus concentre sur 30 jours",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "concentration_flag",
+          "trino_type": "BOOLEAN",
+          "description": "Anomalie : contrepartie concentrant plus de 80% de son volume vers un seul beneficiaire — taux ~3%",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "liste_surveillance",
+          "trino_type": "BOOLEAN",
+          "description": "Contrepartie inscrite sur liste de surveillance interne compliance",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_onboarding",
+          "trino_type": "DATE",
+          "description": "Date de premier onboarding de la contrepartie dans les systemes CIB",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "concentration_flag BOOLEAN a 3% de taux : pct_volume_beneficiaire_principal > 80%"
+      ]
+    },
+    {
+      "name": "alertes_risk",
+      "type": "fact",
+      "volume": 420,
+      "description": "Signaux emis par le moteur de risk management interne, correles aux transactions CIB et classes par criticite.",
+      "columns": [
+        {
+          "name": "alerte_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant unique de l alerte risk",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "transaction_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant de la transaction declenchant l alerte — cle etrangere vers transactions_cib.transaction_id",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "transactions_cib.transaction_id"
+        },
+        {
+          "name": "contrepartie_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant de la contrepartie concernee — cle etrangere vers contreparties.contrepartie_id",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "contreparties.contrepartie_id"
+        },
+        {
+          "name": "date_alerte",
+          "trino_type": "DATE",
+          "description": "Date de generation de l alerte par le moteur risk management",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "timestamp_alerte",
+          "trino_type": "TIMESTAMP",
+          "description": "Horodatage precis de generation de l alerte",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "type_alerte",
+          "trino_type": "VARCHAR",
+          "description": "Categorie d alerte : HORS_HORAIRES, DELAI_REGLEMENT, CONCENTRATION, MONTANT_ELEVE, LISTE_SURVEILLANCE",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "criticite",
+          "trino_type": "VARCHAR",
+          "description": "Niveau de criticite : CRITIQUE, HAUTE, MOYENNE, FAIBLE",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "score_alerte",
+          "trino_type": "INTEGER",
+          "description": "Score de l alerte (0-100) calcule par le moteur interne, ponderation multi-criteres",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "montant_implique_eur",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Montant EUR concerne par l alerte (peut etre cumul de plusieurs transactions)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "desk_owner",
+          "trino_type": "VARCHAR",
+          "description": "Desk CIB responsable — colonne RLS pour filtrage analyste junior",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "statut",
+          "trino_type": "VARCHAR",
+          "description": "Statut de traitement de l alerte : OUVERTE, EN_COURS, CLOTUREE, ESCALADEE",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "alerte_confirmee",
+          "trino_type": "BOOLEAN",
+          "description": "Anomalie confirmee apres investigation analyste (true = fraude avere ou incident confirme) — taux ~4%",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "alerte_confirmee BOOLEAN a 4% de taux : alerte ayant abouti a une confirmation de fraude ou incident apres investigation"
+      ]
+    }
+  ],
+  "relationships": [
+    "transactions_cib.contrepartie_id → contreparties.contrepartie_id",
+    "alertes_risk.transaction_id → transactions_cib.transaction_id",
+    "alertes_risk.contrepartie_id → contreparties.contrepartie_id"
+  ],
+  "aida_questions": [
+    "Quelles contreparties ont genere des flux superieurs a 5 millions d euros hors horaires bancaires sur les 30 derniers jours ?",
+    "Montre-moi les transactions inter-entites avec un delai de reglement anormal superieur a 5 jours ouvrables.",
+    "Quelles contreparties concentrent plus de 80% de leur volume de transactions vers un seul beneficiaire ?",
+    "Quel est le top 10 des contreparties par montant total implique dans des alertes risk CRITIQUE ou HAUTE ouvertes ?",
+    "Quelle est l evolution hebdomadaire du nombre d alertes confirmees par type sur les 3 derniers mois ?",
+    "Quels desks CIB ont le plus fort ratio d alertes ouvertes par rapport au volume de transactions traite ?"
+  ],
+  "sample_queries": [
+    {
+      "name": "Flux hors horaires > 5M EUR",
+      "description": "Contreparties ayant emis des flux superieurs a 5M EUR hors horaires bancaires (heure < 8 ou heure >= 18) sur les 30 derniers jours, triees par montant total decroissant",
+      "tables_used": ["transactions_cib", "contreparties"]
+    },
+    {
+      "name": "Transactions inter-entites delai anormal",
+      "description": "Transactions inter-entites (inter_entite = true) avec delai_reglement_jours > 5, jointes au referentiel contreparties pour afficher raison_sociale et rating",
+      "tables_used": ["transactions_cib", "contreparties"]
+    },
+    {
+      "name": "Contreparties a forte concentration",
+      "description": "Contreparties avec concentration_flag = true, triees par pct_volume_beneficiaire_principal decroissant, avec volume_30j_eur",
+      "tables_used": ["contreparties"]
+    },
+    {
+      "name": "Top alertes CRITIQUE par desk",
+      "description": "Nombre et montant total d alertes CRITIQUE ou HAUTE ouvertes ou escaladees, groupes par desk_owner et type_alerte",
+      "tables_used": ["alertes_risk", "contreparties"]
+    },
+    {
+      "name": "Taux confirmation alertes par type",
+      "description": "Ratio d alertes confirmees (alerte_confirmee = true) par type_alerte sur les 90 derniers jours, avec score_alerte moyen",
+      "tables_used": ["alertes_risk"]
+    },
+    {
+      "name": "Vue 360 contrepartie suspecte",
+      "description": "Pour une contrepartie donnee : toutes ses transactions, alertes associees, flags actifs, score de risque et statut liste surveillance",
+      "tables_used": ["transactions_cib", "alertes_risk", "contreparties"]
+    }
+  ],
+  "rls": {
+    "column": "desk_owner",
+    "tables": ["transactions_cib", "alertes_risk"],
+    "rules": [
+      "Analyste senior : acces a toutes les contreparties (toutes valeurs de desk_owner)",
+      "Analyste junior : acces uniquement aux lignes ou desk_owner correspond a son propre portefeuille"
+    ]
+  }
+}

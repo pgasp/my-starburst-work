@@ -1,0 +1,330 @@
+{
+  "dp_name": "pmsi-activite-hospitaliere",
+  "domain": "Pilotage Activité Hospitalière MCO",
+  "vertical": "Healthcare",
+  "data_domain_name": "Healthcare",
+  "client": "Santexpo",
+  "audience": "DSI + Équipes médicales (DIM)",
+  "summary": "Pilotage activité MCO : séjours, groupage GHM, valorisation T2A et taux de réadmission par pôle.",
+  "description": {
+    "overview": "Ce data product centralise l'activité hospitalière MCO (Médecine-Chirurgie-Obstétrique) pour le pilotage médico-économique. Il couvre le codage PMSI, le groupage en GHM et la valorisation T2A associée. Il permet au DIM et à la DSI de suivre en temps réel les recettes, les durées de séjour et les indicateurs de qualité.",
+    "business_context": "Les données proviennent du RUM (Résumé d'Unité Médicale) consolidé en RSS, groupé en GHM via le logiciel de groupage (ex: GENRSA). La valorisation T2A est calculée à partir du tarif GHS en vigueur (campagne tarifaire annuelle). Le taux de réadmission à 30 jours est un indicateur qualité réglementaire suivi par l'HAS.",
+    "business_use_cases": [
+      "Identifier les GHMs les plus rémunérateurs et optimiser le codage PMSI pour maximiser les recettes T2A",
+      "Piloter le taux de réadmission à 30 jours par pôle pour améliorer la qualité des soins et réduire les pénalités",
+      "Analyser les durées moyennes de séjour (DMS) par pathologie et les comparer aux DMS nationales de référence"
+    ]
+  },
+  "tables": [
+    {
+      "name": "sejour_mco",
+      "type": "fact",
+      "volume": 4000,
+      "description": "Un enregistrement par séjour hospitalier MCO — RSS groupé en GHM avec valorisation T2A et indicateurs qualité.",
+      "columns": [
+        {
+          "name": "sejour_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant unique du séjour (RSS groupé)",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "ghm_code",
+          "trino_type": "VARCHAR",
+          "description": "Code GHM issu du groupage GENRSA (ex: 05K02Z — Endoscopies vasculaires diagnostiques)",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "ghm_referentiel.ghm_code"
+        },
+        {
+          "name": "pole_code",
+          "trino_type": "VARCHAR",
+          "description": "Code du pôle médical d'hospitalisation (ex: POLO1 — Cardio, POLO3 — Chirurgie)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "pole_libelle",
+          "trino_type": "VARCHAR",
+          "description": "Libellé du pôle médical (Cardiologie, Médecine Interne, Chirurgie Orthopédique...)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_entree",
+          "trino_type": "DATE",
+          "description": "Date d'entrée du patient dans l'unité médicale",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_sortie",
+          "trino_type": "DATE",
+          "description": "Date de sortie du patient (effective ou prévisionnelle)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "duree_sejour",
+          "trino_type": "INTEGER",
+          "description": "Durée du séjour en jours (date_sortie - date_entree)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "montant_t2a",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Valorisation T2A du séjour en euros (tarif GHS × coefficient géographique)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "mode_sortie",
+          "trino_type": "VARCHAR",
+          "description": "Mode de sortie du patient : Domicile, Transfert, Décès, HAD",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "niveau_severite",
+          "trino_type": "INTEGER",
+          "description": "Niveau de sévérité du GHM (1 à 4) — influence le tarif GHS",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "readmission_30j",
+          "trino_type": "BOOLEAN",
+          "description": "Indicateur qualité : le patient a-t-il été réhospitalisé dans les 30 jours pour le même motif ?",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "dp_cim10",
+          "trino_type": "VARCHAR",
+          "description": "Diagnostic principal codé en CIM-10 (ex: I50.0 — Insuffisance cardiaque congestive)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "annee_mois",
+          "trino_type": "VARCHAR",
+          "description": "Période de reporting PMSI au format AAAAMM (ex: 202601 — janvier 2026)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "readmission_30j = TRUE à un taux de 6% — réadmissions non programmées dans les 30 jours, distribuées de façon non uniforme par pôle (pôles Médecine Interne et Gériatrie sur-représentés)"
+      ]
+    },
+    {
+      "name": "ghm_referentiel",
+      "type": "ref",
+      "volume": 120,
+      "description": "Référentiel officiel des GHMs MCO avec tarifs GHS de la campagne tarifaire en cours (arrêté ministériel).",
+      "columns": [
+        {
+          "name": "ghm_code",
+          "trino_type": "VARCHAR",
+          "description": "Code GHM à 6 caractères (ex: 05K02Z)",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "ghm_libelle",
+          "trino_type": "VARCHAR",
+          "description": "Libellé complet du GHM tel que défini dans la classification officielle",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "cmd_code",
+          "trino_type": "VARCHAR",
+          "description": "Catégorie Majeure de Diagnostic (CMD) regroupant le GHM (ex: 05 — Affections de l'appareil circulatoire)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "cmd_libelle",
+          "trino_type": "VARCHAR",
+          "description": "Libellé de la CMD (ex: Affections de l'appareil circulatoire)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "tarif_ghs",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Tarif GHS de base en euros pour le niveau de sévérité 1 (campagne tarifaire 2025)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "dms_nationale",
+          "trino_type": "DOUBLE",
+          "description": "Durée Moyenne de Séjour nationale de référence pour ce GHM (source ATIH)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "borne_basse",
+          "trino_type": "INTEGER",
+          "description": "Borne basse de durée (en jours) — séjours en dessous : facturation minorée",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "borne_haute",
+          "trino_type": "INTEGER",
+          "description": "Borne haute de durée (en jours) — séjours au-delà : supplément journalier facturé",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "type_ghm",
+          "trino_type": "VARCHAR",
+          "description": "Type de GHM : C (Chirurgical), M (Médical), Z (Sans sévérité), J (Ambulatoire)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "name": "acte_ccam",
+      "type": "fact",
+      "volume": 3000,
+      "description": "Actes médicaux et chirurgicaux codés en CCAM réalisés lors des séjours MCO — base de la valorisation complémentaire.",
+      "columns": [
+        {
+          "name": "acte_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant unique de l'acte CCAM enregistré",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "sejour_id",
+          "trino_type": "VARCHAR",
+          "description": "Référence au séjour MCO dans lequel cet acte a été réalisé",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "sejour_mco.sejour_id"
+        },
+        {
+          "name": "code_ccam",
+          "trino_type": "VARCHAR",
+          "description": "Code CCAM de l'acte (ex: DKNS001 — Coronarographie)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "libelle_acte",
+          "trino_type": "VARCHAR",
+          "description": "Libellé de l'acte CCAM (ex: Coronarographie par voie artérielle transcutanée)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_acte",
+          "trino_type": "DATE",
+          "description": "Date de réalisation de l'acte",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "tarif_acte",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Tarif de remboursement de l'acte CCAM en euros",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "phase_acte",
+          "trino_type": "INTEGER",
+          "description": "Phase de l'acte CCAM (0 = acte unique, 1 = premier temps, 2 = second temps)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "acte_hors_nomenclature",
+          "trino_type": "BOOLEAN",
+          "description": "Indicateur d'anomalie : acte codé hors nomenclature CCAM — potentielle erreur de codage DIM",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "acte_hors_nomenclature = TRUE à un taux de 3% — actes CCAM dont le code ne correspond à aucune entrée du référentiel officiel, signalant des erreurs de saisie DIM ou des actes expérimentaux non codifiés"
+      ]
+    }
+  ],
+  "relationships": [
+    "sejour_mco.ghm_code → ghm_referentiel.ghm_code",
+    "acte_ccam.sejour_id → sejour_mco.sejour_id"
+  ],
+  "aida_questions": [
+    "Quels sont les 10 GHMs qui génèrent le plus de recettes T2A sur les 12 derniers mois ?",
+    "Quel est le taux de réadmission à 30 jours par pôle médical, et quels pôles dépassent le seuil d'alerte de 8% ?",
+    "Quelles pathologies (diagnostic CIM-10) ont la durée moyenne de séjour la plus longue par rapport à la DMS nationale de référence ?",
+    "Quelle est l'évolution mensuelle du chiffre d'affaires T2A par pôle sur l'année en cours ?",
+    "Quels séjours ont une durée inférieure à la borne basse ou supérieure à la borne haute du GHM, impactant la valorisation ?",
+    "Quels actes CCAM présentent des anomalies de codage (hors nomenclature) et quel est leur impact financier estimé ?"
+  ],
+  "sample_queries": [
+    {
+      "name": "Top GHMs par recettes T2A",
+      "description": "Classe les GHMs par montant total T2A décroissant avec nombre de séjours et recette moyenne par séjour",
+      "tables_used": ["sejour_mco", "ghm_referentiel"]
+    },
+    {
+      "name": "Taux de réadmission par pôle",
+      "description": "Calcule le taux de réadmission à 30 jours (%) par pôle médical, trié du plus élevé au plus bas",
+      "tables_used": ["sejour_mco"]
+    },
+    {
+      "name": "DMS réelle vs DMS nationale",
+      "description": "Compare la durée moyenne de séjour observée à la DMS nationale de référence ATIH par GHM",
+      "tables_used": ["sejour_mco", "ghm_referentiel"]
+    },
+    {
+      "name": "Evolution mensuelle T2A",
+      "description": "Chiffre d'affaires T2A mensuel agrégé par pôle sur les 12 derniers mois",
+      "tables_used": ["sejour_mco"]
+    },
+    {
+      "name": "Séjours hors bornes GHM",
+      "description": "Identifie les séjours dont la durée est en dehors des bornes basse/haute du GHM et quantifie l'impact financier",
+      "tables_used": ["sejour_mco", "ghm_referentiel"]
+    }
+  ]
+}

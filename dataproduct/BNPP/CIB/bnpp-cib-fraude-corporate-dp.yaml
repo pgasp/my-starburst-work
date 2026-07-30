@@ -1,0 +1,631 @@
+apiVersion: v1
+kind: DataProduct
+metadata:
+  name: cib-fraude-transactions-corporate
+  catalogName: data_products
+  schemaName: cib_fraude_transactions_corporate
+  dataDomainName: CIB
+  summary: "Detection of suspicious inter-entity flows and abnormal behaviors on CIB corporate counterparties"
+  description: |-
+    ## Overview
+    This data product centralizes SWIFT/TARGET2 interbank flows, the corporate counterparty registry (legal entities + LEI codes), and internal risk management alerts. It enables CIB fraud analysts to detect abnormal behaviors: flows outside banking hours, excessive settlement delays, and abnormal concentration toward a single beneficiary.
+
+    ## Business context
+    Data originates from three systems: the SWIFT/TARGET2 bus (transactions_cib), the legal entity registry with LEI codes (contreparties), and the internal risk management alerting engine (alertes_risk). Coverage includes corporate transactions processed by CIB desks, with access controlled by desk_owner via Row-Level Security.
+
+    ## Business use cases
+    - Detection of inter-entity flows outside banking hours (> 5M EUR between 6pm and 8am)
+    - Identification of counterparties with abnormal settlement delays exceeding 5 business days
+    - Concentration monitoring: counterparties channeling more than 80% of their volume to a single beneficiary
+    - Correlation between risk management alerts and underlying transactions for investigation prioritization
+    - Full audit trail by desk_owner for regulatory compliance (MiFID II, EMIR)
+
+    ## Sample questions for AIDA
+    - Which counterparties generated flows exceeding 5 million euros outside banking hours over the last 30 days?
+    - Show me inter-entity transactions with an abnormal settlement delay exceeding 5 business days.
+    - Which counterparties concentrate more than 80% of their transaction volume toward a single beneficiary?
+    - What are the top 10 counterparties by total amount involved in open CRITICAL or HIGH risk alerts?
+    - What is the weekly trend of confirmed alerts by type over the last 3 months?
+    - Which CIB desks have the highest ratio of open alerts relative to processed transaction volume?
+owners:
+  - name: "Information Systems Division"
+    email: "dsi@demo.starburst.io"
+tags:
+  - "finance"
+  - "fraud"
+  - "cib"
+  - "swift"
+  - "risk-management"
+  - "compliance"
+sampleQueries:
+  - name: "Off-hours flows above 5M EUR"
+    description: "Counterparties that emitted flows exceeding 5M EUR outside banking hours over the last 30 days, ranked by total amount descending"
+    query: |
+      SELECT
+        t.contrepartie_id,
+        c.raison_sociale,
+        c.pays_enregistrement,
+        c.rating_interne,
+        COUNT(*) AS nb_transactions,
+        SUM(t.montant_eur) AS montant_total_eur
+      FROM data_products.cib_fraude_transactions_corporate.transactions_enrichies t
+      JOIN data_products.cib_fraude_transactions_corporate.contreparties c
+        ON t.contrepartie_id = c.contrepartie_id
+      WHERE t.hors_horaires_flag = true
+        AND t.montant_eur > 5000000
+        AND t.date_transaction >= CURRENT_DATE - INTERVAL '30' DAY
+      GROUP BY t.contrepartie_id, c.raison_sociale, c.pays_enregistrement, c.rating_interne
+      ORDER BY montant_total_eur DESC
+  - name: "Inter-entity abnormal settlement"
+    description: "Inter-entity transactions with settlement delay exceeding 5 business days, joined to the counterparty registry to display legal name and rating"
+    query: |
+      SELECT
+        t.transaction_id,
+        t.date_transaction,
+        t.montant_eur,
+        t.devise,
+        t.delai_reglement_jours,
+        t.date_reglement,
+        t.desk_owner,
+        c.raison_sociale,
+        c.rating_interne,
+        c.pays_enregistrement
+      FROM data_products.cib_fraude_transactions_corporate.transactions_enrichies t
+      JOIN data_products.cib_fraude_transactions_corporate.contreparties c
+        ON t.contrepartie_id = c.contrepartie_id
+      WHERE t.inter_entite = true
+        AND t.delai_reglement_jours > 5
+      ORDER BY t.delai_reglement_jours DESC
+  - name: "High concentration counterparties"
+    description: "Counterparties with concentration_flag = true, ranked by percentage of volume directed to the primary beneficiary, with 30-day volume"
+    query: |
+      SELECT
+        contrepartie_id,
+        raison_sociale,
+        pays_enregistrement,
+        secteur_activite,
+        rating_interne,
+        pct_volume_beneficiaire_principal,
+        volume_30j_eur,
+        nb_beneficiaires_distincts_30j
+      FROM data_products.cib_fraude_transactions_corporate.contreparties
+      WHERE concentration_flag = true
+      ORDER BY pct_volume_beneficiaire_principal DESC
+  - name: "Top CRITICAL alerts by desk"
+    description: "Count and total amount of CRITICAL or HIGH open or escalated alerts, grouped by desk_owner and alert type"
+    query: |
+      SELECT
+        desk_owner,
+        type_alerte,
+        criticite,
+        COUNT(*) AS nb_alertes,
+        SUM(montant_implique_eur) AS montant_total_eur,
+        AVG(score_alerte) AS score_moyen
+      FROM data_products.cib_fraude_transactions_corporate.alertes_risk
+      WHERE criticite IN ('CRITIQUE', 'HAUTE')
+        AND statut IN ('OUVERTE', 'ESCALADEE')
+      GROUP BY desk_owner, type_alerte, criticite
+      ORDER BY nb_alertes DESC
+  - name: "Alert confirmation rate by type"
+    description: "Ratio of confirmed alerts by alert type over the last 90 days, with average alert score per type"
+    query: |
+      SELECT
+        type_alerte,
+        COUNT(*) AS nb_total_alertes,
+        SUM(CASE WHEN alerte_confirmee = true THEN 1 ELSE 0 END) AS nb_confirmees,
+        ROUND(
+          100.0 * SUM(CASE WHEN alerte_confirmee = true THEN 1 ELSE 0 END) / COUNT(*),
+          2
+        ) AS taux_confirmation_pct,
+        ROUND(AVG(score_alerte), 1) AS score_moyen
+      FROM data_products.cib_fraude_transactions_corporate.alertes_risk
+      WHERE date_alerte >= CURRENT_DATE - INTERVAL '90' DAY
+      GROUP BY type_alerte
+      ORDER BY taux_confirmation_pct DESC
+  - name: "360 view suspicious counterparty"
+    description: "Full view of a counterparty: recent transactions, associated alerts, active flags and risk score"
+    query: |
+      SELECT
+        t.transaction_id,
+        t.date_transaction,
+        t.montant_eur,
+        t.type_flux,
+        t.hors_horaires_flag,
+        t.delai_reglement_anormal,
+        t.score_risque,
+        a.alerte_id,
+        a.type_alerte,
+        a.criticite,
+        a.statut,
+        a.alerte_confirmee
+      FROM data_products.cib_fraude_transactions_corporate.transactions_cib t
+      LEFT JOIN data_products.cib_fraude_transactions_corporate.alertes_risk a
+        ON t.transaction_id = a.transaction_id
+      WHERE t.contrepartie_id = 'CP-0042'
+      ORDER BY t.date_transaction DESC
+  - name: "Alert ratio by desk vs volume"
+    description: "For each CIB desk: processed transaction volume, number of open alerts, and alerts-per-million-EUR ratio over the last 30 days"
+    query: |
+      SELECT
+        t.desk_owner,
+        COUNT(DISTINCT t.transaction_id) AS nb_transactions,
+        SUM(t.montant_eur) AS volume_total_eur,
+        COUNT(DISTINCT a.alerte_id) AS nb_alertes_ouvertes,
+        ROUND(
+          1000000.0 * COUNT(DISTINCT a.alerte_id) / NULLIF(SUM(t.montant_eur), 0),
+          4
+        ) AS alertes_par_meur
+      FROM data_products.cib_fraude_transactions_corporate.transactions_cib t
+      LEFT JOIN data_products.cib_fraude_transactions_corporate.alertes_risk a
+        ON t.transaction_id = a.transaction_id
+        AND a.statut = 'OUVERTE'
+      WHERE t.date_transaction >= CURRENT_DATE - INTERVAL '30' DAY
+      GROUP BY t.desk_owner
+      ORDER BY alertes_par_meur DESC
+  - name: "Enriched alerts with counterparty"
+    description: "CRITICAL or HIGH alerts with triggering transaction details and full counterparty profile: legal name, rating, watchlist, for investigation prioritization"
+    query: |
+      SELECT
+        ae.alerte_id,
+        ae.date_alerte,
+        ae.type_alerte,
+        ae.criticite,
+        ae.score_alerte,
+        ae.montant_implique_eur,
+        ae.statut,
+        ae.transaction_id,
+        ae.montant_eur,
+        ae.type_flux,
+        ae.hors_horaires_flag,
+        ae.raison_sociale,
+        ae.rating_interne,
+        ae.liste_surveillance,
+        ae.secteur_activite
+      FROM data_products.cib_fraude_transactions_corporate.alertes_enrichies ae
+      WHERE ae.criticite IN ('CRITIQUE', 'HAUTE')
+        AND ae.statut IN ('OUVERTE', 'ESCALADEE')
+      ORDER BY ae.score_alerte DESC
+views:
+  - name: transactions_cib
+    description: "SWIFT and TARGET2 interbank flows processed by CIB desks, including amounts, timing, settlement delays and anomaly flags."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        transaction_id,
+        date_transaction,
+        timestamp_emission,
+        heure_emission,
+        contrepartie_id,
+        beneficiaire_lei,
+        montant_eur,
+        devise,
+        type_flux,
+        desk_owner,
+        delai_reglement_jours,
+        date_reglement,
+        inter_entite,
+        hors_horaires_flag,
+        delai_reglement_anormal,
+        score_risque
+      FROM iceberg.cib_fraude_transactions_corporate_raw.transactions_cib
+    columns:
+      - name: transaction_id
+        type: varchar
+        description: "Unique transaction identifier (SWIFT UETR or TARGET2 TRN reference)"
+      - name: date_transaction
+        type: date
+        description: "Accounting date of the transaction"
+      - name: timestamp_emission
+        type: timestamp
+        description: "Precise timestamp of the SWIFT or TARGET2 message emission"
+      - name: heure_emission
+        type: integer
+        description: "Emission hour (0-23) for detection of flows outside banking hours (before 8am or after 6pm)"
+      - name: contrepartie_id
+        type: varchar
+        description: "Counterparty identifier — foreign key to contreparties.contrepartie_id"
+      - name: beneficiaire_lei
+        type: varchar
+        description: "LEI code of the final beneficiary of the transaction (20 characters ISO 17442)"
+      - name: montant_eur
+        type: decimal(10,2)
+        description: "Transaction amount converted to EUR"
+      - name: devise
+        type: varchar
+        description: "Original transaction currency (ISO 4217) - values: EUR, USD, GBP, CHF, JPY, and others"
+      - name: type_flux
+        type: varchar
+        description: "Network message type - values: SWIFT_MT103 (customer transfer), SWIFT_MT202 (interbank transfer), TARGET2_RTGS (real-time gross settlement), TARGET2_STEP2 (mass payments)"
+      - name: desk_owner
+        type: varchar
+        description: "CIB desk responsible for the transaction — RLS column (junior analyst: own portfolio only)"
+      - name: delai_reglement_jours
+        type: integer
+        description: "Number of business days between emission and effective settlement (standard: T+2 for TARGET2)"
+      - name: date_reglement
+        type: date
+        description: "Effective settlement date of the transaction"
+      - name: inter_entite
+        type: boolean
+        description: "Indicates whether the transaction is an internal inter-entity flow within the same corporate group"
+      - name: hors_horaires_flag
+        type: boolean
+        description: "Anomaly: transaction emitted outside standard banking hours (before 8am or after 6pm CET) — rate ~5%"
+      - name: delai_reglement_anormal
+        type: boolean
+        description: "Anomaly: settlement delay exceeding 5 business days — rate ~6%"
+      - name: score_risque
+        type: integer
+        description: "Risk score computed by the internal engine (0-100), fed by alertes_risk"
+  - name: contreparties
+    description: "Registry of corporate legal entities with LEI codes, country of incorporation, sector, and concentration flag."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        contrepartie_id,
+        lei_code,
+        raison_sociale,
+        pays_enregistrement,
+        secteur_activite,
+        rating_interne,
+        volume_30j_eur,
+        nb_beneficiaires_distincts_30j,
+        pct_volume_beneficiaire_principal,
+        concentration_flag,
+        liste_surveillance,
+        date_onboarding
+      FROM iceberg.cib_fraude_transactions_corporate_raw.contreparties
+    columns:
+      - name: contrepartie_id
+        type: varchar
+        description: "Unique internal counterparty identifier within CIB systems"
+      - name: lei_code
+        type: varchar
+        description: "Legal Entity Identifier (LEI) ISO 17442 — 20 alphanumeric characters"
+      - name: raison_sociale
+        type: varchar
+        description: "Legal name of the entity (as registered with the GLEIF LEI registry)"
+      - name: pays_enregistrement
+        type: varchar
+        description: "ISO 3166-1 alpha-2 country code of the entity's country of incorporation"
+      - name: secteur_activite
+        type: varchar
+        description: "Economic sector of the counterparty - values: BANQUE (credit institution), ASSURANCE (insurance company), CORPORATE (non-financial corporation), FONDS (investment fund/UCITS), SPV (special purpose vehicle)"
+      - name: rating_interne
+        type: varchar
+        description: "BNP CIB internal credit rating assigned to the counterparty - values: AAA (highest quality), AA, A, BBB (investment grade), BB, B (speculative grade), NR (not rated)"
+      - name: volume_30j_eur
+        type: decimal(10,2)
+        description: "Total transaction volume over the last 30 days in EUR (rolling calculation)"
+      - name: nb_beneficiaires_distincts_30j
+        type: integer
+        description: "Number of distinct beneficiaries over the last 30 days"
+      - name: pct_volume_beneficiaire_principal
+        type: double
+        description: "Share of volume (%) directed to the most concentrated beneficiary over 30 days"
+      - name: concentration_flag
+        type: boolean
+        description: "Anomaly: counterparty concentrating more than 80% of its volume toward a single beneficiary — rate ~3%"
+      - name: liste_surveillance
+        type: boolean
+        description: "Counterparty on internal compliance watchlist"
+      - name: date_onboarding
+        type: date
+        description: "Date of first onboarding of the counterparty into CIB systems"
+  - name: alertes_risk
+    description: "Signals emitted by the internal risk management engine, correlated to CIB transactions and classified by severity."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        alerte_id,
+        transaction_id,
+        contrepartie_id,
+        date_alerte,
+        timestamp_alerte,
+        type_alerte,
+        criticite,
+        score_alerte,
+        montant_implique_eur,
+        desk_owner,
+        statut,
+        alerte_confirmee
+      FROM iceberg.cib_fraude_transactions_corporate_raw.alertes_risk
+    columns:
+      - name: alerte_id
+        type: varchar
+        description: "Unique risk alert identifier"
+      - name: transaction_id
+        type: varchar
+        description: "Identifier of the transaction triggering the alert — foreign key to transactions_cib.transaction_id"
+      - name: contrepartie_id
+        type: varchar
+        description: "Identifier of the counterparty involved — foreign key to contreparties.contrepartie_id"
+      - name: date_alerte
+        type: date
+        description: "Date the alert was generated by the risk management engine"
+      - name: timestamp_alerte
+        type: timestamp
+        description: "Precise timestamp of alert generation"
+      - name: type_alerte
+        type: varchar
+        description: "Alert category - values: HORS_HORAIRES (off-hours flow), DELAI_REGLEMENT (settlement > 5 business days), CONCENTRATION (beneficiary > 80% of volume), MONTANT_ELEVE (atypical transaction amount), LISTE_SURVEILLANCE (watchlisted counterparty)"
+      - name: criticite
+        type: varchar
+        description: "Alert severity level - values: CRITIQUE (immediate action required), HAUTE (processing within 24h), MOYENNE (processing within 72h), FAIBLE (informational)"
+      - name: score_alerte
+        type: integer
+        description: "Alert score (0-100) computed by the internal engine, multi-criteria weighting"
+      - name: montant_implique_eur
+        type: decimal(10,2)
+        description: "EUR amount covered by the alert (may be an aggregate of multiple transactions)"
+      - name: desk_owner
+        type: varchar
+        description: "Responsible CIB desk — RLS column for junior analyst filtering"
+      - name: statut
+        type: varchar
+        description: "Alert processing status - values: OUVERTE (unprocessed), EN_COURS (investigation in progress), CLOTUREE (closed without action), ESCALADEE (escalated to senior compliance)"
+      - name: alerte_confirmee
+        type: boolean
+        description: "Anomaly confirmed after analyst investigation (true = confirmed fraud or incident) — rate ~4%"
+  - name: transactions_enrichies
+    description: "SWIFT/TARGET2 flows enriched with the full profile of the emitting counterparty (legal name, LEI, rating, concentration and watchlist flags)."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.transaction_id,
+        a.date_transaction,
+        a.timestamp_emission,
+        a.heure_emission,
+        a.contrepartie_id,
+        a.beneficiaire_lei,
+        a.montant_eur,
+        a.devise,
+        a.type_flux,
+        a.desk_owner,
+        a.delai_reglement_jours,
+        a.date_reglement,
+        a.inter_entite,
+        a.hors_horaires_flag,
+        a.delai_reglement_anormal,
+        a.score_risque,
+        b.lei_code,
+        b.raison_sociale,
+        b.pays_enregistrement,
+        b.secteur_activite,
+        b.rating_interne,
+        b.volume_30j_eur,
+        b.nb_beneficiaires_distincts_30j,
+        b.pct_volume_beneficiaire_principal,
+        b.concentration_flag,
+        b.liste_surveillance,
+        b.date_onboarding
+      FROM iceberg.cib_fraude_transactions_corporate_raw.transactions_cib a
+      JOIN iceberg.cib_fraude_transactions_corporate_raw.contreparties b
+        ON a.contrepartie_id = b.contrepartie_id
+    columns:
+      - name: transaction_id
+        type: varchar
+        description: "Unique transaction identifier (SWIFT UETR or TARGET2 TRN reference)"
+      - name: date_transaction
+        type: date
+        description: "Accounting date of the transaction"
+      - name: timestamp_emission
+        type: timestamp
+        description: "Precise timestamp of the SWIFT or TARGET2 message emission"
+      - name: heure_emission
+        type: integer
+        description: "Emission hour (0-23) for detection of off-hours flows (before 8am or after 6pm)"
+      - name: contrepartie_id
+        type: varchar
+        description: "Counterparty identifier"
+      - name: beneficiaire_lei
+        type: varchar
+        description: "LEI code of the final beneficiary (20 characters ISO 17442)"
+      - name: montant_eur
+        type: decimal(10,2)
+        description: "Transaction amount converted to EUR"
+      - name: devise
+        type: varchar
+        description: "Original transaction currency (ISO 4217) - values: EUR, USD, GBP, CHF, JPY, and others"
+      - name: type_flux
+        type: varchar
+        description: "Network message type - values: SWIFT_MT103, SWIFT_MT202, TARGET2_RTGS, TARGET2_STEP2"
+      - name: desk_owner
+        type: varchar
+        description: "CIB desk responsible for the transaction — RLS column (junior analyst: own portfolio only)"
+      - name: delai_reglement_jours
+        type: integer
+        description: "Number of business days between emission and effective settlement (standard: T+2 for TARGET2)"
+      - name: date_reglement
+        type: date
+        description: "Effective settlement date of the transaction"
+      - name: inter_entite
+        type: boolean
+        description: "Indicates whether the transaction is an internal inter-entity flow within the same corporate group"
+      - name: hors_horaires_flag
+        type: boolean
+        description: "Anomaly: transaction emitted outside standard banking hours (before 8am or after 6pm CET) — rate ~5%"
+      - name: delai_reglement_anormal
+        type: boolean
+        description: "Anomaly: settlement delay exceeding 5 business days — rate ~6%"
+      - name: score_risque
+        type: integer
+        description: "Risk score computed by the internal engine (0-100)"
+      - name: lei_code
+        type: varchar
+        description: "Legal Entity Identifier (LEI) ISO 17442 of the emitting counterparty"
+      - name: raison_sociale
+        type: varchar
+        description: "Legal name of the emitting counterparty"
+      - name: pays_enregistrement
+        type: varchar
+        description: "ISO 3166-1 alpha-2 country code of the counterparty's country of incorporation"
+      - name: secteur_activite
+        type: varchar
+        description: "Economic sector of the counterparty - values: BANQUE, ASSURANCE, CORPORATE, FONDS, SPV"
+      - name: rating_interne
+        type: varchar
+        description: "BNP CIB internal credit rating - values: AAA, AA, A, BBB, BB, B, NR"
+      - name: volume_30j_eur
+        type: decimal(10,2)
+        description: "Total counterparty volume over the last 30 days in EUR"
+      - name: nb_beneficiaires_distincts_30j
+        type: integer
+        description: "Number of distinct beneficiaries of the counterparty over 30 days"
+      - name: pct_volume_beneficiaire_principal
+        type: double
+        description: "Share of volume (%) directed to the counterparty's primary beneficiary over 30 days"
+      - name: concentration_flag
+        type: boolean
+        description: "Anomaly: counterparty concentrating more than 80% of its volume toward a single beneficiary — rate ~3%"
+      - name: liste_surveillance
+        type: boolean
+        description: "Counterparty on internal compliance watchlist"
+      - name: date_onboarding
+        type: date
+        description: "Date of first onboarding of the counterparty into CIB systems"
+  - name: alertes_enrichies
+    description: "Risk management alerts enriched with details of the triggering transaction and the full profile of the counterparty involved."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.alerte_id,
+        a.transaction_id,
+        a.contrepartie_id,
+        a.date_alerte,
+        a.timestamp_alerte,
+        a.type_alerte,
+        a.criticite,
+        a.score_alerte,
+        a.montant_implique_eur,
+        a.desk_owner,
+        a.statut,
+        a.alerte_confirmee,
+        t.date_transaction,
+        t.timestamp_emission,
+        t.heure_emission,
+        t.beneficiaire_lei,
+        t.montant_eur,
+        t.devise,
+        t.type_flux,
+        t.delai_reglement_jours,
+        t.date_reglement,
+        t.inter_entite,
+        t.hors_horaires_flag,
+        t.delai_reglement_anormal,
+        t.score_risque,
+        c.lei_code,
+        c.raison_sociale,
+        c.pays_enregistrement,
+        c.secteur_activite,
+        c.rating_interne,
+        c.volume_30j_eur,
+        c.concentration_flag,
+        c.liste_surveillance
+      FROM iceberg.cib_fraude_transactions_corporate_raw.alertes_risk a
+      JOIN iceberg.cib_fraude_transactions_corporate_raw.transactions_cib t
+        ON a.transaction_id = t.transaction_id
+      JOIN iceberg.cib_fraude_transactions_corporate_raw.contreparties c
+        ON a.contrepartie_id = c.contrepartie_id
+    columns:
+      - name: alerte_id
+        type: varchar
+        description: "Unique risk alert identifier"
+      - name: transaction_id
+        type: varchar
+        description: "Identifier of the transaction triggering the alert"
+      - name: contrepartie_id
+        type: varchar
+        description: "Identifier of the counterparty involved in the alert"
+      - name: date_alerte
+        type: date
+        description: "Date the alert was generated by the risk management engine"
+      - name: timestamp_alerte
+        type: timestamp
+        description: "Precise timestamp of alert generation"
+      - name: type_alerte
+        type: varchar
+        description: "Alert category - values: HORS_HORAIRES, DELAI_REGLEMENT, CONCENTRATION, MONTANT_ELEVE, LISTE_SURVEILLANCE"
+      - name: criticite
+        type: varchar
+        description: "Alert severity level - values: CRITIQUE, HAUTE, MOYENNE, FAIBLE"
+      - name: score_alerte
+        type: integer
+        description: "Alert score (0-100) computed by the internal engine, multi-criteria weighting"
+      - name: montant_implique_eur
+        type: decimal(10,2)
+        description: "EUR amount covered by the alert (may be an aggregate of multiple transactions)"
+      - name: desk_owner
+        type: varchar
+        description: "Responsible CIB desk — RLS column for junior analyst filtering"
+      - name: statut
+        type: varchar
+        description: "Alert processing status - values: OUVERTE, EN_COURS, CLOTUREE, ESCALADEE"
+      - name: alerte_confirmee
+        type: boolean
+        description: "Anomaly confirmed after analyst investigation (true = confirmed fraud or incident) — rate ~4%"
+      - name: date_transaction
+        type: date
+        description: "Accounting date of the transaction triggering the alert"
+      - name: timestamp_emission
+        type: timestamp
+        description: "Emission timestamp of the triggering transaction"
+      - name: heure_emission
+        type: integer
+        description: "Emission hour of the transaction (0-23)"
+      - name: beneficiaire_lei
+        type: varchar
+        description: "LEI code of the final beneficiary of the transaction"
+      - name: montant_eur
+        type: decimal(10,2)
+        description: "Amount of the triggering transaction converted to EUR"
+      - name: devise
+        type: varchar
+        description: "Original transaction currency (ISO 4217)"
+      - name: type_flux
+        type: varchar
+        description: "Network message type - values: SWIFT_MT103, SWIFT_MT202, TARGET2_RTGS, TARGET2_STEP2"
+      - name: delai_reglement_jours
+        type: integer
+        description: "Number of business days between emission and effective settlement"
+      - name: date_reglement
+        type: date
+        description: "Effective settlement date of the transaction"
+      - name: inter_entite
+        type: boolean
+        description: "Indicates whether the transaction is an internal inter-entity flow"
+      - name: hors_horaires_flag
+        type: boolean
+        description: "Anomaly: transaction emitted outside banking hours (before 8am or after 6pm CET)"
+      - name: delai_reglement_anormal
+        type: boolean
+        description: "Anomaly: settlement delay exceeding 5 business days"
+      - name: score_risque
+        type: integer
+        description: "Transaction risk score (0-100)"
+      - name: lei_code
+        type: varchar
+        description: "LEI code of the counterparty involved (ISO 17442)"
+      - name: raison_sociale
+        type: varchar
+        description: "Legal name of the counterparty involved"
+      - name: pays_enregistrement
+        type: varchar
+        description: "ISO 3166-1 alpha-2 country code of the counterparty's country of incorporation"
+      - name: secteur_activite
+        type: varchar
+        description: "Economic sector of the counterparty - values: BANQUE, ASSURANCE, CORPORATE, FONDS, SPV"
+      - name: rating_interne
+        type: varchar
+        description: "BNP CIB internal credit rating - values: AAA, AA, A, BBB, BB, B, NR"
+      - name: volume_30j_eur
+        type: decimal(10,2)
+        description: "Total counterparty volume over 30 days in EUR"
+      - name: concentration_flag
+        type: boolean
+        description: "Anomaly: counterparty concentrating more than 80% of its volume toward a single beneficiary"
+      - name: liste_surveillance
+        type: boolean
+        description: "Counterparty on internal compliance watchlist"
+materializedViews: []
+exportMetadata: {}

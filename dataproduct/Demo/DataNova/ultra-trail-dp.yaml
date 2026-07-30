@@ -1,0 +1,529 @@
+apiVersion: v1
+kind: DataProduct
+metadata:
+  name: ultra-trail
+  catalogName: data_products
+  schemaName: ultra_trail
+  dataDomainName: DataNovaParis
+  summary: "Analyse des performances et classements sur les grandes courses d'ultra trail (UTMB, Ultra Marin, Diagonale des Fous…)"
+  description: |
+    ## Overview
+    Ce Data Product couvre 2 001 coureurs, ~30 éditions de courses, et ~15 000 résultats individuels sur 10 ans. Il permet d'analyser les performances par coureur, course, nationalité et catégorie d'âge, ainsi que les dynamiques d'abandon checkpoint par checkpoint à l'UTMB.
+
+    ## Business context
+    Les données sont issues des chronométrages officiels des courses (Live Trail, UTMB World Series, Ultra Marin). Le Data Product répond à un besoin d'analyse de la performance sportive individuelle et comparative, avec gouvernance fine par profil utilisateur (coureur, coach, organisateur).
+
+    IMPORTANT POUR AIDA : Toujours préciser la course ET l'année si non spécifiés par l'utilisateur. Ne jamais agréger sur plusieurs éditions sans le mentionner explicitement. Chaque édition est une course indépendante avec ses propres conditions météo, parcours et niveau de peloton.
+
+    ## Business use cases
+    - Suivi de l'évolution de performance d'un coureur sur plusieurs années et plusieurs courses
+    - Identification des coureurs d'élite par nationalité, catégorie et course
+    - Analyse des points de rupture (checkpoints) où les abandons se concentrent à l'UTMB
+
+    ## Sample questions for AIDA
+    - Quelle est mon évolution sur l'Ultra Marin depuis 2017 ? (en temps et en classement percentile)
+    - Sur quelle course ai-je ma meilleure performance relative par rapport au peloton ?
+    - Quel est mon taux de DNF sur les courses ITRA 6 ?
+    - Quel checkpoint a le plus fort taux d'abandon à l'UTMB ?
+    - Quels coureurs français ont terminé l'UTMB en moins de 30 heures ?
+    - Montre-moi la corrélation entre le split au Grand Col Ferret et le temps final UTMB
+owners:
+  - name: "Direction des Systèmes d'Information"
+    email: "dsi@demo.starburst.io"
+tags:
+  - "ultra-trail"
+  - "sport-analytics"
+  - "utmb"
+  - "running"
+  - "performance"
+  - "operations"
+sampleQueries:
+  - name: "Ultra Marin evolution Pascal"
+    description: "Temps de course et percentile de Pascal Gasp (runner_id=1) sur toutes les éditions de l'Ultra Marin, triés par année"
+    query: |
+      SELECT
+        r.edition_year,
+        r.race_name,
+        r.distance_km,
+        rr.finish_status,
+        rr.finish_time_formatted,
+        rr.overall_rank,
+        rr.percentile
+      FROM ultra_trail.vw_runner_results rr
+      JOIN ultra_trail.vw_races r ON rr.race_id = r.race_id
+      WHERE rr.runner_id = 1
+        AND r.race_name LIKE '%Ultra Marin%'
+      ORDER BY r.edition_year ASC
+  - name: "Meilleure performance relative"
+    description: "Course avec le percentile maximum pour Pascal Gasp parmi ses FINISH — identifie son meilleur résultat relatif"
+    query: |
+      SELECT
+        race_name,
+        edition_year,
+        finish_time_formatted,
+        overall_rank,
+        percentile
+      FROM ultra_trail.vw_runner_results
+      WHERE runner_id = 1
+        AND finish_status = 'FINISH'
+      ORDER BY percentile DESC
+      LIMIT 5
+  - name: "Taux DNF ITRA 6"
+    description: "Nombre de DNF vs total de participations sur les courses ITRA 6 pour Pascal Gasp"
+    query: |
+      SELECT
+        COUNT(*) AS total_starts,
+        COUNT(CASE WHEN finish_status = 'DNF' THEN 1 END) AS total_dnf,
+        COUNT(CASE WHEN finish_status = 'FINISH' THEN 1 END) AS total_finish,
+        CAST(COUNT(CASE WHEN finish_status = 'DNF' THEN 1 END) AS double)
+          / COUNT(*) AS dnf_rate
+      FROM ultra_trail.vw_runner_results
+      WHERE runner_id = 1
+        AND itra_points = 6
+  - name: "Checkpoints abandons UTMB"
+    description: "Classement des checkpoints UTMB par taux d'abandon moyen — identifie le point de rupture principal"
+    query: |
+      SELECT
+        checkpoint_name,
+        distance_from_start_km,
+        elevation_m,
+        cumulative_gain_m,
+        avg_dnf_rate
+      FROM ultra_trail.vw_checkpoint_stats
+      WHERE race_name = 'UTMB'
+      ORDER BY avg_dnf_rate DESC
+  - name: "Elite francaise UTMB sub-30h"
+    description: "Coureurs FRA ayant terminé l'UTMB avec un temps inférieur à 30h, triés par temps"
+    query: |
+      SELECT
+        first_name,
+        last_name,
+        age_group,
+        edition_year,
+        finish_time_formatted,
+        overall_rank,
+        percentile
+      FROM ultra_trail.vw_runner_results
+      WHERE nationality = 'FRA'
+        AND race_name = 'UTMB'
+        AND finish_status = 'FINISH'
+        AND finish_time_seconds < 108000
+      ORDER BY finish_time_seconds ASC
+  - name: "Correlation GCF temps final UTMB"
+    description: "Pour chaque finisher UTMB : split au Grand Col Ferret vs temps final — données pour visualiser la corrélation"
+    query: |
+      SELECT
+        s.runner_id,
+        s.first_name,
+        s.last_name,
+        s.arrival_time_seconds AS gcf_split_seconds,
+        CAST(s.arrival_time_seconds / 3600.0 AS decimal(10,2)) AS gcf_split_hours,
+        s.rank_at_checkpoint AS gcf_rank,
+        rr.finish_time_seconds,
+        CAST(rr.finish_time_seconds / 3600.0 AS decimal(10,2)) AS finish_time_hours,
+        rr.overall_rank,
+        rr.percentile
+      FROM ultra_trail.vw_utmb_splits s
+      JOIN ultra_trail.vw_runner_results rr
+        ON s.runner_id = rr.runner_id AND rr.race_name = 'UTMB'
+      WHERE s.checkpoint_name = 'Grand Col Ferret'
+        AND s.split_status = 'PASSED'
+        AND rr.finish_status = 'FINISH'
+      ORDER BY s.arrival_time_seconds ASC
+views:
+  - name: vw_runners
+    description: "Référentiel des coureurs — identité, nationalité, catégorie d'âge et score ITRA cumulé."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        runner_id,
+        first_name,
+        last_name,
+        nationality,
+        gender,
+        age_group,
+        club,
+        itra_id,
+        itra_score
+      FROM iceberg.demo_datanova.runners
+    columns:
+      - name: runner_id
+        type: integer
+        description: "Identifiant unique du coureur (PK). runner_id=1 correspond à Pascal Gasp."
+      - name: first_name
+        type: varchar
+        description: "Prénom du coureur."
+      - name: last_name
+        type: varchar
+        description: "Nom de famille du coureur."
+      - name: nationality
+        type: varchar
+        description: "Code nationalité ISO 3 lettres (FRA, ITA, ESP, GBR, USA…)."
+      - name: gender
+        type: varchar
+        description: "Genre du coureur : M (70%) ou F (30%)."
+      - name: age_group
+        type: varchar
+        description: "Catégorie d'âge ITRA : SE (Senior, 35%), V1 (40%), V2 (20%), V3 (5%)."
+      - name: club
+        type: varchar
+        description: "Club ou association trail du coureur."
+      - name: itra_id
+        type: varchar
+        description: "Identifiant ITRA du coureur."
+      - name: itra_score
+        type: integer
+        description: "Score ITRA cumulé (0–1000) — mesure globale du niveau sur les 3 meilleures performances des 3 dernières années."
+  - name: vw_races
+    description: "Référentiel des courses d'ultra trail — caractéristiques techniques, difficulté ITRA et statistiques globales par édition."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        race_id,
+        race_name,
+        edition_year,
+        country,
+        distance_km,
+        elevation_gain_m,
+        itra_points,
+        race_type,
+        cutoff_hours,
+        total_starters,
+        total_finishers,
+        dnf_rate
+      FROM iceberg.demo_datanova.races
+    columns:
+      - name: race_id
+        type: integer
+        description: "Identifiant unique de la course-édition (PK)."
+      - name: race_name
+        type: varchar
+        description: "Nom officiel de la course (ex: UTMB, Diagonale des Fous, Ultra Marin, SaintéLyon, EcoTrail Paris)."
+      - name: edition_year
+        type: integer
+        description: "Année de l'édition (2016–2026)."
+      - name: country
+        type: varchar
+        description: "Pays où se déroule la course (code ISO 3 lettres)."
+      - name: distance_km
+        type: decimal(10,2)
+        description: "Distance officielle de la course en kilomètres."
+      - name: elevation_gain_m
+        type: integer
+        description: "Dénivelé positif total en mètres."
+      - name: itra_points
+        type: integer
+        description: "Points ITRA attribués à la course (1 à 6). ITRA 6 = courses les plus exigeantes."
+      - name: race_type
+        type: varchar
+        description: "Catégorie de distance : 50K, 50M, 100K, 100M."
+      - name: cutoff_hours
+        type: decimal(10,2)
+        description: "Temps limite officiel de la course en heures."
+      - name: total_starters
+        type: integer
+        description: "Nombre total de coureurs au départ."
+      - name: total_finishers
+        type: integer
+        description: "Nombre total de coureurs ayant terminé dans les délais."
+      - name: dnf_rate
+        type: decimal(10,2)
+        description: "Taux d'abandon global de la course (0.00–1.00)."
+  - name: vw_checkpoints
+    description: "Référentiel des points de contrôle — positions, dénivelé cumulé, barrières horaires et taux d'abandon moyen."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        checkpoint_id,
+        race_id,
+        checkpoint_name,
+        distance_from_start_km,
+        elevation_m,
+        cumulative_gain_m,
+        cutoff_time_minutes,
+        avg_dnf_rate
+      FROM iceberg.demo_datanova.checkpoints
+    columns:
+      - name: checkpoint_id
+        type: integer
+        description: "Identifiant unique du checkpoint (PK)."
+      - name: race_id
+        type: integer
+        description: "Course à laquelle appartient ce checkpoint (FK → races.race_id)."
+      - name: checkpoint_name
+        type: varchar
+        description: "Nom du checkpoint (ex: Les Houches, Courmayeur, Grand Col Ferret, Champex-Lac)."
+      - name: distance_from_start_km
+        type: decimal(10,2)
+        description: "Distance parcourue depuis le départ jusqu'à ce checkpoint, en kilomètres."
+      - name: elevation_m
+        type: integer
+        description: "Altitude du checkpoint en mètres."
+      - name: cumulative_gain_m
+        type: integer
+        description: "Dénivelé positif cumulé depuis le départ jusqu'à ce checkpoint, en mètres."
+      - name: cutoff_time_minutes
+        type: integer
+        description: "Barrière horaire au checkpoint en minutes depuis le départ."
+      - name: avg_dnf_rate
+        type: decimal(10,2)
+        description: "Taux moyen d'abandons à ce checkpoint sur toutes les éditions disponibles (0.00–1.00)."
+  - name: vw_runner_results
+    description: "Vue principale métier — résultats enrichis avec identité coureur, caractéristiques de course, finish_time formaté HH:MM:SS, percentile et RLS par runner_id."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        res.result_id,
+        res.runner_id,
+        res.race_id,
+        res.finish_status,
+        res.finish_time_seconds,
+        CASE
+          WHEN res.finish_time_seconds IS NULL THEN NULL
+          ELSE LPAD(CAST(res.finish_time_seconds / 3600 AS varchar), 2, '0')
+               || ':' || LPAD(CAST((res.finish_time_seconds % 3600) / 60 AS varchar), 2, '0')
+               || ':' || LPAD(CAST(res.finish_time_seconds % 60 AS varchar), 2, '0')
+        END AS finish_time_formatted,
+        res.overall_rank,
+        res.gender_rank,
+        res.category_rank,
+        res.percentile,
+        res.exceptional_performance_flag,
+        run.first_name,
+        run.last_name,
+        run.nationality,
+        run.gender,
+        run.age_group,
+        run.club,
+        run.itra_score,
+        rac.race_name,
+        rac.edition_year,
+        rac.country,
+        rac.distance_km,
+        rac.elevation_gain_m,
+        rac.itra_points,
+        rac.race_type,
+        rac.total_starters,
+        rac.total_finishers,
+        rac.dnf_rate AS race_dnf_rate
+      FROM iceberg.demo_datanova.results res
+      JOIN iceberg.demo_datanova.runners run ON res.runner_id = run.runner_id
+      JOIN iceberg.demo_datanova.races rac ON res.race_id = rac.race_id
+    columns:
+      - name: result_id
+        type: integer
+        description: "Identifiant unique du résultat (PK)."
+      - name: runner_id
+        type: integer
+        description: "Référence au coureur — colonne utilisée pour le RLS (accès filtré par session utilisateur)."
+      - name: race_id
+        type: integer
+        description: "Référence à la course-édition."
+      - name: finish_status
+        type: varchar
+        description: "Statut final : FINISH, DNF (abandon) ou DSQ (disqualifié)."
+      - name: finish_time_seconds
+        type: integer
+        description: "Temps de course en secondes. NULL si DNF ou DSQ."
+      - name: finish_time_formatted
+        type: varchar
+        description: "Temps de course formaté HH:MM:SS. NULL si DNF ou DSQ."
+      - name: overall_rank
+        type: integer
+        description: "Classement général scratch parmi les finishers. NULL si DNF ou DSQ."
+      - name: gender_rank
+        type: integer
+        description: "Classement dans le genre (M ou F) parmi les finishers. NULL si DNF ou DSQ."
+      - name: category_rank
+        type: integer
+        description: "Classement dans la catégorie d'âge (SE, V1, V2, V3). NULL si DNF ou DSQ."
+      - name: percentile
+        type: decimal(10,2)
+        description: "Position relative parmi les finishers : 0.00 = dernier, 1.00 = premier. Permet la comparaison entre courses."
+      - name: exceptional_performance_flag
+        type: boolean
+        description: "True si top 5% des finishers sur une course ITRA ≥ 5. Environ 4% des résultats FINISH sur ITRA 5-6."
+      - name: first_name
+        type: varchar
+        description: "Prénom du coureur."
+      - name: last_name
+        type: varchar
+        description: "Nom de famille du coureur."
+      - name: nationality
+        type: varchar
+        description: "Code nationalité ISO 3 lettres du coureur."
+      - name: gender
+        type: varchar
+        description: "Genre du coureur : M ou F."
+      - name: age_group
+        type: varchar
+        description: "Catégorie d'âge ITRA : SE, V1, V2, V3."
+      - name: club
+        type: varchar
+        description: "Club ou association trail du coureur."
+      - name: itra_score
+        type: integer
+        description: "Score ITRA cumulé du coureur (0–1000)."
+      - name: race_name
+        type: varchar
+        description: "Nom officiel de la course."
+      - name: edition_year
+        type: integer
+        description: "Année de l'édition de la course."
+      - name: country
+        type: varchar
+        description: "Pays où se déroule la course (code ISO 3 lettres)."
+      - name: distance_km
+        type: decimal(10,2)
+        description: "Distance officielle de la course en kilomètres."
+      - name: elevation_gain_m
+        type: integer
+        description: "Dénivelé positif total de la course en mètres."
+      - name: itra_points
+        type: integer
+        description: "Points ITRA de la course (1 à 6) — mesure de la difficulté."
+      - name: race_type
+        type: varchar
+        description: "Catégorie de distance de la course : 50K, 50M, 100K, 100M."
+      - name: total_starters
+        type: integer
+        description: "Nombre total de coureurs au départ de cette édition."
+      - name: total_finishers
+        type: integer
+        description: "Nombre total de finishers de cette édition."
+      - name: race_dnf_rate
+        type: decimal(10,2)
+        description: "Taux d'abandon global de la course (0.00–1.00)."
+  - name: vw_utmb_splits
+    description: "Passages aux checkpoints UTMB — jointure splits + checkpoints + coureurs. Filtrée UTMB uniquement. RLS appliqué sur runner_id."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        sp.split_id,
+        sp.result_id,
+        sp.runner_id,
+        sp.checkpoint_id,
+        sp.arrival_time_seconds,
+        sp.split_duration_seconds,
+        sp.rank_at_checkpoint,
+        sp.status AS split_status,
+        cp.checkpoint_name,
+        cp.distance_from_start_km,
+        cp.elevation_m,
+        cp.cumulative_gain_m,
+        cp.cutoff_time_minutes,
+        cp.avg_dnf_rate AS checkpoint_dnf_rate,
+        run.first_name,
+        run.last_name,
+        run.nationality,
+        run.gender,
+        run.age_group
+      FROM iceberg.demo_datanova.splits sp
+      JOIN iceberg.demo_datanova.checkpoints cp ON sp.checkpoint_id = cp.checkpoint_id
+      JOIN iceberg.demo_datanova.runners run ON sp.runner_id = run.runner_id
+      JOIN iceberg.demo_datanova.races rac ON cp.race_id = rac.race_id
+      WHERE rac.race_name = 'UTMB'
+    columns:
+      - name: split_id
+        type: integer
+        description: "Identifiant unique du split (PK)."
+      - name: result_id
+        type: integer
+        description: "Résultat UTMB auquel ce split appartient (FK → results)."
+      - name: runner_id
+        type: integer
+        description: "Coureur concerné — colonne utilisée pour le RLS."
+      - name: checkpoint_id
+        type: integer
+        description: "Checkpoint concerné."
+      - name: arrival_time_seconds
+        type: integer
+        description: "Temps écoulé depuis le départ jusqu'au passage à ce checkpoint, en secondes."
+      - name: split_duration_seconds
+        type: integer
+        description: "Temps de course entre le checkpoint précédent et celui-ci, en secondes. NULL pour le premier checkpoint."
+      - name: rank_at_checkpoint
+        type: integer
+        description: "Classement scratch du coureur au passage de ce checkpoint."
+      - name: split_status
+        type: varchar
+        description: "Statut du coureur à ce checkpoint : PASSED (a continué) ou DNF_HERE (abandon constaté ici)."
+      - name: checkpoint_name
+        type: varchar
+        description: "Nom du checkpoint (ex: Grand Col Ferret, Courmayeur, Champex-Lac)."
+      - name: distance_from_start_km
+        type: decimal(10,2)
+        description: "Distance depuis le départ jusqu'à ce checkpoint, en kilomètres."
+      - name: elevation_m
+        type: integer
+        description: "Altitude du checkpoint en mètres."
+      - name: cumulative_gain_m
+        type: integer
+        description: "Dénivelé positif cumulé depuis le départ jusqu'à ce checkpoint, en mètres."
+      - name: cutoff_time_minutes
+        type: integer
+        description: "Barrière horaire au checkpoint en minutes depuis le départ."
+      - name: checkpoint_dnf_rate
+        type: decimal(10,2)
+        description: "Taux moyen d'abandons à ce checkpoint sur toutes les éditions UTMB."
+      - name: first_name
+        type: varchar
+        description: "Prénom du coureur."
+      - name: last_name
+        type: varchar
+        description: "Nom de famille du coureur."
+      - name: nationality
+        type: varchar
+        description: "Code nationalité ISO 3 lettres du coureur."
+      - name: gender
+        type: varchar
+        description: "Genre du coureur : M ou F."
+      - name: age_group
+        type: varchar
+        description: "Catégorie d'âge ITRA du coureur : SE, V1, V2, V3."
+  - name: vw_checkpoint_stats
+    description: "Checkpoints enrichis avec race_name pour filtrage métier — avg_dnf_rate, distance, élévation et barrières horaires."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        cp.checkpoint_id,
+        cp.checkpoint_name,
+        rac.race_name,
+        rac.edition_year,
+        cp.distance_from_start_km,
+        cp.elevation_m,
+        cp.cumulative_gain_m,
+        cp.cutoff_time_minutes,
+        cp.avg_dnf_rate
+      FROM iceberg.demo_datanova.checkpoints cp
+      JOIN iceberg.demo_datanova.races rac ON cp.race_id = rac.race_id
+    columns:
+      - name: checkpoint_id
+        type: integer
+        description: "Identifiant unique du checkpoint (PK)."
+      - name: checkpoint_name
+        type: varchar
+        description: "Nom du checkpoint (ex: Les Houches, Grand Col Ferret, Champex-Lac)."
+      - name: race_name
+        type: varchar
+        description: "Nom de la course à laquelle appartient ce checkpoint."
+      - name: edition_year
+        type: integer
+        description: "Année de l'édition de la course."
+      - name: distance_from_start_km
+        type: decimal(10,2)
+        description: "Distance depuis le départ jusqu'à ce checkpoint, en kilomètres."
+      - name: elevation_m
+        type: integer
+        description: "Altitude du checkpoint en mètres."
+      - name: cumulative_gain_m
+        type: integer
+        description: "Dénivelé positif cumulé depuis le départ jusqu'à ce checkpoint, en mètres."
+      - name: cutoff_time_minutes
+        type: integer
+        description: "Barrière horaire au checkpoint en minutes depuis le départ."
+      - name: avg_dnf_rate
+        type: decimal(10,2)
+        description: "Taux moyen d'abandons à ce checkpoint sur toutes les éditions disponibles (0.00–1.00)."
+materializedViews: []
+exportMetadata: {}

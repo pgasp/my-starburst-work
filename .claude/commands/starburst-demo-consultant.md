@@ -1,0 +1,1 @@
+/Users/pascal.gasp/git/starburst-agentic-demo-pipeline/.claude/commands/starburst-demo-consultant.md

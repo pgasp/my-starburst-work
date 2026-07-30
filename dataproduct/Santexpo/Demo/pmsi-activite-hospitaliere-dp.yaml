@@ -1,0 +1,357 @@
+apiVersion: v1
+kind: DataProduct
+metadata:
+  name: pmsi-activite-hospitaliere
+  catalogName: data_products
+  schemaName: pmsi_activite_hospitaliere
+  dataDomainName: Santexpo
+  summary: "Pilotage activité MCO : séjours, groupage GHM, valorisation T2A et taux de réadmission par pôle."
+  description: |
+    ## Overview
+    Ce data product centralise l'activité hospitalière MCO (Médecine-Chirurgie-Obstétrique) pour le pilotage médico-économique. Il couvre le codage PMSI, le groupage en GHM et la valorisation T2A associée. Il permet au DIM et à la DSI de suivre en temps réel les recettes, les durées de séjour et les indicateurs de qualité.
+
+    ## Business context
+    Les données proviennent du RUM (Résumé d'Unité Médicale) consolidé en RSS, groupé en GHM via le logiciel de groupage (ex: GENRSA). La valorisation T2A est calculée à partir du tarif GHS en vigueur (campagne tarifaire annuelle). Le taux de réadmission à 30 jours est un indicateur qualité réglementaire suivi par l'HAS.
+
+    ## Business use cases
+    - Identifier les GHMs les plus rémunérateurs et optimiser le codage PMSI pour maximiser les recettes T2A
+    - Piloter le taux de réadmission à 30 jours par pôle pour améliorer la qualité des soins et réduire les pénalités
+    - Analyser les durées moyennes de séjour (DMS) par pathologie et les comparer aux DMS nationales de référence
+
+    ## Sample questions for AIDA
+    - Quels sont les 10 GHMs qui génèrent le plus de recettes T2A sur les 12 derniers mois ?
+    - Quel est le taux de réadmission à 30 jours par pôle médical, et quels pôles dépassent le seuil d'alerte de 8% ?
+    - Quelles pathologies (diagnostic CIM-10) ont la durée moyenne de séjour la plus longue par rapport à la DMS nationale de référence ?
+    - Quelle est l'évolution mensuelle du chiffre d'affaires T2A par pôle sur l'année en cours ?
+    - Quels séjours ont une durée inférieure à la borne basse ou supérieure à la borne haute du GHM, impactant la valorisation ?
+    - Quels actes CCAM présentent des anomalies de codage (hors nomenclature) et quel est leur impact financier estimé ?
+owners:
+  - name: "Direction des Systèmes d'Information"
+    email: "dsi@demo.starburst.io"
+tags:
+  - "healthcare"
+  - "pmsi"
+  - "t2a"
+  - "ghm"
+  - "mco"
+  - "hopital"
+sampleQueries:
+  - name: "Top GHMs par recettes T2A"
+    description: "Classe les GHMs par montant total T2A décroissant avec nombre de séjours et recette moyenne par séjour"
+    query: |
+      SELECT
+        ghm_code,
+        ghm_libelle,
+        cmd_libelle,
+        COUNT(*) AS nb_sejours,
+        SUM(montant_t2a) AS total_t2a,
+        ROUND(AVG(montant_t2a), 2) AS t2a_moyen_par_sejour
+      FROM pmsi_activite_hospitaliere.valorisation_t2a
+      GROUP BY ghm_code, ghm_libelle, cmd_libelle
+      ORDER BY total_t2a DESC
+      LIMIT 10
+  - name: "Taux de readmission par pole"
+    description: "Calcule le taux de réadmission à 30 jours (%) par pôle médical, trié du plus élevé au plus bas"
+    query: |
+      SELECT
+        pole_code,
+        pole_libelle,
+        COUNT(*) AS nb_sejours,
+        SUM(CASE WHEN readmission_30j THEN 1 ELSE 0 END) AS nb_readmissions,
+        ROUND(
+          100.0 * SUM(CASE WHEN readmission_30j THEN 1 ELSE 0 END) / COUNT(*), 2
+        ) AS taux_readmission_pct
+      FROM pmsi_activite_hospitaliere.sejour_mco
+      GROUP BY pole_code, pole_libelle
+      ORDER BY taux_readmission_pct DESC
+  - name: "DMS reelle vs DMS nationale"
+    description: "Compare la durée moyenne de séjour observée à la DMS nationale de référence ATIH par GHM"
+    query: |
+      SELECT
+        ghm_code,
+        ghm_libelle,
+        ROUND(AVG(duree_sejour), 2) AS dms_reelle,
+        MAX(dms_nationale) AS dms_nationale,
+        ROUND(AVG(duree_sejour) - MAX(dms_nationale), 2) AS ecart_dms
+      FROM pmsi_activite_hospitaliere.valorisation_t2a
+      GROUP BY ghm_code, ghm_libelle
+      ORDER BY ecart_dms DESC
+  - name: "Evolution mensuelle T2A"
+    description: "Chiffre d'affaires T2A mensuel agrégé par pôle sur les 12 derniers mois"
+    query: |
+      SELECT
+        annee_mois,
+        pole_libelle,
+        COUNT(*) AS nb_sejours,
+        SUM(montant_t2a) AS ca_t2a
+      FROM pmsi_activite_hospitaliere.sejour_mco
+      GROUP BY annee_mois, pole_libelle
+      ORDER BY annee_mois DESC, ca_t2a DESC
+  - name: "Sejours hors bornes GHM"
+    description: "Identifie les séjours dont la durée est en dehors des bornes basse/haute du GHM et quantifie l'impact financier"
+    query: |
+      SELECT
+        sejour_id,
+        ghm_code,
+        ghm_libelle,
+        duree_sejour,
+        borne_basse,
+        borne_haute,
+        montant_t2a,
+        CASE
+          WHEN duree_sejour < borne_basse THEN 'Sous borne basse'
+          WHEN duree_sejour > borne_haute THEN 'Dépassement borne haute'
+          ELSE 'Dans les bornes'
+        END AS statut_duree
+      FROM pmsi_activite_hospitaliere.valorisation_t2a
+      WHERE duree_sejour < borne_basse OR duree_sejour > borne_haute
+      ORDER BY montant_t2a DESC
+  - name: "Actes CCAM hors nomenclature"
+    description: "Identifie les actes CCAM codés hors nomenclature et estime leur impact financier (tarif non remboursé)"
+    query: |
+      SELECT
+        a.code_ccam,
+        a.libelle_acte,
+        COUNT(*) AS nb_actes_anomalies,
+        ROUND(SUM(a.tarif_acte), 2) AS impact_financier_estime,
+        ROUND(AVG(a.tarif_acte), 2) AS tarif_moyen
+      FROM pmsi_activite_hospitaliere.acte_ccam a
+      WHERE a.acte_hors_nomenclature = true
+      GROUP BY a.code_ccam, a.libelle_acte
+      ORDER BY impact_financier_estime DESC
+views:
+  - name: sejour_mco
+    description: "Un enregistrement par séjour hospitalier MCO — RSS groupé en GHM avec valorisation T2A et indicateurs qualité."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        sejour_id,
+        ghm_code,
+        pole_code,
+        pole_libelle,
+        date_entree,
+        date_sortie,
+        duree_sejour,
+        montant_t2a,
+        mode_sortie,
+        niveau_severite,
+        readmission_30j,
+        dp_cim10,
+        annee_mois
+      FROM iceberg.pmsi_activite_hospitaliere_raw.sejour_mco
+    columns:
+      - name: sejour_id
+        type: varchar
+        description: "Identifiant unique du séjour (RSS groupé)"
+      - name: ghm_code
+        type: varchar
+        description: "Code GHM issu du groupage GENRSA (ex: 05K02Z — Endoscopies vasculaires diagnostiques)"
+      - name: pole_code
+        type: varchar
+        description: "Code du pôle médical d'hospitalisation (ex: POLO1 — Cardio, POLO3 — Chirurgie)"
+      - name: pole_libelle
+        type: varchar
+        description: "Libellé du pôle médical (Cardiologie, Médecine Interne, Chirurgie Orthopédique...)"
+      - name: date_entree
+        type: date
+        description: "Date d'entrée du patient dans l'unité médicale"
+      - name: date_sortie
+        type: date
+        description: "Date de sortie du patient (effective ou prévisionnelle)"
+      - name: duree_sejour
+        type: integer
+        description: "Durée du séjour en jours (date_sortie - date_entree)"
+      - name: montant_t2a
+        type: decimal(10,2)
+        description: "Valorisation T2A du séjour en euros (tarif GHS × coefficient géographique)"
+      - name: mode_sortie
+        type: varchar
+        description: "Mode de sortie du patient : Domicile, Transfert, Décès, HAD"
+      - name: niveau_severite
+        type: integer
+        description: "Niveau de sévérité du GHM (1 à 4) — influence le tarif GHS"
+      - name: readmission_30j
+        type: boolean
+        description: "Indicateur qualité : le patient a-t-il été réhospitalisé dans les 30 jours pour le même motif ?"
+      - name: dp_cim10
+        type: varchar
+        description: "Diagnostic principal codé en CIM-10 (ex: I50.0 — Insuffisance cardiaque congestive)"
+      - name: annee_mois
+        type: varchar
+        description: "Période de reporting PMSI au format AAAAMM (ex: 202601 — janvier 2026)"
+  - name: ghm_referentiel
+    description: "Référentiel officiel des GHMs MCO avec tarifs GHS de la campagne tarifaire en cours (arrêté ministériel)."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        ghm_code,
+        ghm_libelle,
+        cmd_code,
+        cmd_libelle,
+        tarif_ghs,
+        dms_nationale,
+        borne_basse,
+        borne_haute,
+        type_ghm
+      FROM iceberg.pmsi_activite_hospitaliere_raw.ghm_referentiel
+    columns:
+      - name: ghm_code
+        type: varchar
+        description: "Code GHM à 6 caractères (ex: 05K02Z)"
+      - name: ghm_libelle
+        type: varchar
+        description: "Libellé complet du GHM tel que défini dans la classification officielle"
+      - name: cmd_code
+        type: varchar
+        description: "Catégorie Majeure de Diagnostic (CMD) regroupant le GHM (ex: 05 — Affections de l'appareil circulatoire)"
+      - name: cmd_libelle
+        type: varchar
+        description: "Libellé de la CMD (ex: Affections de l'appareil circulatoire)"
+      - name: tarif_ghs
+        type: decimal(10,2)
+        description: "Tarif GHS de base en euros pour le niveau de sévérité 1 (campagne tarifaire 2025)"
+      - name: dms_nationale
+        type: double
+        description: "Durée Moyenne de Séjour nationale de référence pour ce GHM (source ATIH)"
+      - name: borne_basse
+        type: integer
+        description: "Borne basse de durée (en jours) — séjours en dessous : facturation minorée"
+      - name: borne_haute
+        type: integer
+        description: "Borne haute de durée (en jours) — séjours au-delà : supplément journalier facturé"
+      - name: type_ghm
+        type: varchar
+        description: "Type de GHM : C (Chirurgical), M (Médical), Z (Sans sévérité), J (Ambulatoire)"
+  - name: acte_ccam
+    description: "Actes médicaux et chirurgicaux codés en CCAM réalisés lors des séjours MCO — base de la valorisation complémentaire."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        acte_id,
+        sejour_id,
+        code_ccam,
+        libelle_acte,
+        date_acte,
+        tarif_acte,
+        phase_acte,
+        acte_hors_nomenclature
+      FROM iceberg.pmsi_activite_hospitaliere_raw.acte_ccam
+    columns:
+      - name: acte_id
+        type: varchar
+        description: "Identifiant unique de l'acte CCAM enregistré"
+      - name: sejour_id
+        type: varchar
+        description: "Référence au séjour MCO dans lequel cet acte a été réalisé"
+      - name: code_ccam
+        type: varchar
+        description: "Code CCAM de l'acte (ex: DKNS001 — Coronarographie)"
+      - name: libelle_acte
+        type: varchar
+        description: "Libellé de l'acte CCAM (ex: Coronarographie par voie artérielle transcutanée)"
+      - name: date_acte
+        type: date
+        description: "Date de réalisation de l'acte"
+      - name: tarif_acte
+        type: decimal(10,2)
+        description: "Tarif de remboursement de l'acte CCAM en euros"
+      - name: phase_acte
+        type: integer
+        description: "Phase de l'acte CCAM (0 = acte unique, 1 = premier temps, 2 = second temps)"
+      - name: acte_hors_nomenclature
+        type: boolean
+        description: "Indicateur d'anomalie : acte codé hors nomenclature CCAM — potentielle erreur de codage DIM"
+  - name: valorisation_t2a
+    description: "Vue dénormalisée séjours MCO × référentiel GHM — pilotage T2A, DMS et écarts de valorisation par pôle et pathologie."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.sejour_id,
+        a.ghm_code,
+        a.pole_code,
+        a.pole_libelle,
+        a.date_entree,
+        a.date_sortie,
+        a.duree_sejour,
+        a.montant_t2a,
+        a.mode_sortie,
+        a.niveau_severite,
+        a.readmission_30j,
+        a.dp_cim10,
+        a.annee_mois,
+        b.ghm_libelle,
+        b.cmd_code,
+        b.cmd_libelle,
+        b.tarif_ghs,
+        b.dms_nationale,
+        b.borne_basse,
+        b.borne_haute,
+        b.type_ghm
+      FROM iceberg.pmsi_activite_hospitaliere_raw.sejour_mco a
+      JOIN iceberg.pmsi_activite_hospitaliere_raw.ghm_referentiel b ON a.ghm_code = b.ghm_code
+    columns:
+      - name: sejour_id
+        type: varchar
+        description: "Identifiant unique du séjour (RSS groupé)"
+      - name: ghm_code
+        type: varchar
+        description: "Code GHM issu du groupage GENRSA (ex: 05K02Z — Endoscopies vasculaires diagnostiques)"
+      - name: pole_code
+        type: varchar
+        description: "Code du pôle médical d'hospitalisation (ex: POLO1 — Cardio, POLO3 — Chirurgie)"
+      - name: pole_libelle
+        type: varchar
+        description: "Libellé du pôle médical (Cardiologie, Médecine Interne, Chirurgie Orthopédique...)"
+      - name: date_entree
+        type: date
+        description: "Date d'entrée du patient dans l'unité médicale"
+      - name: date_sortie
+        type: date
+        description: "Date de sortie du patient (effective ou prévisionnelle)"
+      - name: duree_sejour
+        type: integer
+        description: "Durée du séjour en jours (date_sortie - date_entree)"
+      - name: montant_t2a
+        type: decimal(10,2)
+        description: "Valorisation T2A du séjour en euros (tarif GHS × coefficient géographique)"
+      - name: mode_sortie
+        type: varchar
+        description: "Mode de sortie du patient : Domicile, Transfert, Décès, HAD"
+      - name: niveau_severite
+        type: integer
+        description: "Niveau de sévérité du GHM (1 à 4) — influence le tarif GHS"
+      - name: readmission_30j
+        type: boolean
+        description: "Indicateur qualité : le patient a-t-il été réhospitalisé dans les 30 jours pour le même motif ?"
+      - name: dp_cim10
+        type: varchar
+        description: "Diagnostic principal codé en CIM-10 (ex: I50.0 — Insuffisance cardiaque congestive)"
+      - name: annee_mois
+        type: varchar
+        description: "Période de reporting PMSI au format AAAAMM (ex: 202601 — janvier 2026)"
+      - name: ghm_libelle
+        type: varchar
+        description: "Libellé complet du GHM tel que défini dans la classification officielle"
+      - name: cmd_code
+        type: varchar
+        description: "Catégorie Majeure de Diagnostic (CMD) regroupant le GHM (ex: 05 — Affections de l'appareil circulatoire)"
+      - name: cmd_libelle
+        type: varchar
+        description: "Libellé de la CMD (ex: Affections de l'appareil circulatoire)"
+      - name: tarif_ghs
+        type: decimal(10,2)
+        description: "Tarif GHS de base en euros pour le niveau de sévérité 1 (campagne tarifaire 2025)"
+      - name: dms_nationale
+        type: double
+        description: "Durée Moyenne de Séjour nationale de référence pour ce GHM (source ATIH)"
+      - name: borne_basse
+        type: integer
+        description: "Borne basse de durée (en jours) — séjours en dessous : facturation minorée"
+      - name: borne_haute
+        type: integer
+        description: "Borne haute de durée (en jours) — séjours au-delà : supplément journalier facturé"
+      - name: type_ghm
+        type: varchar
+        description: "Type de GHM : C (Chirurgical), M (Médical), Z (Sans sévérité), J (Ambulatoire)"
+materializedViews: []
+exportMetadata: {}

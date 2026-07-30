@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/pascal.gasp/Documents/Obsidian/Work/**)",
+      "Read(//Users/pascal.gasp/Documents/Obsidian/Work/.claude/**)"
+    ]
+  }
+}

@@ -1,0 +1,575 @@
+{
+  "dp_name": "ultra-trail",
+  "domain": "Sport Analytics — Ultra Trail Running",
+  "vertical": "Sport",
+  "data_domain_name": "Operations",
+  "client": "AI DataNova Paris — 9 juin 2026 — Maison des Centraliens",
+  "audience": "FSI mixte — décideurs et managers non-techniques",
+  "summary": "Analyse des performances et classements sur les grandes courses d'ultra trail (UTMB, Ultra Marin, Diagonale des Fous…)",
+  "description": {
+    "overview": "Ce Data Product couvre 2 001 coureurs, ~30 éditions de courses, et ~15 000 résultats individuels sur 10 ans. Il permet d'analyser les performances par coureur, course, nationalité et catégorie d'âge, ainsi que les dynamiques d'abandon checkpoint par checkpoint à l'UTMB.",
+    "business_context": "Les données sont issues des chronométrages officiels des courses (Live Trail, UTMB World Series, Ultra Marin). Le Data Product répond à un besoin d'analyse de la performance sportive individuelle et comparative, avec gouvernance fine par profil utilisateur (coureur, coach, organisateur).",
+    "business_use_cases": [
+      "Suivi de l'évolution de performance d'un coureur sur plusieurs années et plusieurs courses",
+      "Identification des coureurs d'élite par nationalité, catégorie et course",
+      "Analyse des points de rupture (checkpoints) où les abandons se concentrent à l'UTMB"
+    ]
+  },
+  "tables": [
+    {
+      "name": "runners",
+      "type": "dim",
+      "volume": 2001,
+      "description": "Référentiel des coureurs — identité, nationalité, catégorie d'âge et score ITRA cumulé.",
+      "columns": [
+        {
+          "name": "runner_id",
+          "trino_type": "INTEGER",
+          "description": "Identifiant unique du coureur (PK). runner_id=1 correspond à Pascal Gasp.",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "first_name",
+          "trino_type": "VARCHAR",
+          "description": "Prénom du coureur.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "last_name",
+          "trino_type": "VARCHAR",
+          "description": "Nom de famille du coureur.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nationality",
+          "trino_type": "VARCHAR",
+          "description": "Code nationalité ISO 3 lettres (FRA, ITA, ESP, GBR, USA…). Distribution : FRA 60%, ITA 15%, ESP 10%, GBR 5%, USA 5%, autres 5%.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "gender",
+          "trino_type": "VARCHAR",
+          "description": "Genre du coureur : M (70%) ou F (30%).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "age_group",
+          "trino_type": "VARCHAR",
+          "description": "Catégorie d'âge ITRA : SE (Senior, 35%), V1 (40%), V2 (20%), V3 (5%).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "club",
+          "trino_type": "VARCHAR",
+          "description": "Club ou association trail du coureur (ex: Trail Club Paris, Asics Frontrunners).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "itra_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant ITRA (International Trail Running Association) du coureur.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "itra_score",
+          "trino_type": "INTEGER",
+          "description": "Score ITRA cumulé du coureur — mesure globale du niveau sur les 3 meilleures performances des 3 dernières années (0–1000).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "name": "races",
+      "type": "dim",
+      "volume": 30,
+      "description": "Référentiel des courses d'ultra trail — caractéristiques techniques, difficulté ITRA et statistiques globales par édition.",
+      "columns": [
+        {
+          "name": "race_id",
+          "trino_type": "INTEGER",
+          "description": "Identifiant unique de la course-édition (PK).",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "race_name",
+          "trino_type": "VARCHAR",
+          "description": "Nom officiel de la course (ex: UTMB, Diagonale des Fous, Ultra Marin, SaintéLyon, EcoTrail Paris).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "edition_year",
+          "trino_type": "INTEGER",
+          "description": "Année de l'édition (2016–2026).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "country",
+          "trino_type": "VARCHAR",
+          "description": "Pays où se déroule la course (code ISO 3 lettres : FRA, ITA, PRT, REU…).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "distance_km",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Distance officielle de la course en kilomètres.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "elevation_gain_m",
+          "trino_type": "INTEGER",
+          "description": "Dénivelé positif total en mètres.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "itra_points",
+          "trino_type": "INTEGER",
+          "description": "Points ITRA attribués à la course (1 à 6) — mesure de la difficulté. ITRA 6 = courses les plus exigeantes (UTMB, Diagonale des Fous, Ultra Marin…).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "race_type",
+          "trino_type": "VARCHAR",
+          "description": "Catégorie de distance : 50K, 50M, 100K, 100M.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "cutoff_hours",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Temps limite officiel de la course en heures (barrière horaire finale).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "total_starters",
+          "trino_type": "INTEGER",
+          "description": "Nombre total de coureurs au départ.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "total_finishers",
+          "trino_type": "INTEGER",
+          "description": "Nombre total de coureurs ayant terminé dans les délais.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "dnf_rate",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Taux d'abandon global de la course en proportion (0.00–1.00). Corrélé à itra_points : ITRA 6 → 0.25 à 0.35.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "name": "results",
+      "type": "fact",
+      "volume": 15000,
+      "description": "Table de faits principale — un résultat par coureur par course. Contient le statut, le temps, les classements et le percentile de performance.",
+      "columns": [
+        {
+          "name": "result_id",
+          "trino_type": "INTEGER",
+          "description": "Identifiant unique du résultat (PK).",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "runner_id",
+          "trino_type": "INTEGER",
+          "description": "Référence au coureur (FK → runners.runner_id).",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "runners.runner_id"
+        },
+        {
+          "name": "race_id",
+          "trino_type": "INTEGER",
+          "description": "Référence à la course-édition (FK → races.race_id).",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "races.race_id"
+        },
+        {
+          "name": "finish_status",
+          "trino_type": "VARCHAR",
+          "description": "Statut final : FINISH (coureur arrivé dans les délais), DNF (Did Not Finish — abandon), DSQ (disqualifié).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "finish_time_seconds",
+          "trino_type": "INTEGER",
+          "description": "Temps de course en secondes depuis le départ. NULL si finish_status = DNF ou DSQ.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "overall_rank",
+          "trino_type": "INTEGER",
+          "description": "Classement général scratch parmi les finishers. NULL si DNF ou DSQ.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "gender_rank",
+          "trino_type": "INTEGER",
+          "description": "Classement dans le genre (M ou F) parmi les finishers. NULL si DNF ou DSQ.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "category_rank",
+          "trino_type": "INTEGER",
+          "description": "Classement dans la catégorie d'âge (SE, V1, V2, V3). NULL si DNF ou DSQ.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "percentile",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Position relative parmi les finishers : 0.00 = dernier, 1.00 = premier. Permet la comparaison entre courses de volumes différents.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "exceptional_performance_flag",
+          "trino_type": "BOOLEAN",
+          "description": "True si le coureur termine dans le top 5% des finishers sur une course ITRA ≥ 5. Taux attendu : ~4% des résultats FINISH sur ITRA 5-6.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "exceptional_performance_flag = true pour ~4% des résultats FINISH sur courses ITRA 5-6 (top 5% percentile sur distance ≥ 100km)"
+      ]
+    },
+    {
+      "name": "checkpoints",
+      "type": "ref",
+      "volume": 50,
+      "description": "Référentiel des points de contrôle par course — positions géographiques, dénivelé cumulé, barrières horaires et taux d'abandon moyen.",
+      "columns": [
+        {
+          "name": "checkpoint_id",
+          "trino_type": "INTEGER",
+          "description": "Identifiant unique du checkpoint (PK).",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "race_id",
+          "trino_type": "INTEGER",
+          "description": "Course à laquelle appartient ce checkpoint (FK → races.race_id). Les splits UTMB couvrent 7 checkpoints.",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "races.race_id"
+        },
+        {
+          "name": "checkpoint_name",
+          "trino_type": "VARCHAR",
+          "description": "Nom du checkpoint (ex: Les Houches, Saint-Gervais, Les Contamines, La Balme, Courmayeur, Champex-Lac, Grand Col Ferret).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "distance_from_start_km",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Distance parcourue depuis le départ jusqu'à ce checkpoint, en kilomètres.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "elevation_m",
+          "trino_type": "INTEGER",
+          "description": "Altitude du checkpoint en mètres.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "cumulative_gain_m",
+          "trino_type": "INTEGER",
+          "description": "Dénivelé positif cumulé depuis le départ jusqu'à ce checkpoint, en mètres.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "cutoff_time_minutes",
+          "trino_type": "INTEGER",
+          "description": "Barrière horaire au checkpoint en minutes depuis le départ. Coureurs non arrivés dans ce délai = DNF_HERE.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "avg_dnf_rate",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Taux moyen d'abandons survenus à ce checkpoint sur toutes les éditions disponibles (0.00–1.00).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "name": "splits",
+      "type": "fact",
+      "volume": 14000,
+      "description": "Table de faits des passages aux checkpoints — générée uniquement pour l'UTMB (7 checkpoints × ~2000 coureurs). Permet l'analyse tactique et la corrélation splits/temps final.",
+      "columns": [
+        {
+          "name": "split_id",
+          "trino_type": "INTEGER",
+          "description": "Identifiant unique du split (PK).",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "result_id",
+          "trino_type": "INTEGER",
+          "description": "Résultat UTMB auquel ce split appartient (FK → results.result_id).",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "results.result_id"
+        },
+        {
+          "name": "runner_id",
+          "trino_type": "INTEGER",
+          "description": "Coureur concerné — dénormalisé pour faciliter le RLS (FK → runners.runner_id).",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "runners.runner_id"
+        },
+        {
+          "name": "checkpoint_id",
+          "trino_type": "INTEGER",
+          "description": "Checkpoint concerné (FK → checkpoints.checkpoint_id).",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "checkpoints.checkpoint_id"
+        },
+        {
+          "name": "arrival_time_seconds",
+          "trino_type": "INTEGER",
+          "description": "Temps écoulé depuis le départ de la course jusqu'au passage à ce checkpoint, en secondes.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "split_duration_seconds",
+          "trino_type": "INTEGER",
+          "description": "Temps de course entre le checkpoint précédent et celui-ci, en secondes. NULL pour le premier checkpoint.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "rank_at_checkpoint",
+          "trino_type": "INTEGER",
+          "description": "Classement scratch du coureur au passage de ce checkpoint.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "status",
+          "trino_type": "VARCHAR",
+          "description": "Statut du coureur à ce checkpoint : PASSED (a continué) ou DNF_HERE (abandon constaté à ce point).",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": []
+    }
+  ],
+  "relationships": [
+    "results.runner_id → runners.runner_id",
+    "results.race_id → races.race_id",
+    "checkpoints.race_id → races.race_id",
+    "splits.result_id → results.result_id",
+    "splits.runner_id → runners.runner_id",
+    "splits.checkpoint_id → checkpoints.checkpoint_id"
+  ],
+  "aida_questions": [
+    "Quelle est mon évolution sur l'Ultra Marin depuis 2017 ? (en temps et en classement percentile)",
+    "Sur quelle course ai-je ma meilleure performance relative par rapport au peloton ?",
+    "Quel est mon taux de DNF sur les courses ITRA 6 ?",
+    "Quel checkpoint a le plus fort taux d'abandon à l'UTMB ?",
+    "Quels coureurs français ont terminé l'UTMB en moins de 30 heures ?",
+    "Montre-moi la corrélation entre le split au Grand Col Ferret et le temps final UTMB"
+  ],
+  "sample_queries": [
+    {
+      "name": "Évolution Ultra Marin — Pascal Gasp",
+      "description": "Temps de course et percentile de Pascal Gasp (runner_id=1) sur toutes les éditions de l'Ultra Marin, triés par année",
+      "tables_used": ["results", "races", "runners"]
+    },
+    {
+      "name": "Meilleure performance relative",
+      "description": "Course avec le percentile maximum pour Pascal Gasp parmi ses FINISH — identifie son meilleur résultat relatif",
+      "tables_used": ["results", "races", "runners"]
+    },
+    {
+      "name": "Taux DNF ITRA 6",
+      "description": "Nombre de DNF vs total de participations sur les courses ITRA 6 pour Pascal Gasp",
+      "tables_used": ["results", "races", "runners"]
+    },
+    {
+      "name": "Checkpoints abandons UTMB",
+      "description": "Classement des checkpoints UTMB par taux d'abandon moyen (avg_dnf_rate) — identifie le point de rupture principal",
+      "tables_used": ["checkpoints", "races"]
+    },
+    {
+      "name": "Élite française UTMB sub-30h",
+      "description": "Liste des coureurs FRA ayant terminé l'UTMB avec un finish_time_seconds < 108000 (30h), triés par temps",
+      "tables_used": ["results", "races", "runners"]
+    },
+    {
+      "name": "Corrélation Grand Col Ferret — Temps final UTMB",
+      "description": "Pour chaque finisher UTMB : split au Grand Col Ferret vs temps final — scatter plot pour visualiser la corrélation",
+      "tables_used": ["splits", "checkpoints", "results", "races"]
+    }
+  ],
+  "governance": {
+    "rls_policies": [
+      {
+        "user": "pascal.gasp",
+        "access": "Voit ses propres results (runner_id=1) et splits, plus les classements publics (overall_rank, percentile) de toutes les courses"
+      },
+      {
+        "role": "coach",
+        "access": "Voit tous les coureurs de son club (filtre sur runners.club = club du coach)"
+      },
+      {
+        "role": "race_org",
+        "access": "Accès complet à toutes les tables sans restriction"
+      }
+    ]
+  },
+  "seed_data": {
+    "fixed_runner": {
+      "runner_id": 1,
+      "first_name": "Pascal",
+      "last_name": "Gasp",
+      "nationality": "FRA",
+      "gender": "M",
+      "age_group": "V1",
+      "club": "Trail Club Paris",
+      "note": "Coureur réel. Palmarès complet fourni — à inclure verbatim dans results. Deux résultats marqués inventé=true (UTMB 2024, Diagonale des Fous 2023) à générer comme fiction de démo."
+    },
+    "pascal_results": [
+      {"date": "2026-04-25", "race_name": "MIUT Madeira", "distance_km": 109, "elevation_gain_m": 7337, "itra_points": 5, "finish_status": "FINISH", "overall_rank": 477, "finish_time_hms": "30:37:31", "invente": false},
+      {"date": "2026-03-28", "race_name": "UTDV 115km", "distance_km": 117, "elevation_gain_m": 2181, "itra_points": 4, "finish_status": "FINISH", "overall_rank": 128, "finish_time_hms": "18:23:46", "invente": false},
+      {"date": "2025-10-03", "race_name": "UTMJ 178km", "distance_km": 178, "elevation_gain_m": 7380, "itra_points": 6, "finish_status": "DNF", "overall_rank": null, "finish_time_hms": null, "invente": false},
+      {"date": "2025-03-15", "race_name": "UTDV 115km", "distance_km": 117, "elevation_gain_m": 2181, "itra_points": 4, "finish_status": "DNF", "overall_rank": null, "finish_time_hms": null, "invente": false},
+      {"date": "2024-11-09", "race_name": "La Veni Vici", "distance_km": 82, "elevation_gain_m": null, "itra_points": null, "finish_status": "FINISH", "overall_rank": 241, "finish_time_hms": "11:29:48", "invente": false},
+      {"date": "2024-08-30", "race_name": "UTMB", "distance_km": 171, "elevation_gain_m": 10000, "itra_points": 6, "finish_status": "FINISH", "overall_rank": 1823, "finish_time_hms": "40:14:33", "invente": true},
+      {"date": "2024-07-14", "race_name": "Passerelles Monteynard", "distance_km": 63, "elevation_gain_m": null, "itra_points": null, "finish_status": "FINISH", "overall_rank": 258, "finish_time_hms": "11:22:48", "invente": false},
+      {"date": "2024-05-04", "race_name": "Tarn Valley Trail", "distance_km": 152, "elevation_gain_m": 6090, "itra_points": 6, "finish_status": "FINISH", "overall_rank": 74, "finish_time_hms": "32:05:44", "invente": false},
+      {"date": "2024-03-16", "race_name": "UTDV 115km", "distance_km": 117, "elevation_gain_m": 2181, "itra_points": 4, "finish_status": "DNF", "overall_rank": null, "finish_time_hms": null, "invente": false},
+      {"date": "2023-10-20", "race_name": "Diagonale des Fous", "distance_km": 163, "elevation_gain_m": 9990, "itra_points": 6, "finish_status": "FINISH", "overall_rank": 1287, "finish_time_hms": "61:23:47", "invente": true},
+      {"date": "2023-07-01", "race_name": "La Montagn'hard", "distance_km": 110, "elevation_gain_m": 8200, "itra_points": null, "finish_status": "FINISH", "overall_rank": 147, "finish_time_hms": "28:38:21", "invente": false},
+      {"date": "2023-05-06", "race_name": "Tarn Valley Trail", "distance_km": 152, "elevation_gain_m": 6090, "itra_points": 6, "finish_status": "DNF", "overall_rank": null, "finish_time_hms": null, "invente": false},
+      {"date": "2023-04-09", "race_name": "2T2M 60", "distance_km": 62, "elevation_gain_m": 2380, "itra_points": 3, "finish_status": "FINISH", "overall_rank": 23, "finish_time_hms": "8:10:12", "invente": false},
+      {"date": "2023-03-18", "race_name": "EcoTrail Paris 80km", "distance_km": 80, "elevation_gain_m": null, "itra_points": null, "finish_status": "FINISH", "overall_rank": 654, "finish_time_hms": "10:00:09", "invente": false},
+      {"date": "2022-07-01", "race_name": "Ultra Marin 175km", "distance_km": 178, "elevation_gain_m": 1030, "itra_points": 5, "finish_status": "FINISH", "overall_rank": 114, "finish_time_hms": "25:09:19", "invente": false},
+      {"date": "2022-03-19", "race_name": "EcoTrail Paris 80km", "distance_km": 80, "elevation_gain_m": null, "itra_points": null, "finish_status": "FINISH", "overall_rank": 464, "finish_time_hms": "9:37:52", "invente": false},
+      {"date": "2021-10-22", "race_name": "Templiers Endurance", "distance_km": 107, "elevation_gain_m": 4780, "itra_points": 5, "finish_status": "FINISH", "overall_rank": 518, "finish_time_hms": "20:43:35", "invente": false},
+      {"date": "2021-07-02", "race_name": "Ultra Marin", "distance_km": 178, "elevation_gain_m": 1380, "itra_points": 5, "finish_status": "FINISH", "overall_rank": 190, "finish_time_hms": "29:25:09", "invente": false},
+      {"date": "2019-06-28", "race_name": "Ultra Marin", "distance_km": 176, "elevation_gain_m": 1430, "itra_points": 5, "finish_status": "FINISH", "overall_rank": 169, "finish_time_hms": "28:54:52", "invente": false},
+      {"date": "2019-03-16", "race_name": "EcoTrail Paris 80km", "distance_km": 80, "elevation_gain_m": null, "itra_points": null, "finish_status": "FINISH", "overall_rank": 767, "finish_time_hms": "10:15:51", "invente": false},
+      {"date": "2018-12-01", "race_name": "SaintéLyon", "distance_km": 81, "elevation_gain_m": 2290, "itra_points": 4, "finish_status": "FINISH", "overall_rank": 2239, "finish_time_hms": "12:03:10", "invente": false},
+      {"date": "2018-09-14", "race_name": "Trail Grand Sénonais", "distance_km": 129, "elevation_gain_m": 3200, "itra_points": 5, "finish_status": "FINISH", "overall_rank": 22, "finish_time_hms": "20:58:24", "invente": false},
+      {"date": "2018-06-29", "race_name": "Ultra Marin", "distance_km": 176, "elevation_gain_m": 1440, "itra_points": 6, "finish_status": "FINISH", "overall_rank": 83, "finish_time_hms": "28:16:31", "invente": false},
+      {"date": "2017-12-02", "race_name": "SaintéLyon", "distance_km": 73, "elevation_gain_m": 1930, "itra_points": 4, "finish_status": "FINISH", "overall_rank": 925, "finish_time_hms": "9:05:49", "invente": false},
+      {"date": "2017-06-30", "race_name": "Ultra Marin", "distance_km": 177, "elevation_gain_m": 1400, "itra_points": 6, "finish_status": "FINISH", "overall_rank": 134, "finish_time_hms": "26:46:05", "invente": false},
+      {"date": "2017-03-18", "race_name": "EcoTrail Paris 45km", "distance_km": 45, "elevation_gain_m": null, "itra_points": null, "finish_status": "FINISH", "overall_rank": 719, "finish_time_hms": "5:17:15", "invente": false},
+      {"date": "2016-12-04", "race_name": "SaintéLyon", "distance_km": 72, "elevation_gain_m": 1900, "itra_points": 4, "finish_status": "FINISH", "overall_rank": 3131, "finish_time_hms": "10:44:43", "invente": false}
+    ],
+    "utmb_checkpoints": [
+      {"checkpoint_name": "Les Houches", "distance_from_start_km": 7.8, "elevation_m": 1008, "cumulative_gain_m": 450},
+      {"checkpoint_name": "Saint-Gervais", "distance_from_start_km": 22.0, "elevation_m": 818, "cumulative_gain_m": 1700},
+      {"checkpoint_name": "Les Contamines", "distance_from_start_km": 31.0, "elevation_m": 1167, "cumulative_gain_m": 2100},
+      {"checkpoint_name": "La Balme", "distance_from_start_km": 45.0, "elevation_m": 1706, "cumulative_gain_m": 3400},
+      {"checkpoint_name": "Courmayeur", "distance_from_start_km": 79.0, "elevation_m": 1190, "cumulative_gain_m": 5100},
+      {"checkpoint_name": "Grand Col Ferret", "distance_from_start_km": 97.0, "elevation_m": 2537, "cumulative_gain_m": 6800},
+      {"checkpoint_name": "Champex-Lac", "distance_from_start_km": 124.0, "elevation_m": 1466, "cumulative_gain_m": 7800}
+    ],
+    "volume_targets": {
+      "runners_total": 2001,
+      "runner_id_1": "Pascal Gasp — seed verbatim",
+      "runner_id_2_to_2001": "Générés avec distribution FRA 60% / ITA 15% / ESP 10% / GBR 5% / USA 5% / autres 5%",
+      "gender_distribution": "M 70% / F 30%",
+      "age_group_distribution": "SE 35% / V1 40% / V2 20% / V3 5%",
+      "results_per_runner": "5–15 courses sur 2016–2026 (distribution gaussienne)",
+      "dnf_correlation": "ITRA 6 → 25–35% DNF, ITRA 4–5 → 10–20% DNF, ITRA 1–3 → 5–10% DNF",
+      "finish_time_distribution": "Gaussienne centrée sur le temps moyen de la course ±15%",
+      "splits_scope": "UTMB uniquement — 7 checkpoints × ~2000 coureurs UTMB = ~14000 lignes"
+    }
+  },
+  "notes": [
+    "Schéma à 5 tables — dépasse le standard 4 tables du consultant. Maintenu tel quel sur instruction explicite de l'orchestrateur.",
+    "data_domain_name = Operations (valeur safe disponible sur cluster). Le vertical Sport n'a pas de valeur dédiée.",
+    "exceptional_performance_flag ajouté sur results — non présent dans le schéma fourni, ajout nécessaire pour satisfaire la règle d'anomalie BOOLEAN par fact table.",
+    "Deux résultats pascal.gasp marqués invente=true (UTMB 2024, Diagonale des Fous 2023) — à traiter comme données de démo fictives, clairement identifiées.",
+    "Le champ governance.rls_policies est hors spec JSON standard — inclus comme extension pour le DP Builder."
+  ]
+}

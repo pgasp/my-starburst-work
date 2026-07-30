@@ -1,0 +1,397 @@
+{
+  "dp_name": "fraude-justificatifs-retraite",
+  "domain": "Risk",
+  "vertical": "Public Sector",
+  "data_domain_name": "Risk",
+  "client": "CNAV",
+  "audience": "Métier",
+  "summary": "Détection de fraude sur justificatifs de régularisation de trimestres manquants",
+  "description": {
+    "overview": "Ce data product expose les dossiers de régularisation de trimestres soumis par les assurés CNAV, les pièces justificatives associées, et les signaux de fraude détectés. Il permet aux équipes fraude et aux contrôleurs d'identifier les bulletins de salaire suspects, les SIRET fictifs et les patterns de réutilisation de templates.",
+    "business_context": "Les assurés peuvent déposer des bulletins de salaire via le portail de régularisation pour valider des trimestres manquants. Des fraudes ont été détectées : fausses entreprises, SIRET inventés ou invalides, et templates de documents identiques réutilisés dans plusieurs caisses CARSAT. Le croisement avec le référentiel Sirene permet d'identifier les employeurs fictifs.",
+    "business_use_cases": [
+      "Identifier les dossiers de régularisation contenant des justificatifs avec des SIRET absents du référentiel Sirene",
+      "Détecter les patterns de fraude par template de document réutilisé à travers plusieurs caisses CARSAT",
+      "Prioriser les dossiers à contrôler en fonction du score de risque agrégé par dossier"
+    ]
+  },
+  "tables": [
+    {
+      "name": "dossiers_regularisation",
+      "type": "fact",
+      "volume": 3000,
+      "description": "Dossiers de demande de régularisation de trimestres soumis par les assurés via le portail CNAV",
+      "columns": [
+        {
+          "name": "id_dossier",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant unique du dossier de régularisation",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nir",
+          "trino_type": "VARCHAR",
+          "description": "Numéro d'Inscription au Répertoire (numéro de sécurité sociale) de l'assuré",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_depot",
+          "trino_type": "DATE",
+          "description": "Date de dépôt du dossier de régularisation",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "periode_debut",
+          "trino_type": "DATE",
+          "description": "Début de la période de trimestres manquants à régulariser",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "periode_fin",
+          "trino_type": "DATE",
+          "description": "Fin de la période de trimestres manquants à régulariser",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nb_trimestres_demandes",
+          "trino_type": "INTEGER",
+          "description": "Nombre de trimestres dont la régularisation est demandée dans ce dossier",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "statut",
+          "trino_type": "VARCHAR",
+          "description": "Statut du dossier : EN_COURS, VALIDE, REJETE, EN_CONTROLE",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "caisse_carsat",
+          "trino_type": "VARCHAR",
+          "description": "Code de la caisse CARSAT régionale traitant le dossier",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_traitement",
+          "trino_type": "DATE",
+          "description": "Date de traitement ou de clôture du dossier par la caisse",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "Dossiers avec score_risque élevé (>= 70) dans signaux_fraude : ~8% des dossiers ont au moins un signal actif"
+      ]
+    },
+    {
+      "name": "justificatifs",
+      "type": "fact",
+      "volume": 4500,
+      "description": "Pièces justificatives (bulletins de salaire, attestations) déposées dans les dossiers de régularisation",
+      "columns": [
+        {
+          "name": "id_justificatif",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant unique de la pièce justificative",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "id_dossier",
+          "trino_type": "VARCHAR",
+          "description": "Référence au dossier de régularisation auquel appartient ce justificatif",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "dossiers_regularisation.id_dossier"
+        },
+        {
+          "name": "type_document",
+          "trino_type": "VARCHAR",
+          "description": "Type de pièce : BULLETIN_SALAIRE, ATTESTATION_EMPLOYEUR, CONTRAT_TRAVAIL, AUTRE",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "employeur_declare",
+          "trino_type": "VARCHAR",
+          "description": "Nom de l'employeur tel que déclaré sur le justificatif par l'assuré",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "siret_declare",
+          "trino_type": "VARCHAR",
+          "description": "Numéro SIRET de l'employeur tel que déclaré sur le justificatif",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "referentiel_entreprises.siret"
+        },
+        {
+          "name": "date_document",
+          "trino_type": "DATE",
+          "description": "Date figurant sur la pièce justificative (ex : date du bulletin de salaire)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "montant_salaire_brut",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Montant du salaire brut figurant sur le bulletin de salaire",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "template_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant du template de document détecté par analyse forensique (même mise en page réutilisée)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nb_occurrences_template",
+          "trino_type": "INTEGER",
+          "description": "Nombre de fois où ce template a été détecté dans l'ensemble des caisses CARSAT",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "fraude_flag",
+          "trino_type": "BOOLEAN",
+          "description": "Indicateur de suspicion de fraude sur ce justificatif (SIRET inconnu, template suspect, incohérence montant)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "fraude_flag = true sur ~5% des justificatifs : SIRET absent du référentiel Sirene, template réutilisé (nb_occurrences_template >= 3), ou montant_salaire_brut incohérent avec le secteur déclaré"
+      ]
+    },
+    {
+      "name": "referentiel_entreprises",
+      "type": "ref",
+      "volume": 800,
+      "description": "Référentiel des entreprises françaises issu de la base Sirene (INSEE), utilisé pour valider les SIRET déclarés",
+      "columns": [
+        {
+          "name": "siret",
+          "trino_type": "VARCHAR",
+          "description": "Numéro SIRET de l'établissement (14 chiffres, identifiant unique)",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "siren",
+          "trino_type": "VARCHAR",
+          "description": "Numéro SIREN de l'entreprise (9 premiers chiffres du SIRET)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "raison_sociale",
+          "trino_type": "VARCHAR",
+          "description": "Dénomination légale de l'entreprise dans le registre Sirene",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "code_naf",
+          "trino_type": "VARCHAR",
+          "description": "Code d'activité principale (NAF/APE) de l'établissement",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "actif",
+          "trino_type": "BOOLEAN",
+          "description": "Indique si l'établissement est actif (true) ou fermé/radié (false) dans Sirene",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_creation",
+          "trino_type": "DATE",
+          "description": "Date de création de l'établissement dans le registre Sirene",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_fermeture",
+          "trino_type": "DATE",
+          "description": "Date de fermeture ou de radiation de l'établissement (null si actif)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "code_postal",
+          "trino_type": "VARCHAR",
+          "description": "Code postal du siège de l'établissement",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "name": "signaux_fraude",
+      "type": "fact",
+      "volume": 350,
+      "description": "Alertes et signaux de fraude générés automatiquement sur les dossiers de régularisation suspects",
+      "columns": [
+        {
+          "name": "id_signal",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant unique du signal de fraude",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "id_dossier",
+          "trino_type": "VARCHAR",
+          "description": "Référence au dossier de régularisation ayant déclenché ce signal",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "dossiers_regularisation.id_dossier"
+        },
+        {
+          "name": "type_signal",
+          "trino_type": "VARCHAR",
+          "description": "Catégorie du signal : SIRET_INCONNU, SIRET_INACTIF, TEMPLATE_REUTILISE, MONTANT_ANORMAL, EMPLOYEUR_FICTIF",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "score_risque",
+          "trino_type": "INTEGER",
+          "description": "Score de risque de 0 à 100 attribué au signal (100 = risque maximal de fraude)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "date_detection",
+          "trino_type": "DATE",
+          "description": "Date à laquelle le signal a été détecté par le système",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "detail",
+          "trino_type": "VARCHAR",
+          "description": "Description détaillée du signal détecté (ex : SIRET 12345678901234 absent Sirene, template T-042 vu 7 fois)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "alerte_active",
+          "trino_type": "BOOLEAN",
+          "description": "Indique si l'alerte est encore active et non traitée par un contrôleur",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "controleur_assigne",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant du contrôleur CNAV/CARSAT assigné à l'instruction de ce signal",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nb_caisses_touchees",
+          "trino_type": "INTEGER",
+          "description": "Nombre de caisses CARSAT différentes ayant reçu des justificatifs liés au même pattern",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "alerte_active = true sur ~8% des dossiers : signaux non encore instruits par un contrôleur, concentrés sur les types SIRET_INCONNU et TEMPLATE_REUTILISE"
+      ]
+    }
+  ],
+  "relationships": [
+    "justificatifs.id_dossier → dossiers_regularisation.id_dossier",
+    "justificatifs.siret_declare → referentiel_entreprises.siret",
+    "signaux_fraude.id_dossier → dossiers_regularisation.id_dossier"
+  ],
+  "aida_questions": [
+    "Quels dossiers de régularisation présentent des signaux de fraude actifs ce mois-ci ?",
+    "Montre-moi les bulletins de salaire suspects avec un SIRET inconnu du référentiel Sirene",
+    "Quelles sont les entreprises les plus fréquemment citées dans des dossiers frauduleux ?",
+    "Quel est le score de risque moyen par type de signal détecté ?",
+    "Combien de dossiers ont plusieurs justificatifs marqués frauduleux sur la même période de régularisation ?",
+    "Quelles caisses CARSAT concentrent le plus d'alertes de fraude actives sur les 6 derniers mois ?"
+  ],
+  "sample_queries": [
+    {
+      "name": "Dossiers à risque élevé ce mois",
+      "description": "Liste les dossiers de régularisation avec au moins un signal actif et un score de risque >= 70, déposés dans le mois courant",
+      "tables_used": ["dossiers_regularisation", "signaux_fraude"]
+    },
+    {
+      "name": "Justificatifs SIRET inconnu Sirene",
+      "description": "Identifie les bulletins de salaire dont le SIRET déclaré n'existe pas dans le référentiel Sirene (LEFT JOIN avec IS NULL)",
+      "tables_used": ["justificatifs", "referentiel_entreprises"]
+    },
+    {
+      "name": "Top employeurs frauduleux",
+      "description": "Classe les employeurs déclarés par nombre de justificatifs marqués frauduleux, toutes caisses CARSAT confondues",
+      "tables_used": ["justificatifs", "dossiers_regularisation"]
+    },
+    {
+      "name": "Score de risque par type de signal",
+      "description": "Calcule le score de risque moyen, minimum et maximum pour chaque catégorie de signal de fraude",
+      "tables_used": ["signaux_fraude"]
+    },
+    {
+      "name": "Templates réutilisés cross-CARSAT",
+      "description": "Détecte les templates de documents vus dans plusieurs caisses CARSAT simultanément (nb_occurrences_template >= 3)",
+      "tables_used": ["justificatifs", "dossiers_regularisation"]
+    }
+  ],
+  "_meta": {
+    "generated_by": "starburst-demo-consultant",
+    "generated_at": "2026-06-26",
+    "cluster": "warpspeed2",
+    "note_data_domain": "data_domain_name=Risk car 'Caisse_National_Assurance' n'existe pas sur warpspeed2. Domaine le plus proche disponible : Risk. Vérifier avec Pascal avant déploiement si un nouveau domaine doit être créé.",
+    "output_path": "dataproduct/CNAV/Detection_Fraude/cnav-fraude-justificatifs-spec.json"
+  }
+}

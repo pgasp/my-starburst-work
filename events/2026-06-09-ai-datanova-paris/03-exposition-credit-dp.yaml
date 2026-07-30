@@ -1,0 +1,262 @@
+apiVersion: v1
+kind: DataProduct
+metadata:
+  name: exposition-credit-regionale
+  catalogName: data_products
+  schemaName: exposition_credit_regionale
+  dataDomainName: Banking
+  summary: "Portefeuille crédit corporate de Groupe Horizon — exposition par région, secteur et niveau de risque."
+  description: |
+    ## Overview
+    Ce data product centralise l'ensemble des expositions crédit du portefeuille corporate de Groupe Horizon.
+    Il permet aux équipes risque, finance et direction de piloter l'exposition par région géographique,
+    secteur d'activité, rating et ligne de produit, sur les 6 derniers trimestres.
+
+    ## Business context
+    **Public cible :** Direction Générale, Direction des Risques, Directeurs Régionaux.
+    Chaque utilisateur voit uniquement les données correspondant à son périmètre autorisé (région, entité).
+    L'accès aux montants d'exposition est restreint aux fonctions financières — les équipes risque voient
+    les scores et statuts mais pas les montants.
+
+    **Règles métier importantes pour AIDA :**
+    - Toute analyse doit être restreinte à **un trimestre précis ou une plage ≤ 4 trimestres**. Si la question ne précise pas de période, demander à l'utilisateur de la spécifier avant d'exécuter.
+    - Ne jamais agréger l'ensemble du portefeuille sans préciser le périmètre géographique (région ou France entière).
+    - Les contrats en statut "En défaut" doivent toujours être mis en évidence séparément des contrats "Actifs".
+    - L'exposition est exprimée en EUR. Ne pas convertir dans d'autres devises.
+    - Risk score : AAA et AA = investment grade. BBB et au-dessus = sub-investment grade. CCC = surveillance critique.
+
+    ## Business use cases
+    - Identifier les régions et secteurs concentrant le plus de risque crédit sur le portefeuille
+    - Comparer l'évolution de l'exposition trimestre par trimestre par zone géographique
+    - Détecter les contreparties ou secteurs dont le statut contractuel se dégrade
+    - Produire un rapport d'exposition régionale à destination des comités risque
+
+    ## Sample questions for AIDA
+    - Quelle est notre exposition totale par région au Q2 2026 ?
+    - Quels secteurs concentrent le plus de risque (note BBB et en dessous) ce trimestre ?
+    - Combien de contrats sont actuellement en défaut, et dans quelles régions ?
+    - Comment a évolué l'exposition en Île-de-France entre Q4 2025 et Q2 2026 ?
+    - Quel est le top 10 des contreparties par montant d'exposition sur le portefeuille actif ?
+    - Quelle est la part du portefeuille en renouvellement par ligne de produit ?
+owners:
+  - name: "Direction des Risques — Groupe Horizon"
+    email: "risques@groupehorizon.demo"
+tags:
+  - "credit-risk"
+  - "regional"
+  - "gouvernance"
+  - "fsi"
+  - "row-level-security"
+  - "demo"
+sampleQueries:
+  - name: "Exposition par région — vue consolidée"
+    description: "Agrège l'exposition totale, le nombre de contrats et le score de risque moyen par région pour le trimestre courant"
+    query: |
+      SELECT
+        region,
+        COUNT(client_id)                                         AS nb_contrats,
+        SUM(exposition_eur)                                      AS exposition_totale_eur,
+        ROUND(SUM(exposition_eur) / 1e6, 1)                     AS exposition_M_eur,
+        ROUND(100.0 * SUM(CASE WHEN statut_contrat = 'En défaut' THEN 1 ELSE 0 END) / COUNT(*), 1) AS taux_defaut_pct
+      FROM exposition_credit_regionale.exposition_credit
+      WHERE trimestre = 'Q2 2026'
+      GROUP BY region
+      ORDER BY exposition_totale_eur DESC
+  - name: "Top risques par secteur"
+    description: "Identifie les secteurs avec la plus forte concentration de risque sub-investment grade"
+    query: |
+      SELECT
+        secteur,
+        risk_score,
+        COUNT(client_id)             AS nb_contrats,
+        SUM(exposition_eur)          AS exposition_eur,
+        ROUND(SUM(exposition_eur) / 1e6, 1) AS exposition_M_eur
+      FROM exposition_credit_regionale.exposition_credit
+      WHERE risk_score IN ('BBB', 'BB', 'B', 'CCC')
+        AND trimestre = 'Q2 2026'
+      GROUP BY secteur, risk_score
+      ORDER BY exposition_eur DESC
+      LIMIT 20
+  - name: "Contrats en défaut — alerte"
+    description: "Liste les contrats en défaut avec leur exposition, classés par montant décroissant"
+    query: |
+      SELECT
+        client_name,
+        secteur,
+        region,
+        product_line,
+        risk_score,
+        exposition_eur,
+        trimestre
+      FROM exposition_credit_regionale.exposition_credit
+      WHERE statut_contrat = 'En défaut'
+      ORDER BY exposition_eur DESC
+      LIMIT 30
+  - name: "Évolution trimestrielle par région"
+    description: "Suit l'évolution de l'exposition par région sur les 6 derniers trimestres"
+    query: |
+      SELECT
+        region,
+        trimestre,
+        SUM(exposition_eur)               AS exposition_eur,
+        COUNT(client_id)                  AS nb_contrats,
+        SUM(CASE WHEN statut_contrat = 'En défaut' THEN exposition_eur ELSE 0 END) AS exposition_defaut_eur
+      FROM exposition_credit_regionale.exposition_credit
+      GROUP BY region, trimestre
+      ORDER BY region, trimestre
+  - name: "Concentration produit ligne"
+    description: "Répartition de l'exposition par ligne de produit et par statut contractuel"
+    query: |
+      SELECT
+        product_line,
+        statut_contrat,
+        COUNT(client_id)      AS nb_contrats,
+        SUM(exposition_eur)   AS exposition_eur,
+        ROUND(100.0 * SUM(exposition_eur) / SUM(SUM(exposition_eur)) OVER (), 2) AS pct_portefeuille
+      FROM exposition_credit_regionale.exposition_credit
+      WHERE trimestre = 'Q2 2026'
+      GROUP BY product_line, statut_contrat
+      ORDER BY exposition_eur DESC
+views:
+  - name: exposition_credit
+    description: "Un enregistrement par contrat de crédit corporate — exposition, risk score, région et statut. Filtrée selon le périmètre autorisé de l'utilisateur connecté."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        client_id,
+        client_name,
+        secteur,
+        region,
+        ville,
+        region_code,
+        exposition_eur,
+        risk_score,
+        product_line,
+        trimestre,
+        statut_contrat
+      FROM iceberg.credit_regional.vw_credit_cfo
+    columns:
+      - name: client_id
+        type: integer
+        description: "Identifiant unique du contrat dans le système de gestion du crédit"
+      - name: client_name
+        type: varchar
+        description: "Raison sociale de la contrepartie"
+      - name: secteur
+        type: varchar
+        description: "Secteur d'activité de la contrepartie : Industrie, Banque & Finance, Public & Collectivités, Assurance, Énergie, Transport & Logistique, Santé"
+      - name: region
+        type: varchar
+        description: "Région administrative française où est domiciliée la contrepartie"
+      - name: ville
+        type: varchar
+        description: "Ville principale de la contrepartie dans la région"
+      - name: region_code
+        type: varchar
+        description: "Code court de la région (idf, ara, paca…) — utilisé pour les politiques d'accès RLS"
+      - name: exposition_eur
+        type: bigint
+        description: "Montant total d'exposition crédit en euros pour ce contrat. NULL si l'utilisateur n'a pas accès aux données financières."
+      - name: risk_score
+        type: varchar
+        description: "Note de risque de la contrepartie : AAA/AA/A = investment grade. BBB = frontière. BB/B/CCC = sub-investment grade ou surveillance."
+      - name: product_line
+        type: varchar
+        description: "Ligne de produit : Crédit Corporate, Financement de Projet, Leasing, Assurance Crédit"
+      - name: trimestre
+        type: varchar
+        description: "Trimestre de reporting au format 'Q1 2026'. Toujours filtrer sur un trimestre ou une plage précise."
+      - name: statut_contrat
+        type: varchar
+        description: "Statut du contrat : Actif, En renouvellement, En défaut. Les contrats En défaut doivent être analysés séparément."
+  - name: exposition_par_region
+    description: "Agrégation de l'exposition par région et trimestre — vue pré-calculée pour les tableaux de bord direction."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        region,
+        trimestre,
+        COUNT(client_id)                                                                        AS nb_contrats,
+        SUM(exposition_eur)                                                                     AS exposition_totale_eur,
+        SUM(CASE WHEN statut_contrat = 'En défaut' THEN exposition_eur ELSE 0 END)             AS exposition_defaut_eur,
+        SUM(CASE WHEN statut_contrat = 'Actif' THEN exposition_eur ELSE 0 END)                 AS exposition_active_eur,
+        SUM(CASE WHEN risk_score IN ('BB','B','CCC') THEN exposition_eur ELSE 0 END)           AS exposition_subig_eur,
+        ROUND(100.0 * SUM(CASE WHEN statut_contrat = 'En défaut' THEN 1 ELSE 0 END)
+              / NULLIF(COUNT(*), 0), 2)                                                         AS taux_defaut_pct
+      FROM iceberg.credit_regional.vw_credit_cfo
+      GROUP BY region, trimestre
+    columns:
+      - name: region
+        type: varchar
+        description: "Région administrative française"
+      - name: trimestre
+        type: varchar
+        description: "Trimestre de reporting"
+      - name: nb_contrats
+        type: bigint
+        description: "Nombre total de contrats de crédit dans la région pour ce trimestre"
+      - name: exposition_totale_eur
+        type: bigint
+        description: "Exposition crédit totale en euros, tous statuts confondus"
+      - name: exposition_defaut_eur
+        type: bigint
+        description: "Part de l'exposition portée par des contrats en défaut"
+      - name: exposition_active_eur
+        type: bigint
+        description: "Part de l'exposition portée par des contrats actifs"
+      - name: exposition_subig_eur
+        type: bigint
+        description: "Exposition sur les contreparties sub-investment grade (BB, B, CCC)"
+      - name: taux_defaut_pct
+        type: double
+        description: "Pourcentage de contrats en défaut sur le total de la région pour le trimestre"
+  - name: top_expositions
+    description: "Top 50 contreparties par montant d'exposition — utilisée pour identifier les concentrations de risque individuel."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        client_id,
+        client_name,
+        secteur,
+        region,
+        risk_score,
+        product_line,
+        trimestre,
+        statut_contrat,
+        exposition_eur,
+        RANK() OVER (PARTITION BY trimestre ORDER BY exposition_eur DESC) AS rang_exposition
+      FROM iceberg.credit_regional.vw_credit_cfo
+      QUALIFY rang_exposition <= 50
+    columns:
+      - name: client_id
+        type: integer
+        description: "Identifiant unique du contrat"
+      - name: client_name
+        type: varchar
+        description: "Raison sociale de la contrepartie"
+      - name: secteur
+        type: varchar
+        description: "Secteur d'activité"
+      - name: region
+        type: varchar
+        description: "Région de la contrepartie"
+      - name: risk_score
+        type: varchar
+        description: "Note de risque de la contrepartie"
+      - name: product_line
+        type: varchar
+        description: "Ligne de produit du contrat"
+      - name: trimestre
+        type: varchar
+        description: "Trimestre de reporting"
+      - name: statut_contrat
+        type: varchar
+        description: "Statut du contrat"
+      - name: exposition_eur
+        type: bigint
+        description: "Montant d'exposition en euros"
+      - name: rang_exposition
+        type: bigint
+        description: "Rang de la contrepartie par exposition décroissante au sein du trimestre (1 = plus exposé)"
+materializedViews: []
+exportMetadata: {}

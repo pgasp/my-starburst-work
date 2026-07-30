@@ -1,0 +1,362 @@
+{
+  "dp_name": "fraude-securite-sociale",
+  "domain": "Assurance Maladie / Détection de Fraude",
+  "vertical": "Public Sector",
+  "data_domain_name": "Healthcare",
+  "client": "Salon (événement générique)",
+  "audience": "C-level",
+  "summary": "Détection de fraude à la Sécurité Sociale : prescriptions anormales et remboursements suspects.",
+  "description": {
+    "overview": "Ce data product centralise les données de remboursements et de prescriptions pour identifier les praticiens et assurés présentant des comportements frauduleux. Il permet aux équipes de contrôle médical de prioriser les investigations et de quantifier l'exposition financière. Conçu pour un usage décisionnel C-level avec des indicateurs clés actionnables.",
+    "business_context": "Les données proviennent du système de liquidation des actes médicaux (NOEMIE/SNIIRAM) et du référentiel praticiens (RPPS). Le problème adressé est la détection automatisée de fraudes documentaires, de prescription excessive et de cumul abusif de remboursements, aujourd'hui traités manuellement avec un taux de couverture faible.",
+    "business_use_cases": [
+      "Identifier les praticiens avec un profil de prescription statistiquement anormal par rapport à leur spécialité et région",
+      "Détecter les assurés cumulant des remboursements suspects sur plusieurs organismes ou pathologies",
+      "Quantifier l'économie potentielle réalisable par confirmation et recouvrement des cas de fraude détectés"
+    ]
+  },
+  "tables": [
+    {
+      "name": "remboursement",
+      "type": "fact",
+      "volume": 4000,
+      "description": "Un enregistrement par demande de remboursement d'acte médical, avec montant, statut et flag de suspicion de fraude.",
+      "columns": [
+        {
+          "name": "remboursement_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant unique du remboursement",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "praticien_id",
+          "trino_type": "VARCHAR",
+          "description": "Référence au praticien prescripteur",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "praticien.praticien_id"
+        },
+        {
+          "name": "assure_id",
+          "trino_type": "VARCHAR",
+          "description": "Référence à l'assuré bénéficiaire du remboursement",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "assure.assure_id"
+        },
+        {
+          "name": "date_remboursement",
+          "trino_type": "DATE",
+          "description": "Date de règlement du remboursement par la caisse",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "code_acte",
+          "trino_type": "VARCHAR",
+          "description": "Code CCAM ou NGAP de l'acte médical remboursé",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "montant_rembourse",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Montant en euros remboursé par l'Assurance Maladie",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "montant_facture",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Montant total facturé par le praticien ou l'établissement",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "fraude_flag",
+          "trino_type": "BOOLEAN",
+          "description": "Indique si ce remboursement est signalé comme suspect par le moteur de détection",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "score_anomalie",
+          "trino_type": "DOUBLE",
+          "description": "Score de risque entre 0 et 1 calculé par le modèle de détection d'anomalies",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "motif_suspicion",
+          "trino_type": "VARCHAR",
+          "description": "Catégorie de suspicion : CUMUL_EXCESSIF, ACTE_INCOMPATIBLE, DOUBLONS, PRESCRIPTEUR_ATYPIQUE",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "fraude_flag = TRUE à un taux de 5%, concentré sur les codes actes à fort montant et les assurés multi-régimes",
+        "score_anomalie > 0.8 corrélé avec motif_suspicion CUMUL_EXCESSIF dans 60% des cas"
+      ]
+    },
+    {
+      "name": "ordonnance",
+      "type": "fact",
+      "volume": 3000,
+      "description": "Un enregistrement par ordonnance émise, permettant d'analyser le comportement prescripteur de chaque praticien.",
+      "columns": [
+        {
+          "name": "ordonnance_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant unique de l'ordonnance",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "praticien_id",
+          "trino_type": "VARCHAR",
+          "description": "Référence au praticien ayant émis l'ordonnance",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "praticien.praticien_id"
+        },
+        {
+          "name": "assure_id",
+          "trino_type": "VARCHAR",
+          "description": "Référence à l'assuré pour qui l'ordonnance a été émise",
+          "is_pk": false,
+          "is_fk": true,
+          "fk_ref": "assure.assure_id"
+        },
+        {
+          "name": "date_ordonnance",
+          "trino_type": "DATE",
+          "description": "Date d'émission de l'ordonnance par le praticien",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nb_actes_prescrits",
+          "trino_type": "INTEGER",
+          "description": "Nombre d'actes ou de médicaments prescrits sur l'ordonnance",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "montant_prescrit",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Valeur totale estimée des actes et médicaments prescrits",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "categorie_prescription",
+          "trino_type": "VARCHAR",
+          "description": "Type de prescription : MEDICAMENT, ACTE_BIOLOGIQUE, IMAGERIE, KINESITHERAPIE, SPECIALISTE",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "prescription_anormale",
+          "trino_type": "BOOLEAN",
+          "description": "Indique si la prescription dépasse statistiquement la norme de la spécialité du praticien",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "ecart_norme_pct",
+          "trino_type": "DOUBLE",
+          "description": "Écart en pourcentage par rapport à la moyenne de la spécialité pour ce type de prescription",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": [
+        "prescription_anormale = TRUE à un taux de 4%, concentré sur les spécialités généralistes avec forte volumétrie",
+        "ecart_norme_pct > 50% dans 70% des cas de prescription_anormale"
+      ]
+    },
+    {
+      "name": "praticien",
+      "type": "dim",
+      "volume": 150,
+      "description": "Référentiel des professionnels de santé habilités à prescrire, avec leur spécialité et indicateurs de risque agrégés.",
+      "columns": [
+        {
+          "name": "praticien_id",
+          "trino_type": "VARCHAR",
+          "description": "Identifiant RPPS unique du praticien",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nom_praticien",
+          "trino_type": "VARCHAR",
+          "description": "Nom complet du praticien (anonymisé pour le demo)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "specialite",
+          "trino_type": "VARCHAR",
+          "description": "Spécialité médicale : GENERALISTE, CARDIOLOGUE, DERMATOLOGUE, KINESITHERAPEUTE, etc.",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "departement",
+          "trino_type": "VARCHAR",
+          "description": "Département d'exercice du praticien (code INSEE 2 chiffres)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "type_exercice",
+          "trino_type": "VARCHAR",
+          "description": "Mode d'exercice : LIBERAL, SALARIE, MIXTE",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "score_risque",
+          "trino_type": "DOUBLE",
+          "description": "Score de risque global du praticien calculé sur les 12 derniers mois (0 = faible, 1 = élevé)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nb_ordonnances_annuelles",
+          "trino_type": "INTEGER",
+          "description": "Nombre total d'ordonnances émises sur les 12 derniers mois",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "name": "assure",
+      "type": "dim",
+      "volume": 800,
+      "description": "Référentiel des assurés sociaux, avec indicateurs de comportement et d'exposition au risque de fraude.",
+      "columns": [
+        {
+          "name": "assure_id",
+          "trino_type": "VARCHAR",
+          "description": "Numéro de sécurité sociale anonymisé (NIR)",
+          "is_pk": true,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "regime",
+          "trino_type": "VARCHAR",
+          "description": "Régime d'affiliation : GENERAL, AGRICOLE, RSI, CNAM",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "departement",
+          "trino_type": "VARCHAR",
+          "description": "Département de résidence de l'assuré (code INSEE 2 chiffres)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "age_tranche",
+          "trino_type": "VARCHAR",
+          "description": "Tranche d'âge : 18-30, 31-45, 46-60, 61-75, 75+",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "cumul_remboursements_12m",
+          "trino_type": "DECIMAL(10,2)",
+          "description": "Montant total remboursé à cet assuré sur les 12 derniers mois",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "nb_praticiens_consultes",
+          "trino_type": "INTEGER",
+          "description": "Nombre de praticiens distincts consultés sur les 12 derniers mois (indicateur de doctor shopping)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        },
+        {
+          "name": "ald_flag",
+          "trino_type": "BOOLEAN",
+          "description": "Indique si l'assuré est en Affection de Longue Durée (remboursement à 100%)",
+          "is_pk": false,
+          "is_fk": false,
+          "fk_ref": null
+        }
+      ],
+      "anomalies": []
+    }
+  ],
+  "relationships": [
+    "remboursement.praticien_id → praticien.praticien_id",
+    "remboursement.assure_id → assure.assure_id",
+    "ordonnance.praticien_id → praticien.praticien_id",
+    "ordonnance.assure_id → assure.assure_id"
+  ],
+  "aida_questions": [
+    "Quels praticiens ont le taux de prescriptions anormales le plus élevé ce trimestre ?",
+    "Quels assurés cumulent le plus de remboursements suspects sur les 12 derniers mois ?",
+    "Quelles sont les économies potentielles si 30 % des cas détectés sont confirmés comme fraude ?",
+    "Quelle spécialité médicale concentre le plus de prescriptions anormales en volume et en montant ?",
+    "Quel est le montant total des remboursements suspects par département ?",
+    "Comment évoluent les détections de fraude mois par mois depuis le début de l'année ?"
+  ],
+  "sample_queries": [
+    {
+      "name": "Top praticiens suspects",
+      "description": "Classe les praticiens par taux de prescriptions anormales et montant prescrit total",
+      "tables_used": ["ordonnance", "praticien"]
+    },
+    {
+      "name": "Assurés à risque élevé",
+      "description": "Identifie les assurés avec le cumul de remboursements suspects le plus fort et un score d'anomalie élevé",
+      "tables_used": ["remboursement", "assure"]
+    },
+    {
+      "name": "Économies potentielles par département",
+      "description": "Calcule le montant récupérable (30% des remboursements flaggés) agrégé par département",
+      "tables_used": ["remboursement", "assure"]
+    },
+    {
+      "name": "Tendance mensuelle des détections",
+      "description": "Évolution du nombre et du montant des remboursements suspects mois par mois",
+      "tables_used": ["remboursement"]
+    }
+  ]
+}

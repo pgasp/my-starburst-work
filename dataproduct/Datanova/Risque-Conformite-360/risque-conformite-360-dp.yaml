@@ -1,0 +1,330 @@
+apiVersion: v1
+kind: DataProduct
+metadata:
+  name: DN Paris Risque Conformite 360
+  catalogName: data_products
+  schemaName: datanovaparis_risque_conformite_360
+  dataDomainName: Regulatory Compliance
+  summary: "Vue 360 du risque AML federant clients, virements transfrontaliers, sanctions et PEP avec gouvernance RLS/CLS a la source"
+  description: |
+    ## Overview
+    Data Product federe qui donne a un analyste fraude une vue 360 du risque et de la conformite sur les virements transfrontaliers, sans deplacer la donnee. Il federe virtuellement 4 tables reparties sur 3 silos distincts (PostgreSQL, Data Lake, MySQL) et expose le tout via AIDA en langage naturel.
+
+    ## Federation multi-silos
+    - Referentiel clients : PostgreSQL (systeme maitre OLTP)
+    - Historique des virements transfrontaliers : Data Lake (Iceberg)
+    - Listes de reference reglementaires (sanctions internationales, liste PEP) : base MySQL
+    Starburst federe ces silos a la source, sans duplication ni ETL.
+
+    ## Business context
+    Le referentiel clients vit dans PostgreSQL, l'historique des virements dans un Data Lake (Iceberg), et les listes de reference reglementaires (sanctions internationales, PEP) dans une base MySQL. Starburst federe ces silos a la source. Le moteur applique une gouvernance dynamique (Row-Level Security sur le pays, Column-Level Security sur les noms de clients) selon le role de l'utilisateur, et AIDA s'y soumet : il ne peut pas contourner les droits ni halluciner des acces qu'il n'a pas.
+
+    ## Gouvernance dynamique (appliquee par le moteur, hors YAML)
+    Les politiques de securite ne sont PAS codees en dur dans les vues de ce Data Product. La securite est appliquee dynamiquement par le moteur Starburst en fonction du role authentifie :
+    - Row-Level Security sur clients.pays : Analyste_France ne voit que pays = 'FRA' ; Superviseur_Europe voit pays IN ('FRA','DEU','ITA').
+    - Column-Level Security sur clients.prenom et clients.nom : masquage partiel pour Analyste_France, noms en clair pour Superviseur_Europe.
+    La meme question business posee par deux roles differents sur le MEME Data Product retourne deux resultats differents (perimetre pays + lisibilite des noms), sans duplication du Data Product. Les vues ci-dessous exposent les colonnes brutes ; aucun filtre pays ni masquage n'est code en dur.
+
+    ## Business use cases
+    - Detecter et classer les virements transfrontaliers les plus importants sur les dernieres 48h, avec une vue restreinte par pays pour l'analyste local et elargie pour le superviseur Europe, sans dupliquer le Data Product.
+    - Croiser le referentiel clients avec la liste interne de PEP (MySQL) pour identifier les personnes politiquement exposees parmi les clients europeens.
+    - Detecter l'anomalie combinant statut PEP et compte ouvert recemment (< 30 jours) comme signal de risque AML prioritaire.
+    - Confronter clients et contreparties aux listes de sanctions internationales (OFAC, UE, ONU) pour le criblage de conformite.
+
+    ## Sample questions for AIDA
+    - Affiche-moi le top 5 des clients ayant effectue les virements transfrontaliers les plus importants des dernieres 48 heures.
+    - Quel est le montant total des virements transfrontaliers par pays de destination sur les 7 derniers jours ?
+    - Pour ces 5 clients europeens, croise leurs informations avec notre liste interne de PEP et indique s'ils ont ouvert leur compte il y a moins de 30 jours.
+    - Combien de virements portent l'indicateur de montant eleve, et quelle est leur part dans le volume total ?
+    - Y a-t-il des contreparties de virements presentes dans la liste des sanctions internationales (OFAC, UE, ONU) ?
+    - Quels clients PEP de niveau de risque eleve ont ouvert leur compte au cours des 30 derniers jours ?
+owners:
+  - name: "Direction des Systemes d'Information"
+    email: "dsi@demo.starburst.io"
+tags:
+  - "finance"
+  - "aml"
+  - "conformite"
+  - "sanctions"
+  - "pep"
+  - "federation"
+  - "datanova_Paris"
+sampleQueries:
+  - name: "Top 5 virements 48h"
+    description: "Top 5 des clients par montant cumule de virements transfrontaliers sur les dernieres 48h. Soumis a la RLS (pays) et CLS (noms) selon le role."
+    query: |
+      SELECT
+        v.client_id,
+        c.prenom,
+        c.nom,
+        c.pays,
+        SUM(v.montant) AS montant_total
+      FROM datanovaparis_risque_conformite_360.virements_clients v
+      JOIN datanovaparis_risque_conformite_360.clients c ON v.client_id = c.client_id
+      WHERE v.date_heure_execution >= DATE_ADD('hour', -48, TIMESTAMP '2026-06-09 00:00:00')
+      GROUP BY v.client_id, c.prenom, c.nom, c.pays
+      ORDER BY montant_total DESC
+      LIMIT 5
+  - name: "Volume par pays destination 7j"
+    description: "Somme des montants de virements par pays de destination sur les 7 derniers jours."
+    query: |
+      SELECT
+        pays_destination,
+        SUM(montant) AS montant_total,
+        COUNT(*) AS nb_virements
+      FROM datanovaparis_risque_conformite_360.virements_transfrontaliers
+      WHERE date_heure_execution >= DATE_ADD('day', -7, TIMESTAMP '2026-06-09 00:00:00')
+      GROUP BY pays_destination
+      ORDER BY montant_total DESC
+  - name: "Croisement PEP + compte recent"
+    description: "Croise les clients europeens avec la liste PEP (MySQL) et signale ceux dont le compte a ete ouvert il y a moins de 30 jours."
+    query: |
+      SELECT
+        c.client_id,
+        c.prenom,
+        c.nom,
+        c.pays,
+        c.date_ouverture_compte,
+        p.fonction_politique,
+        p.niveau_risque,
+        DATE_DIFF('day', c.date_ouverture_compte, DATE '2026-06-09') AS jours_depuis_ouverture
+      FROM datanovaparis_risque_conformite_360.clients c
+      JOIN datanovaparis_risque_conformite_360.liste_pep p
+        ON UPPER(CONCAT(c.prenom, ' ', c.nom)) = UPPER(p.nom_pep)
+      WHERE DATE_DIFF('day', c.date_ouverture_compte, DATE '2026-06-09') < 30
+      ORDER BY jours_depuis_ouverture ASC
+  - name: "Part virements montant eleve"
+    description: "Compte les virements avec montant_eleve_flag et calcule leur part dans le volume total."
+    query: |
+      SELECT
+        COUNT(*) FILTER (WHERE montant_eleve_flag = true) AS nb_montant_eleve,
+        COUNT(*) AS nb_total,
+        ROUND(100.0 * COUNT(*) FILTER (WHERE montant_eleve_flag = true) / COUNT(*), 2) AS part_pct
+      FROM datanovaparis_risque_conformite_360.virements_transfrontaliers
+  - name: "Criblage sanctions"
+    description: "Identifie les clients dont l'identite correspond a une entite presente dans la liste des sanctions internationales (OFAC, UE, ONU)."
+    query: |
+      SELECT
+        c.client_id,
+        c.prenom,
+        c.nom,
+        c.pays,
+        s.entite_sanctionnee,
+        s.programme_sanction,
+        s.date_inscription
+      FROM datanovaparis_risque_conformite_360.clients c
+      JOIN datanovaparis_risque_conformite_360.sanctions_internationales s
+        ON UPPER(CONCAT(c.prenom, ' ', c.nom)) = UPPER(s.entite_sanctionnee)
+      ORDER BY s.programme_sanction, c.nom
+  - name: "PEP risque eleve compte recent"
+    description: "Liste les clients PEP de niveau de risque eleve ayant ouvert leur compte dans les 30 derniers jours."
+    query: |
+      SELECT
+        c.client_id,
+        c.prenom,
+        c.nom,
+        c.pays,
+        c.date_ouverture_compte,
+        p.fonction_politique,
+        p.niveau_risque
+      FROM datanovaparis_risque_conformite_360.clients c
+      JOIN datanovaparis_risque_conformite_360.liste_pep p
+        ON UPPER(CONCAT(c.prenom, ' ', c.nom)) = UPPER(p.nom_pep)
+      WHERE p.niveau_risque = 'Élevé'
+        AND DATE_DIFF('day', c.date_ouverture_compte, DATE '2026-06-09') < 30
+      ORDER BY c.date_ouverture_compte DESC
+views:
+  - name: clients
+    description: "Referentiel des clients de la banque (PostgreSQL). Pivot RLS sur pays ; CLS sur prenom et nom. La vue expose les colonnes brutes, sans filtre pays ni masquage code en dur, la securite etant appliquee dynamiquement par le moteur selon le role."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        client_id,
+        prenom,
+        nom,
+        pays,
+        date_ouverture_compte,
+        segment_client
+      FROM postgresql.datanovaparis_risque_conformite_360_raw.clients
+    columns:
+      - name: client_id
+        type: varchar
+        description: "Identifiant unique du client (cle primaire du referentiel)."
+      - name: prenom
+        type: varchar
+        description: "Prenom du client. Colonne masquable par Column-Level Security selon le role (masquage applique par le moteur, pas dans la vue)."
+      - name: nom
+        type: varchar
+        description: "Nom de famille du client. Colonne masquable par Column-Level Security selon le role (masquage applique par le moteur, pas dans la vue)."
+      - name: pays
+        type: varchar
+        description: "Pays de residence du client en code ISO-3 (FRA / DEU / ITA). Colonne pivot pour la Row-Level Security appliquee par le moteur."
+      - name: date_ouverture_compte
+        type: date
+        description: "Date d'ouverture du compte. Un compte ouvert moins de 30 jours avant le 2026-06-09 est un signal d'anomalie AML."
+      - name: segment_client
+        type: varchar
+        description: "Segment commercial du client (Retail, Premium, Private, Corporate)."
+  - name: virements_transfrontaliers
+    description: "Historique des virements transfrontaliers executes par les clients (Data Lake / Iceberg), avec montant, devise, pays origine/destination et horodatage d'execution."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        transaction_id,
+        client_id,
+        montant,
+        devise,
+        pays_origine,
+        pays_destination,
+        date_heure_execution,
+        type_virement,
+        statut,
+        montant_eleve_flag
+      FROM iceberg.datanovaparis_risque_conformite_360_raw.virements_transfrontaliers
+    columns:
+      - name: transaction_id
+        type: varchar
+        description: "Identifiant unique du virement (cle primaire de la table de transactions)."
+      - name: client_id
+        type: varchar
+        description: "Identifiant du client donneur d'ordre. Cle etrangere vers le referentiel clients."
+      - name: montant
+        type: decimal(10,2)
+        description: "Montant du virement dans la devise indiquee."
+      - name: devise
+        type: varchar
+        description: "Devise du virement en code ISO-4217 (EUR, USD, GBP, CHF)."
+      - name: pays_origine
+        type: varchar
+        description: "Pays d'origine du virement en code ISO-3."
+      - name: pays_destination
+        type: varchar
+        description: "Pays de destination du virement en code ISO-3."
+      - name: date_heure_execution
+        type: timestamp
+        description: "Horodatage d'execution du virement. Une part des transactions est dans les 48h precedant le 2026-06-09 pour le top 5."
+      - name: type_virement
+        type: varchar
+        description: "Type de virement (SEPA, SWIFT, Instant, Interne)."
+      - name: statut
+        type: varchar
+        description: "Statut du virement (Execute, En attente, Rejete, Bloque)."
+      - name: montant_eleve_flag
+        type: boolean
+        description: "Indicateur d'anomalie : virement de montant inhabituellement eleve (signal de surveillance AML)."
+  - name: sanctions_internationales
+    description: "Liste de reference des entites et personnes sous sanctions internationales (MySQL), avec le programme de sanction associe."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        entite_sanctionnee,
+        pays,
+        programme_sanction,
+        date_inscription
+      FROM mysql.datanovaparis_risque_conformite_360_raw.sanctions_internationales
+    columns:
+      - name: entite_sanctionnee
+        type: varchar
+        description: "Nom de l'entite ou de la personne sanctionnee."
+      - name: pays
+        type: varchar
+        description: "Pays associe a l'entite sanctionnee en code ISO-3."
+      - name: programme_sanction
+        type: varchar
+        description: "Programme de sanction emetteur (OFAC, UE, ONU)."
+      - name: date_inscription
+        type: date
+        description: "Date d'inscription de l'entite sur la liste de sanctions."
+  - name: liste_pep
+    description: "Liste interne des Personnes Politiquement Exposees (PEP) stockee dans une base MySQL, avec fonction, pays et niveau de risque."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        nom_pep,
+        fonction_politique,
+        pays,
+        niveau_risque
+      FROM mysql.datanovaparis_risque_conformite_360_raw.liste_pep
+    columns:
+      - name: nom_pep
+        type: varchar
+        description: "Nom complet de la personne politiquement exposee."
+      - name: fonction_politique
+        type: varchar
+        description: "Fonction politique ou publique exercee (Ministre, Parlementaire, Maire, Dirigeant entreprise publique)."
+      - name: pays
+        type: varchar
+        description: "Pays de la fonction politique en code ISO-3."
+      - name: niveau_risque
+        type: varchar
+        description: "Niveau de risque attribue a la PEP (Faible, Moyen, Eleve)."
+  - name: virements_clients
+    description: "Vue denormalisee federee : virements transfrontaliers (Data Lake) enrichis du referentiel clients (PostgreSQL) par jointure fact->dim sur client_id. Les colonnes clients restent soumises a la RLS/CLS dynamique du moteur ; aucun filtre ni masquage n'est code en dur."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.transaction_id,
+        a.client_id,
+        a.montant,
+        a.devise,
+        a.pays_origine,
+        a.pays_destination,
+        a.date_heure_execution,
+        a.type_virement,
+        a.statut,
+        a.montant_eleve_flag,
+        b.prenom,
+        b.nom,
+        b.pays,
+        b.date_ouverture_compte,
+        b.segment_client
+      FROM iceberg.datanovaparis_risque_conformite_360_raw.virements_transfrontaliers a
+      JOIN postgresql.datanovaparis_risque_conformite_360_raw.clients b ON a.client_id = b.client_id
+    columns:
+      - name: transaction_id
+        type: varchar
+        description: "Identifiant unique du virement (cle primaire de la table de transactions)."
+      - name: client_id
+        type: varchar
+        description: "Identifiant du client donneur d'ordre (cle de jointure vers le referentiel clients)."
+      - name: montant
+        type: decimal(10,2)
+        description: "Montant du virement dans la devise indiquee."
+      - name: devise
+        type: varchar
+        description: "Devise du virement en code ISO-4217 (EUR, USD, GBP, CHF)."
+      - name: pays_origine
+        type: varchar
+        description: "Pays d'origine du virement en code ISO-3."
+      - name: pays_destination
+        type: varchar
+        description: "Pays de destination du virement en code ISO-3."
+      - name: date_heure_execution
+        type: timestamp
+        description: "Horodatage d'execution du virement."
+      - name: type_virement
+        type: varchar
+        description: "Type de virement (SEPA, SWIFT, Instant, Interne)."
+      - name: statut
+        type: varchar
+        description: "Statut du virement (Execute, En attente, Rejete, Bloque)."
+      - name: montant_eleve_flag
+        type: boolean
+        description: "Indicateur d'anomalie : virement de montant inhabituellement eleve."
+      - name: prenom
+        type: varchar
+        description: "Prenom du client donneur d'ordre. Soumis a la CLS dynamique du moteur selon le role."
+      - name: nom
+        type: varchar
+        description: "Nom de famille du client donneur d'ordre. Soumis a la CLS dynamique du moteur selon le role."
+      - name: pays
+        type: varchar
+        description: "Pays de residence du client en code ISO-3. Pivot RLS applique par le moteur selon le role."
+      - name: date_ouverture_compte
+        type: date
+        description: "Date d'ouverture du compte du client donneur d'ordre."
+      - name: segment_client
+        type: varchar
+        description: "Segment commercial du client (Retail, Premium, Private, Corporate)."
+materializedViews: []
+exportMetadata: {}

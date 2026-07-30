@@ -1,0 +1,163 @@
+{
+  "name": "b4-corp-credit-risk",
+  "generated": "2026-07-01",
+  "cluster": "pga",
+  "catalog": {
+    "raw": "iceberg",
+    "dp": "data_product"
+  },
+  "raw_schema": "bale_iv_raw",
+  "dp_schema": "b4_demo_dataproduct",
+  "data_domain": "Credit Agricole",
+  "s3_base": "s3://pascal-gasp-april2025/iceberg/demo/bale_iv_raw",
+  "volumes": {
+    "corp_det_exposure": 500,
+    "corp_calculation": 500,
+    "counterparty_data_vertical": 200,
+    "corp_exposure_counterparty": 620,
+    "corp_mitigant": 80,
+    "corp_counterparty_mitigant": 60,
+    "corp_provision_exposure": 50
+  },
+  "tables": [
+    {
+      "name": "corp_det_exposure",
+      "partitioning": ["ent_id", "baapid"],
+      "columns": [
+        {"name": "closing_date",     "type": "date"},
+        {"name": "det_exposure_id",  "type": "varchar"},
+        {"name": "ead_amt",          "type": "decimal(22,4)"},
+        {"name": "ead_euro_amt",     "type": "decimal(22,4)"},
+        {"name": "risk_type_cd",     "type": "varchar"},
+        {"name": "ent_id",           "type": "bigint"},
+        {"name": "baapid",           "type": "varchar"},
+        {"name": "gross_expo",       "type": "decimal(22,4)"}
+      ]
+    },
+    {
+      "name": "corp_calculation",
+      "partitioning": ["ent_id", "baapid", "calculation_cd"],
+      "columns": [
+        {"name": "closing_date",       "type": "date"},
+        {"name": "det_exposure_id_fk", "type": "varchar"},
+        {"name": "calculation_mode",   "type": "varchar"},
+        {"name": "cap",                "type": "varchar"},
+        {"name": "lgd_unsecured",      "type": "decimal(10,5)"},
+        {"name": "ccf_calculated",     "type": "decimal(10,5)"},
+        {"name": "gross_expo_ccr",     "type": "decimal(22,4)"},
+        {"name": "sme_factor",         "type": "decimal(7,6)"},
+        {"name": "rw_curve",           "type": "decimal(10,0)"},
+        {"name": "wtg_rate_bfr_pi",    "type": "decimal(9,7)"},
+        {"name": "wtg_methd_cd",       "type": "varchar"},
+        {"name": "risk_wtg_cd",        "type": "decimal(9,7)"},
+        {"name": "pd_cpy_init",        "type": "decimal(8,7)"},
+        {"name": "eff_maturty_val",    "type": "decimal(11,4)"},
+        {"name": "init_solvcy_base",   "type": "decimal(22,4)"},
+        {"name": "gross_expo",         "type": "double"},
+        {"name": "ent_id",             "type": "bigint"},
+        {"name": "baapid",             "type": "varchar"},
+        {"name": "calculation_cd",     "type": "varchar"}
+      ]
+    },
+    {
+      "name": "corp_exposure_counterparty",
+      "partitioning": ["ent_id", "baapid"],
+      "columns": [
+        {"name": "det_exposure_id_fk", "type": "varchar"},
+        {"name": "counterparty_id_fk", "type": "varchar"},
+        {"name": "closing_date",       "type": "date"},
+        {"name": "ent_id",             "type": "bigint"},
+        {"name": "baapid",             "type": "varchar"},
+        {"name": "cpy_role",           "type": "varchar"}
+      ]
+    },
+    {
+      "name": "corp_mitigant",
+      "partitioning": ["ent_id", "baapid"],
+      "columns": [
+        {"name": "mitigant_id",              "type": "varchar"},
+        {"name": "mitigant_orignl_euro_amt", "type": "decimal(22,4)"},
+        {"name": "ent_id",                   "type": "bigint"},
+        {"name": "baapid",                   "type": "varchar"},
+        {"name": "closing_date",             "type": "date"}
+      ]
+    },
+    {
+      "name": "corp_counterparty_mitigant",
+      "partitioning": ["ent_id", "baapid"],
+      "columns": [
+        {"name": "mitigant_id_fk",     "type": "varchar"},
+        {"name": "counterparty_id_fk", "type": "varchar"},
+        {"name": "ent_id",             "type": "bigint"},
+        {"name": "baapid",             "type": "varchar"}
+      ]
+    },
+    {
+      "name": "counterparty_data_vertical",
+      "partitioning": ["ent_id", "baapid"],
+      "columns": [
+        {"name": "prty_short_name",       "type": "varchar"},
+        {"name": "prty_long_name",        "type": "varchar"},
+        {"name": "actor_type_cd",         "type": "varchar"},
+        {"name": "rtg_agncy_cd",          "type": "varchar"},
+        {"name": "intrnl_risk_grade_val", "type": "varchar"},
+        {"name": "monthly_rating_bdf",    "type": "varchar"},
+        {"name": "trnvr_amt",             "type": "decimal(22,4)"},
+        {"name": "turnover_cur",          "type": "varchar"},
+        {"name": "risk_ctry_cd",          "type": "varchar"},
+        {"name": "resid_ctry_cpy",        "type": "varchar"},
+        {"name": "cntpty_qty",            "type": "bigint"},
+        {"name": "monthly_rating_moodys", "type": "varchar"},
+        {"name": "basel_cpy_ptf",         "type": "varchar"},
+        {"name": "def_date",              "type": "date"},
+        {"name": "closing_date",          "type": "date"},
+        {"name": "counterparty_id",       "type": "varchar"},
+        {"name": "sme_factor",            "type": "decimal(7,6)"},
+        {"name": "ent_id",                "type": "bigint"},
+        {"name": "baapid",                "type": "varchar"}
+      ]
+    },
+    {
+      "name": "corp_provision_exposure",
+      "partitioning": ["ent_id", "baapid"],
+      "columns": [
+        {"name": "provision_exposure_id", "type": "varchar"},
+        {"name": "det_exposure_id_fk",    "type": "varchar"},
+        {"name": "ent_id",                "type": "bigint"},
+        {"name": "baapid",                "type": "varchar"}
+      ]
+    }
+  ],
+  "views": [
+    {
+      "name": "corp_exposure_detail",
+      "source": "corp_det_exposure",
+      "description": "EAD, montants bruts et type de risque par exposition"
+    },
+    {
+      "name": "corp_calculation_detail",
+      "source": "corp_calculation",
+      "description": "Paramètres prudentiels Bâle IV — PD, LGD, CCF, RW, base de solvabilité"
+    },
+    {
+      "name": "counterparty_profile",
+      "source": "counterparty_data_vertical",
+      "description": "Profil des contreparties — notation, secteur, pays, statut défaut"
+    },
+    {
+      "name": "corp_mitigant_detail",
+      "source": "corp_mitigant JOIN corp_counterparty_mitigant",
+      "description": "Mitigants de crédit avec leur contrepartie associée"
+    },
+    {
+      "name": "exposure_counterparty_summary",
+      "source": "corp_det_exposure + corp_exposure_counterparty + counterparty_data_vertical",
+      "description": "Vue consolidée expositions + contreparties (EAD, rôle, notation, défaut)"
+    },
+    {
+      "name": "corp_provision_detail",
+      "source": "corp_provision_exposure JOIN corp_det_exposure",
+      "description": "Provisions liées aux expositions corporates"
+    }
+  ]
+}

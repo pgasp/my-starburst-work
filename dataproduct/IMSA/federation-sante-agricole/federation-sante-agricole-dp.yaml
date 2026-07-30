@@ -1,0 +1,527 @@
+apiVersion: v1
+kind: DataProduct
+metadata:
+  name: federation-sante-agricole
+  catalogName: data_products
+  schemaName: federation_sante_agricole
+  dataDomainName: "Hôpital Universitaire"
+  summary: "Federation live Informix/Oracle/PostgreSQL/Hive — cotisations, remboursements et profil actuariel MSA sans ETL"
+  description: |-
+    ## Overview
+    Ce data product fédère en temps réel les données cotisants (Informix), remboursements santé (Oracle), référentiel adhérents (PostgreSQL) et profils actuariels (CDP/Hive) via une requête SQL unique sans pipeline ETL. Il permet à la DSI et aux équipes data iMSA de piloter la consommation santé, les anomalies de remboursement et le risque actuariel sur l'ensemble du portefeuille adhérents. La fédération Starburst répond en quelques secondes à des questions qui nécessitaient auparavant des jours de traitement inter-systèmes.
+
+    ## Business context
+    Les données MSA sont historiquement silotées dans 4 systèmes hétérogènes : Informix (cotisations legacy), Oracle (gestion prestations santé), PostgreSQL (référentiel adhérents actifs) et CDP/Hive (analytics actuarielles). Starburst virtualise ces 4 sources en un accès SQL unifié sans duplication ni ETL, démontrant un avantage direct face aux solutions Denodo et Trino standalone dans le cadre du POC.
+
+    ## Business use cases
+    - Détection des anomalies de remboursement croisées avec le profil de risque actuariel en temps réel
+    - Pilotage des cotisations vs consommation santé par région agricole et type d'exploitation
+    - Requête fédérée live : JOIN entre 4 sources hétérogènes en moins de 5 secondes sans ETL
+
+    ## Sample questions for AIDA
+    - Quels adhérents ont des remboursements anormaux cette année, et quel est leur score de risque actuariel ?
+    - Quel est le montant total remboursé par type de soin et par région agricole en 2025 ?
+    - Quels adhérents du segment risque 'eleve' ont cotisé moins de 90 jours sur le dernier trimestre ?
+    - Quelle est la tendance trimestrielle des cotisations par classe de cotisation sur les 3 dernières années ?
+    - Pour quels adhérents le coût prévisionnel actuariel dépasse-t-il de plus de 20% leurs remboursements réels cumulés ?
+    - Combien d'adhérents actifs présentent simultanément une anomalie de remboursement et un score de risque supérieur à 70 ?
+owners:
+  - name: "Direction des Systemes d'Information"
+    email: "dsi@demo.starburst.io"
+tags:
+  - "healthcare"
+  - "msa"
+  - "protection-sociale"
+  - "cotisations"
+  - "remboursements"
+  - "federation"
+sampleQueries:
+  - name: "Remboursements par type de soin 2025"
+    description: "Volume et montants remboursés par catégorie de soin et région agricole pour 2025"
+    query: |
+      SELECT
+        type_soin,
+        region_agricole,
+        COUNT(*) AS nb_actes,
+        SUM(montant_total_acte) AS total_facture,
+        SUM(montant_rembourse) AS total_rembourse,
+        AVG(taux_remboursement) AS taux_moyen
+      FROM data_products.federation_sante_agricole.remboursements_sante
+      WHERE date_soin >= DATE '2025-01-01'
+        AND date_soin < DATE '2026-01-01'
+      GROUP BY type_soin, region_agricole
+      ORDER BY total_rembourse DESC
+  - name: "Cotisations par classe trimestrielle"
+    description: "Tendance trimestrielle des cotisations par classe de cotisation sur les 3 dernières années"
+    query: |
+      SELECT
+        annee_cotisation,
+        trimestre,
+        classe_cotisation,
+        SUM(montant_cotise) AS total_cotise,
+        COUNT(DISTINCT adherent_id) AS nb_adherents,
+        AVG(nb_jours_cotises) AS jours_moyens
+      FROM data_products.federation_sante_agricole.cotisations
+      WHERE annee_cotisation >= 2022
+      GROUP BY annee_cotisation, trimestre, classe_cotisation
+      ORDER BY annee_cotisation, trimestre, classe_cotisation
+  - name: "Anomalies remboursements actifs"
+    description: "Remboursements marqués comme anomalies en 2025 — taux anormal, doublon ou montant hors norme"
+    query: |
+      SELECT
+        adherent_id,
+        acte_code,
+        type_soin,
+        montant_total_acte,
+        montant_rembourse,
+        taux_remboursement,
+        date_soin
+      FROM data_products.federation_sante_agricole.remboursements_sante
+      WHERE anomalie_remboursement = true
+        AND date_soin >= DATE '2025-01-01'
+      ORDER BY montant_rembourse DESC
+  - name: "Adherents risque eleve 2025"
+    description: "Adhérents en segment de risque élevé ou très élevé selon le profil actuariel 2025"
+    query: |
+      SELECT
+        adherent_id,
+        score_risque_sante,
+        cout_previsionnel_annuel,
+        segment_risque,
+        date_calcul
+      FROM data_products.federation_sante_agricole.profils_actuariels
+      WHERE segment_risque IN ('eleve', 'tres_eleve')
+        AND annee_reference = 2025
+      ORDER BY score_risque_sante DESC
+  - name: "Ecarts cotisation par region 2025"
+    description: "Lignes de cotisation avec écart anormal agrégées par région agricole et classe en 2025"
+    query: |
+      SELECT
+        region_agricole,
+        classe_cotisation,
+        COUNT(*) AS nb_ecarts,
+        SUM(montant_cotise) AS montant_cotise_total,
+        AVG(nb_jours_cotises) AS jours_cotises_moyens
+      FROM data_products.federation_sante_agricole.cotisations
+      WHERE ecart_cotisation_flag = true
+        AND annee_cotisation = 2025
+      GROUP BY region_agricole, classe_cotisation
+      ORDER BY nb_ecarts DESC
+  - name: "Anomalies croisees risque-rembours"
+    description: "Détection multi-source : adhérents avec anomalie de remboursement ET score de risque supérieur à 70"
+    query: |
+      SELECT
+        r.adherent_id,
+        r.acte_code,
+        r.type_soin,
+        r.montant_rembourse,
+        r.date_soin,
+        p.score_risque_sante,
+        p.segment_risque,
+        p.cout_previsionnel_annuel
+      FROM data_products.federation_sante_agricole.remboursements_sante r
+      JOIN data_products.federation_sante_agricole.profils_actuariels p
+        ON r.adherent_id = p.adherent_id
+      WHERE r.anomalie_remboursement = true
+        AND p.score_risque_sante > 70
+      ORDER BY p.score_risque_sante DESC, r.montant_rembourse DESC
+  - name: "Pilotage cotisations vs soins"
+    description: "Ratio cotisé vs remboursé par région agricole et type d'exploitation en 2025"
+    query: |
+      SELECT
+        a.region_agricole,
+        a.type_exploitation,
+        SUM(c.montant_cotise) AS total_cotise,
+        SUM(r.montant_rembourse) AS total_rembourse,
+        SUM(c.montant_cotise) - SUM(r.montant_rembourse) AS solde_net
+      FROM data_products.federation_sante_agricole.adherents a
+      JOIN data_products.federation_sante_agricole.cotisations c
+        ON a.adherent_id = c.adherent_id
+      JOIN data_products.federation_sante_agricole.remboursements_sante r
+        ON a.adherent_id = r.adherent_id
+      WHERE c.annee_cotisation = 2025
+        AND r.date_soin >= DATE '2025-01-01'
+        AND r.date_soin < DATE '2026-01-01'
+      GROUP BY a.region_agricole, a.type_exploitation
+      ORDER BY solde_net ASC
+  - name: "Federation 4 sources MSA"
+    description: "Requête fédérée live : JOIN Informix + Oracle + PostgreSQL + Hive — profil actuariel complet par adhérent sans ETL"
+    query: |
+      SELECT
+        a.adherent_id,
+        a.nom_usage,
+        a.prenom,
+        a.region_agricole,
+        a.type_exploitation,
+        p.score_risque_sante,
+        p.segment_risque,
+        p.cout_previsionnel_annuel,
+        SUM(c.montant_cotise) AS total_cotise_annuel,
+        SUM(r.montant_rembourse) AS total_rembourse_annuel
+      FROM data_products.federation_sante_agricole.adherents a
+      JOIN data_products.federation_sante_agricole.profils_actuariels p
+        ON a.adherent_id = p.adherent_id
+      JOIN data_products.federation_sante_agricole.cotisations c
+        ON a.adherent_id = c.adherent_id
+      JOIN data_products.federation_sante_agricole.remboursements_sante r
+        ON a.adherent_id = r.adherent_id
+      WHERE c.annee_cotisation = 2025
+        AND r.date_soin >= DATE '2025-01-01'
+        AND r.date_soin < DATE '2026-01-01'
+        AND p.annee_reference = 2025
+      GROUP BY
+        a.adherent_id, a.nom_usage, a.prenom,
+        a.region_agricole, a.type_exploitation,
+        p.score_risque_sante, p.segment_risque, p.cout_previsionnel_annuel
+      ORDER BY p.score_risque_sante DESC
+  - name: "Adherents risque eleve sous-cotises"
+    description: "Adhérents en segment de risque élevé ayant cotisé moins de 90 jours sur le dernier trimestre — croisement profil actuariel + cotisations (couvre AIDA Q3)"
+    query: |
+      SELECT
+        p.adherent_id,
+        p.segment_risque,
+        p.score_risque_sante,
+        c.annee_cotisation,
+        c.trimestre,
+        SUM(c.nb_jours_cotises) AS total_jours_cotises,
+        COUNT(c.cotisation_id) AS nb_lignes_cotisation
+      FROM data_products.federation_sante_agricole.profils_actuariels p
+      JOIN data_products.federation_sante_agricole.cotisations c
+        ON p.adherent_id = c.adherent_id
+      WHERE p.segment_risque = 'eleve'
+        AND c.annee_cotisation = 2025
+        AND c.trimestre = 4
+      GROUP BY
+        p.adherent_id, p.segment_risque, p.score_risque_sante,
+        c.annee_cotisation, c.trimestre
+      HAVING SUM(c.nb_jours_cotises) < 90
+      ORDER BY total_jours_cotises ASC
+views:
+  - name: adherents
+    description: "Référentiel des adhérents actifs iMSA — source PostgreSQL"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        adherent_id,
+        nom_usage,
+        prenom,
+        code_nir,
+        region_agricole,
+        type_exploitation,
+        date_adhesion,
+        statut_actif
+      FROM iceberg.federation_sante_agricole_raw.adherent
+    columns:
+      - name: adherent_id
+        type: varchar
+        description: "Identifiant unique adhérent MSA"
+      - name: nom_usage
+        type: varchar
+        description: "Nom de famille de l'adhérent"
+      - name: prenom
+        type: varchar
+        description: "Prénom de l'adhérent"
+      - name: code_nir
+        type: varchar
+        description: "Numéro de sécurité sociale (NIR) sur 13 chiffres — identifiant régime obligatoire"
+      - name: region_agricole
+        type: varchar
+        description: "Région agricole de rattachement MSA (ex: Bretagne, Occitanie, Grand Est, Nouvelle-Aquitaine)"
+      - name: type_exploitation
+        type: varchar
+        description: "Type d'activité agricole - valeurs : eleveur, cerealier, viticulteur, maraicher, salarie_agricole"
+      - name: date_adhesion
+        type: date
+        description: "Date d'entrée dans le régime MSA"
+      - name: statut_actif
+        type: boolean
+        description: "Indique si l'adhérent est en situation active au régime MSA"
+  - name: profils_actuariels
+    description: "Profil de risque actuariel par adhérent calculé sur CDP/Hive — source analytics"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        adherent_id,
+        score_risque_sante,
+        cout_previsionnel_annuel,
+        segment_risque,
+        annee_reference,
+        date_calcul
+      FROM iceberg.federation_sante_agricole_raw.profil_actuariel
+    columns:
+      - name: adherent_id
+        type: varchar
+        description: "Identifiant adhérent MSA — clé de jointure avec le référentiel adhérents"
+      - name: score_risque_sante
+        type: integer
+        description: "Score de risque santé actuariel de 0 à 100 (100 = risque maximal de consommation)"
+      - name: cout_previsionnel_annuel
+        type: decimal(10,2)
+        description: "Coût annuel prévisionnel des remboursements en euros, calculé par modèle actuariel"
+      - name: segment_risque
+        type: varchar
+        description: "Segment de risque actuariel - valeurs : faible, moyen, eleve, tres_eleve"
+      - name: annee_reference
+        type: integer
+        description: "Année de référence du calcul actuariel"
+      - name: date_calcul
+        type: date
+        description: "Date de dernière mise à jour du profil actuariel"
+  - name: remboursements_sante
+    description: "Prestations de santé remboursées aux adhérents iMSA — source Oracle"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        remboursement_id,
+        adherent_id,
+        date_soin,
+        date_remboursement,
+        acte_code,
+        type_soin,
+        montant_total_acte,
+        montant_rembourse,
+        taux_remboursement,
+        region_agricole,
+        anomalie_remboursement
+      FROM iceberg.federation_sante_agricole_raw.remboursement_sante
+    columns:
+      - name: remboursement_id
+        type: varchar
+        description: "Identifiant unique de l'acte de remboursement"
+      - name: adherent_id
+        type: varchar
+        description: "Référence adhérent MSA — jointure avec le référentiel adhérents"
+      - name: date_soin
+        type: date
+        description: "Date de réalisation de l'acte médical"
+      - name: date_remboursement
+        type: date
+        description: "Date de versement du remboursement à l'adhérent"
+      - name: acte_code
+        type: varchar
+        description: "Code acte médical selon nomenclature CCAM ou NGAP"
+      - name: type_soin
+        type: varchar
+        description: "Catégorie de soin - valeurs : consultation, hospitalisation, medicament, specialiste, dentaire, optique"
+      - name: montant_total_acte
+        type: decimal(10,2)
+        description: "Montant total de l'acte médical facturé en euros"
+      - name: montant_rembourse
+        type: decimal(10,2)
+        description: "Montant effectivement remboursé par la MSA en euros"
+      - name: taux_remboursement
+        type: double
+        description: "Taux de remboursement appliqué, entre 0.0 et 1.0"
+      - name: region_agricole
+        type: varchar
+        description: "Région agricole de l'adhérent — dénormalisée pour filtrage RLS et analyse géographique"
+      - name: anomalie_remboursement
+        type: boolean
+        description: "Indicateur d'anomalie sur ce remboursement : taux anormal, doublon ou montant hors norme"
+  - name: cotisations
+    description: "Historique des cotisations MSA par adhérent et par trimestre — source Informix"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        cotisation_id,
+        adherent_id,
+        date_debut_periode,
+        annee_cotisation,
+        trimestre,
+        montant_cotise,
+        classe_cotisation,
+        regime_code,
+        nb_jours_cotises,
+        region_agricole,
+        ecart_cotisation_flag
+      FROM iceberg.federation_sante_agricole_raw.cotisation_historique
+    columns:
+      - name: cotisation_id
+        type: varchar
+        description: "Identifiant unique de la ligne de cotisation"
+      - name: adherent_id
+        type: varchar
+        description: "Référence adhérent MSA — jointure avec le référentiel adhérents"
+      - name: date_debut_periode
+        type: date
+        description: "Date de début de la période de cotisation (premier jour du trimestre)"
+      - name: annee_cotisation
+        type: integer
+        description: "Année de la période de cotisation"
+      - name: trimestre
+        type: integer
+        description: "Trimestre de cotisation - valeurs : 1, 2, 3, 4"
+      - name: montant_cotise
+        type: decimal(10,2)
+        description: "Montant de cotisation versé en euros pour ce trimestre"
+      - name: classe_cotisation
+        type: varchar
+        description: "Classe de cotisation MSA - valeurs : CHEF_EXPLOIT, CONJOINT_COLLAB, SALARIE_AGRI, AIDE_FAMILIAL"
+      - name: regime_code
+        type: varchar
+        description: "Code régime agricole - valeurs : AGRI_NON_SAL, SALARIE_AGRI, CHEF_FAMILLE"
+      - name: nb_jours_cotises
+        type: integer
+        description: "Nombre de jours cotisés sur le trimestre"
+      - name: region_agricole
+        type: varchar
+        description: "Région agricole de l'adhérent — dénormalisée pour filtrage RLS et analyse régionale"
+      - name: ecart_cotisation_flag
+        type: boolean
+        description: "Indicateur d'écart anormal entre cotisation attendue et cotisation versée selon la classe"
+  - name: remboursements_enrichis
+    description: "Remboursements santé enrichis avec le profil adhérent — JOIN Oracle + PostgreSQL"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.remboursement_id,
+        a.adherent_id,
+        a.date_soin,
+        a.date_remboursement,
+        a.acte_code,
+        a.type_soin,
+        a.montant_total_acte,
+        a.montant_rembourse,
+        a.taux_remboursement,
+        a.region_agricole,
+        a.anomalie_remboursement,
+        b.nom_usage,
+        b.prenom,
+        b.code_nir,
+        b.type_exploitation,
+        b.date_adhesion,
+        b.statut_actif
+      FROM iceberg.federation_sante_agricole_raw.remboursement_sante a
+      JOIN iceberg.federation_sante_agricole_raw.adherent b
+        ON a.adherent_id = b.adherent_id
+    columns:
+      - name: remboursement_id
+        type: varchar
+        description: "Identifiant unique de l'acte de remboursement"
+      - name: adherent_id
+        type: varchar
+        description: "Identifiant adhérent MSA — clé de jointure"
+      - name: date_soin
+        type: date
+        description: "Date de réalisation de l'acte médical"
+      - name: date_remboursement
+        type: date
+        description: "Date de versement du remboursement à l'adhérent"
+      - name: acte_code
+        type: varchar
+        description: "Code acte médical selon nomenclature CCAM ou NGAP"
+      - name: type_soin
+        type: varchar
+        description: "Catégorie de soin - valeurs : consultation, hospitalisation, medicament, specialiste, dentaire, optique"
+      - name: montant_total_acte
+        type: decimal(10,2)
+        description: "Montant total de l'acte médical facturé en euros"
+      - name: montant_rembourse
+        type: decimal(10,2)
+        description: "Montant effectivement remboursé par la MSA en euros"
+      - name: taux_remboursement
+        type: double
+        description: "Taux de remboursement appliqué, entre 0.0 et 1.0"
+      - name: region_agricole
+        type: varchar
+        description: "Région agricole de l'adhérent — dénormalisée pour filtrage RLS et analyse géographique"
+      - name: anomalie_remboursement
+        type: boolean
+        description: "Indicateur d'anomalie sur ce remboursement : taux anormal, doublon ou montant hors norme"
+      - name: nom_usage
+        type: varchar
+        description: "Nom de famille de l'adhérent (source PostgreSQL)"
+      - name: prenom
+        type: varchar
+        description: "Prénom de l'adhérent (source PostgreSQL)"
+      - name: code_nir
+        type: varchar
+        description: "Numéro de sécurité sociale (NIR) sur 13 chiffres — identifiant régime obligatoire"
+      - name: type_exploitation
+        type: varchar
+        description: "Type d'activité agricole - valeurs : eleveur, cerealier, viticulteur, maraicher, salarie_agricole"
+      - name: date_adhesion
+        type: date
+        description: "Date d'entrée dans le régime MSA"
+      - name: statut_actif
+        type: boolean
+        description: "Indique si l'adhérent est en situation active au régime MSA"
+  - name: cotisations_enrichies
+    description: "Cotisations MSA enrichies avec le profil adhérent — JOIN Informix + PostgreSQL"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.cotisation_id,
+        a.adherent_id,
+        a.date_debut_periode,
+        a.annee_cotisation,
+        a.trimestre,
+        a.montant_cotise,
+        a.classe_cotisation,
+        a.regime_code,
+        a.nb_jours_cotises,
+        a.region_agricole,
+        a.ecart_cotisation_flag,
+        b.nom_usage,
+        b.prenom,
+        b.code_nir,
+        b.type_exploitation,
+        b.date_adhesion,
+        b.statut_actif
+      FROM iceberg.federation_sante_agricole_raw.cotisation_historique a
+      JOIN iceberg.federation_sante_agricole_raw.adherent b
+        ON a.adherent_id = b.adherent_id
+    columns:
+      - name: cotisation_id
+        type: varchar
+        description: "Identifiant unique de la ligne de cotisation"
+      - name: adherent_id
+        type: varchar
+        description: "Identifiant adhérent MSA — clé de jointure"
+      - name: date_debut_periode
+        type: date
+        description: "Date de début de la période de cotisation (premier jour du trimestre)"
+      - name: annee_cotisation
+        type: integer
+        description: "Année de la période de cotisation"
+      - name: trimestre
+        type: integer
+        description: "Trimestre de cotisation - valeurs : 1, 2, 3, 4"
+      - name: montant_cotise
+        type: decimal(10,2)
+        description: "Montant de cotisation versé en euros pour ce trimestre"
+      - name: classe_cotisation
+        type: varchar
+        description: "Classe de cotisation MSA - valeurs : CHEF_EXPLOIT, CONJOINT_COLLAB, SALARIE_AGRI, AIDE_FAMILIAL"
+      - name: regime_code
+        type: varchar
+        description: "Code régime agricole - valeurs : AGRI_NON_SAL, SALARIE_AGRI, CHEF_FAMILLE"
+      - name: nb_jours_cotises
+        type: integer
+        description: "Nombre de jours cotisés sur le trimestre"
+      - name: region_agricole
+        type: varchar
+        description: "Région agricole de l'adhérent — dénormalisée pour filtrage RLS et analyse régionale"
+      - name: ecart_cotisation_flag
+        type: boolean
+        description: "Indicateur d'écart anormal entre cotisation attendue et cotisation versée selon la classe"
+      - name: nom_usage
+        type: varchar
+        description: "Nom de famille de l'adhérent (source PostgreSQL)"
+      - name: prenom
+        type: varchar
+        description: "Prénom de l'adhérent (source PostgreSQL)"
+      - name: code_nir
+        type: varchar
+        description: "Numéro de sécurité sociale (NIR) sur 13 chiffres — identifiant régime obligatoire"
+      - name: type_exploitation
+        type: varchar
+        description: "Type d'activité agricole - valeurs : eleveur, cerealier, viticulteur, maraicher, salarie_agricole"
+      - name: date_adhesion
+        type: date
+        description: "Date d'entrée dans le régime MSA"
+      - name: statut_actif
+        type: boolean
+        description: "Indique si l'adhérent est en situation active au régime MSA"
+materializedViews: []
+exportMetadata: {}
