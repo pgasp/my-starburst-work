@@ -60,6 +60,7 @@ _Consolidé : 2026-07-28 — maj ODBC PowerCenter depuis fil email 27/07_
 - PA3i a réécrit les Helm charts et déploie une image light Starburst (raisons sécurité) → [[BNPP.md]]
 - BCEF : cluster QUAL 1 coordinateur + 5 workers, 26–28 vCPU / 290 Gio RAM → [[2026-06-02 - Atelier sur site BCEF.md]]
 - BCEF : DESCRIBE lents jusqu'à 45s sur Iceberg → accumulation metadata, pas de maintenance → [[2026-06-02 - Atelier sur site BCEF.md]]
+- **BCEF — Architecture mainframe/Teradata (insight 2026-08-04)** : le Core Banking BCEF tourne sur mainframe. Teradata contient une copie des données mainframe — c'est le layer décisionnel, pas transactionnel. Conséquence : il n'y a pas de workload ultra-latence OLTP dans Teradata chez BCEF. La vraie valeur de Teradata dans la chaîne = son utilitaire d'extraction mainframe sans surcoût MIPS. C'est le point de stickiness réel. **À préparer pour Son** : si PA3i a un pattern similaire (mainframe → Teradata décisionnel), la question clé sera "qui remplace l'extraction mainframe sans coût MIPS additionnel ?" — Starburst n'a pas de réponse native aujourd'hui.
 - ⚠️ Fortis quitte Starburst au profit de Denodo pour Data Marketplace → [[BNPP.md]]
 - POC ITAM : scope fédération SQL CMDB + Open Data, LLM service BNP à connecter → [[2026-06-22 - PoC Starburst AI - Point Avancement S2.md]]
 - **TigerGraph (Twin)** : demande de connexion Starburst ↔ TigerGraph via Generic JDBC Connector — validée par Pascal le 30/06

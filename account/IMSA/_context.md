@@ -15,6 +15,9 @@ _Consolidé : 2026-07-09 — 2 fichiers traités_
 - **Driver CData** : KO — supporte uniquement DRDA (drsoctcp), serveur Informix IMSA n'a que onsoctcp
 - **Wrapper JDBC IBM v1.8.0** (stratégie actuelle) : réécrit `jdbc:informix:` → `jdbc:informix-sqli:` + gestion synonymes cross-DB (SELECT * WHERE 1=0, cache par connexion). JAR wrapper : https://github.com/pgasp/informix-jdbc-wrapper-starburst/releases/download/v1.8.0/informix-jdbc-wrapper-1.8.0.jar — Driver IBM 4.10.13 : https://repo1.maven.org/maven2/com/ibm/informix/jdbc/4.10.13/jdbc-4.10.13.jar
 
+## Licences & Features
+- **AIDA** : licence confirmée (2026-08-04) — Data Products + AI-powered discovery activables post-POC
+
 ## Open Action Items
 - [ ] **Nicolas** — Demande d'ouverture de flux : ports HMS et HDFS data nodes depuis K8s prod vers Cloudera prod → [[2026-07-09 - Workshop CDP Kerberos POC iMSA.md]]
 - [ ] **Nicolas** — Uploader `jdbc-4.10.13.jar` sur l'Artifactory accessible depuis K8s prod (remplacer ancienne version driver IBM) → [[2026-07-09 - Workshop CDP Kerberos POC iMSA.md]]

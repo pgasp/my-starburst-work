@@ -1,21 +1,21 @@
 # catalog-values.yaml — IMSA POC
-# Catalogs Starburst: active data sources (static management)
+# Catalogs Starburst : sources de données actives (gestion statique)
 #
-# ⚠️  catalog.management=dynamic disabled — incompatible with Cloudera/Kerberos
-#     Catalogs are defined here and loaded at cluster startup.
+# ⚠️  catalog.management=dynamic désactivé — incompatible avec Cloudera/Kerberos
+#     Les catalogs sont définis ici et chargés au démarrage du cluster.
 #
-# Deploy:
+# Déploiement :
 #   helm upgrade starburst starburst/starburst-enterprise \
 #     -f sep-poc-values.yaml \
 #     -f portal-values.yaml \
 #     -f catalog-values.yaml
 
 catalogs:
-  # ── TPC-H — synthetic data (connectivity / perf validation) ──────────────
+  # ── TPC-H — données synthétiques (validation connectivité / perf) ──────────
   tpch: |
     connector.name=tpch
 
-  # ── PostgreSQL — starburst database, insights schema ─────────────────────
+  # ── PostgreSQL — base starburst, schéma insights ──────────────────────────
   postgresql: |
     connector.name=postgresql
     connection-url=jdbc:postgresql://postgresql:5432/starburst
@@ -25,65 +25,125 @@ catalogs:
     metadata.cache-ttl=30m
     metadata.cache-missing=true
     case-insensitive-name-matching=true
-
-  # ── Iceberg — SDC on-prem (Glue v2 API) + S3 SeaweedFS ──────────────────
+  
   iceberg: |
     connector.name=iceberg
 
-    # Metastore: Starburst Data Catalog (Glue v2 API)
+    # Metastore : Starburst Data Catalog (API Glue v2)
     iceberg.catalog.type=glue_v2
     hive.metastore.glue.endpoint-url=http://starburst-portal:8080/api/v1/glue
     hive.metastore.glue.region=us-east-1
     hive.metastore.glue.catalogid=iceberg_catalog
-    hive.metastore.glue.aws-access-key=${ENV:glue_aws_access_key}
-    hive.metastore.glue.aws-secret-key=${ENV:glue_aws_secret_key}
+    hive.metastore.glue.aws-access-key=portal_cle_test
+    hive.metastore.glue.aws-secret-key=portal_secret_cle_test
 
-    # Filesystem: S3 SeaweedFS IMSA
+    # Filesystem : S3 IMSA
+    # Les credentials S3 sont gérés via portal-s3-credentials.json (volume K8s)
     fs.native-s3.enabled=true
-    s3.endpoint=${ENV:S3_ENDPOINT}
+    s3.endpoint=http://seaweedfs-s3.vdm-seaweedfs.svc.cluster.local:8333
     s3.aws-access-key=${ENV:S3_ACCESS_KEY}
     s3.aws-secret-key=${ENV:S3_SECRET_KEY}
     s3.path-style-access=true
     s3.region=us-east-1
-
+ 
     iceberg.security=system
     iceberg.register-table-procedure.enabled=true
     hive.metastore-cache-ttl=60m
     hive.metastore-stats-cache-ttl=60m
     hive.metastore-cache-maximum-size=100000
     hive.metastore-refresh-interval=5m
+  # ── Informix 11.2 — source prioritaire POC ───────────────────────────────────
+  # TODO : renseigner host, port, database et INFORMIXSERVER
+  # Invalid configuration property connection-url: must match "^jdbc:[a-z0-9]+:(?s:.*)$"
+  # Driver injecté via initContainer depuis l'Artifactory IMSA → /usr/lib/starburst/plugin/informix/
+  informix: |
+    connector.name=generic-jdbc
+    generic-jdbc.driver-class=io.starburst.jdbc.informix.InformixWrapperDriver
+    connection-url=jdbc:informix://bleriot.siera.msanet:27611/syn11:INFORMIXSERVER=tpq11trnr;DELIMIDENT=y;Database=syn11
+    connection-user=${ENV:INFORMIX_USER}
+    connection-password=${ENV:INFORMIX_PASSWORD}
+    metadata.cache-ttl=30m
+    metadata.cache-missing=true
+    case-insensitive-name-matching=true
+    # join-pushdown.enabled=true
 
-  # ── Informix 11.2 — TODO: enable once host/port/credentials received ──────
-  # Driver injected via initContainer from IMSA Artifactory
-  # → /usr/lib/starburst/plugin/generic-jdbc/ifxjdbc.jar
-  # informix: |
-  #   connector.name=generic-jdbc
-  #   generic-jdbc.driver-class=com.informix.jdbc.IfxDriver
-  #   connection-url=jdbc:informix-sqli://<host>:<port>/<database>:INFORMIXSERVER=<server_name>
-  #   connection-user=${ENV:INFORMIX_USER}
-  #   connection-password=${ENV:INFORMIX_PASSWORD}
-  #   metadata.cache-ttl=30m
-  #   metadata.cache-missing=true
-  #   case-insensitive-name-matching=true
+  sep_informix: |
+    connector.name=informix
+
+    # JDBC URL — use jdbc:informix:// (without "-sqli").
+    # The connector rewrites it to jdbc:informix-sqli:// for the IBM driver internally;
+    # Trino's BaseJdbcConfig rejects URLs with hyphens in the subprotocol (regex [a-z0-9]+).
+    # Format: jdbc:informix://<host>:<port>/<database>:INFORMIXSERVER=<servername>
+    connection-url=jdbc:informix://bleriot.siera.msanet:27611/syn11:INFORMIXSERVER=tpq11trnr;DELIMIDENT=y;Database=syn11
+
+    connection-user=${ENV:INFORMIX_USER}
+    connection-password=${ENV:INFORMIX_PASSWORD}
+
+    # Pushdown — all enabled; disable if you hit SQL compatibility issues
+    informix.join-pushdown.enabled=true
+    informix.aggregation-pushdown.enabled=true
+
+    # FULL OUTER JOIN: requires Informix 11.70+ — set to true after version is confirmed
+    informix.full-outer-join.enabled=true
+
+    metadata.cache-ttl=10m
+    metadata.schemas.cache-ttl=30m
 
   # ── Cloudera / HDFS — Hive Metastore + Kerberos ───────────────────────────
-  # TODO: enable once Kerberos info received (Nicolas / Khadija)
-  #   - hive.metastore.uri             → HMS Cloudera host
-  #   - service.principal / client.principal → Kerberos realm
-  #   - keytab                         → K8s secret + additionalVolume
-  #   Reference: existing Kerberos configs from DigDash on this cluster
+  # TODO : à activer une fois les infos Kerberos récupérées (Nicolas / Khadija)
+  #   - hive.metastore.uri        → host HMS Cloudera
+  #   - service.principal / client.principal → realm Kerberos
+  #   - keytab                    → secret K8s + additionalVolume
+  #   Référence : configs Kerberos existantes de DigDash sur ce cluster
   #
-  # cloudera: |
-  #   connector.name=hive
-  #   hive.metastore=thrift
-  #   hive.metastore.uri=thrift://<hive-metastore-host>:9083
-  #   hive.config.resources=/etc/starburst/hdfs/core-site.xml,/etc/starburst/hdfs/hdfs-site.xml
-  #   hive.metastore.authentication.type=KERBEROS
-  #   hive.metastore.service.principal=hive/<metastore-host>@<REALM>
-  #   hive.metastore.client.principal=starburst/<coordinator>@<REALM>
-  #   hive.metastore.client.keytab=/etc/starburst/kerberos/starburst.keytab
-  #   hive.hdfs.authentication.type=KERBEROS
-  #   hive.hdfs.wireencryption.enabled=true
-  #   hive.metastore-cache-ttl=60m
-  #   hive.metastore-refresh-interval=5m
-  #   hive.file-status-cache-expire-time=30m
+  cloudera: |
+    connector.name=hive
+    hive.metastore=thrift
+    hive.metastore.uri=thrift://c59tcma01.sigmap.msanet:9083
+    hive.config.resources=/etc/starburst/core-site.xml,/etc/starburst/hive-site.xml,/etc/starburst/hdfs-site.xml
+    hive.metastore.authentication.type=KERBEROS
+    hive.metastore.service.principal=hive/_HOST@INSTITUTION.INT.MSANET
+    hive.metastore.client.principal=c59svc-HDP-sasva@INSTITUTION.INT.MSANET
+    hive.metastore.client.keytab=/etc/starburst/starburst.keytab
+    fs.hadoop.enabled=true
+    hive.hdfs.trino.keytab=/etc/starburst/starburst.keytab
+    hive.hdfs.trino.principal=c59svc-HDP-sasva@INSTITUTION.INT.MSANET
+    hive.hdfs.authentication.type=KERBEROS
+    # hive.hdfs.wireencryption.enabled=true
+    hive.metastore-cache-ttl=60m
+    hive.metastore-refresh-interval=5m
+    hive.file-status-cache-expire-time=30m
+
+  oracle-qualif: |
+    connector.name=oracle
+    connection-url=jdbc:oracle:thin:@a82oidn01.agora.msanet:1523/odtmi00e
+    connection-user=${ENV:NAD_USER_QUALIF}
+    connection-password=${ENV:NAD_PASSWORD_QUALIF}
+    metadata.cache-ttl=30m
+    metadata.cache-missing=true
+    case-insensitive-name-matching=true
+    join-pushdown.enabled=true
+    join-pushdown.strategy=EAGER
+    metadata.schemas.cache-ttl=30m
+    metadata.tables.cache-ttl=30m
+    managed-statistics.enabled=true
+
+  oracle-prod: |
+    connector.name=oracle
+    connection-url=jdbc:oracle:thin:@c59odtm21.sigmap.msanet:1521/odtmr21r
+    connection-user=${ENV:NAD_USER_PROD}
+    connection-password=${ENV:NAD_PASSWORD_PROD}
+    metadata.cache-ttl=30m
+    metadata.cache-missing=true
+    case-insensitive-name-matching=true
+    join-pushdown.enabled=true
+    join-pushdown.strategy=EAGER
+    metadata.schemas.cache-ttl=30m
+    metadata.tables.cache-ttl=30m
+    managed-statistics.enabled=true
+    
+  # hfsql: |
+  #   connector.name: sqlserver
+  #   connection-url:jdbc:sqlserver://C82SW19SAD2.institution.int.msanet:40190;databaseName=<base>
+  #   connection-user=${ENV:HFSQL_USER}
+  #   connection-password=${ENV:HFSQL_PASSWORD}

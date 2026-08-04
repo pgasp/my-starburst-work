@@ -20,8 +20,23 @@
               "icon": "lucide-file",
               "title": "2026-07-29 - Demo Starburst RADAR CACIB ISAP - Fil Conducteur"
             }
+          },
+          {
+            "id": "98a30c4e55d52327",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "questionnaires/Questionnaire Discovery Teradata.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Questionnaire Discovery Teradata"
+            }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -41,7 +56,9 @@
               "type": "file-explorer",
               "state": {
                 "sortOrder": "alphabetical",
-                "autoReveal": false
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
               },
               "icon": "lucide-folder-closed",
               "title": "Explorateur de fichiers"
@@ -78,7 +95,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 209.50390243530273
+    "width": 487.4611167907715
   },
   "right": {
     "id": "e2973ed78cd9ed4b",
@@ -183,18 +200,30 @@
       "bases:Créer une nouvelle base": false
     }
   },
-  "active": "7e97a39afc12a34e",
+  "active": "9a12e8a0a7426fd2",
   "lastOpenFiles": [
-    "dataproduct/Credit Agricole/CACIB/cacib-radar-credit-risk.yaml",
+    "questionnaires/Questionnaire Discovery SAS.md",
+    "account/CNAM/poc/CNAM-POC-Homerun.md",
+    "questionnaires/Questionnaire Discovery Teradata.md",
+    "account/CNAM/poc/~$AM-POC-Starburst-Aug2026.docx",
+    "account/CNAM/poc/CNAM-POC-Starburst-Aug2026.pdf",
+    "account/CNAM/poc/CNAM-POC-Starburst-Aug2026.docx",
+    "account/CNAM/poc/README.md",
+    "account/CNAM/2026-07-29 - Cadrage POC Architecture et Performance.md",
+    "account/CNAM/poc/DIDD-DATA-084-NT-V0.2 - Cahier-Recette-Tech-POC Starbust.xlsx",
+    "account/CNAM/poc/queries/POC 0- Croisement SNIIRAM et SIAM Erasme .sql",
+    "account/CNAM/poc/queries/DIDD-DATA-084-NT-V0.2 - Cahier-Recette-Tech-POC Starbust.xlsx",
+    "account/CNAM/poc/POC 0- Croisement SNIIRAM et SIAM Erasme .sql",
+    "account/CNAM/poc/scripts",
+    "account/CNAM/poc/queries",
+    "account/CNAM/poc/config",
+    "account/CNAM/2026-08-04 - Point de suivi POC - Infra et acces.md",
+    "account/IMSA/2026-08-03 - Session Data Filtering + BIAC API (PM).md",
+    "account/IMSA/2026-08-03 - Session Data Masking et Data Filtering.md",
     "account/IMSA/2026-07-28 - Homerun Update POC Data Virtualisation.md",
     "account/IMSA/2026-07-28 - Session Installation et Tests Connecteur Informix Natif.md",
-    "account/Partner/Datanexion/~$26-07-28 - Cluster Sizing Recommendation.docx",
-    "account/Partner/Datanexion/2026-07-28 - Cluster Sizing Recommendation.docx",
-    "account/Credit Agricole/CACIB/radar-data-lineage.html",
     "account/MGEN/MGEN.md",
     "account/Credit Agricole/CACIB/2026-07-29 - Demo Starburst RADAR CACIB ISAP - Fil Conducteur.md",
-    "dataproduct/Credit Agricole/CACIB/radar-expositions-credit-data.py",
-    "dataproduct/Credit Agricole/CACIB",
     "account/Credit Agricole/CACIB/2026-07-28 - Call de Préparation Demo Starburst RADAR CACIB ISAP.md",
     "ONBOARDING.md",
     "account/BNPP/BNPP.md",
@@ -208,22 +237,10 @@
     "account/BNPP/2026-07-21 - Suivi Dominique - Denodo Fortis Cash Management.md",
     "account/BNPP/2026-07-22 - Workshop POC AIDA - Connecteur TigerGraph PA3i.md",
     "account/BNPP/2025-11-24 Point BNPP - Starburst.md",
-    "account/France Travail/Questionnaire Discovery Cloudera — Starburst.docx",
-    "account/France Travail/Questionnaire Discovery Cloudera — Starburst - rempli.docx",
-    "account/Questionnaire Discovery Cloudera — Starburst - rempli.docx",
     "account/La Banque Postale/2025-11-12 La Banque Postale - Présentation Starburst.md",
-    "weekly/2026-07-23 - Weekly 1:1 Korbi.md",
     "template/Starburst_Rev_Enterprise_Logo_White.png",
     "template/Starburst_Logo_Horizontal_RGB.png",
     "template/Starburst_Logo_Horizontal_Black_RGB.jpg",
-    "account/BNPP/CARDIF/2026-07-22 - Atelier Optimisation Requêtes Starburst Insights.md",
-    "account/Partner/Datanexion.md",
-    "account/Credit Agricole/CACIB/2026-07-22 - Présentation et Hands-on CACIB ISAP.md",
-    "account/France Travail/2026-04-29 Présentation et Démo Starburst.md",
-    "account/IMSA/2026-07-23 - Homerun Update POC Data Virtualisation.md",
-    "account/Credit Agricole/CAGIP/2026-07-22 - Point de Synchro CAGIP Starburst.md",
-    "account/BNPP/_context.md.tmp.57845.1d746634e4e5",
-    "account/Uniko/Uniko Cloud Data Platform - Requirements & Statement of Work.pdf",
     "research/SAS Migration/Migration_architecture.png",
     "research/Migration_architecture.png",
     "Picture 1.png",

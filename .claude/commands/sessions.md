@@ -68,15 +68,16 @@ for s in sessions:
 sessions.sort(key=lambda s: s.get('last_activity',''), reverse=True)
 
 print()
-print('{:<12} {:<18} {:<36} {:<15} {}'.format('SESSION','ACCOUNT','TASK','LAST ACTIVITY','STATUS'))
-print('-' * 92)
+print('{:<20} {:<12} {:<14} {:<30} {:<14} {}'.format('NAME','SESSION','ACCOUNT','TASK','LAST ACTIVITY','STATUS'))
+print('-' * 104)
 for s in sessions:
+    name = s.get('name', '-')[:18]
     sid = s.get('session_id','?')[:10]
-    account = s.get('account','-')[:16]
-    task = s.get('task','-')[:34]
+    account = s.get('account','-')[:12]
+    task = s.get('task','-')[:28]
     last = relative_time(s.get('last_activity',''))
     status = s.get('status','?')
-    print('{:<12} {:<18} {:<36} {:<15} {}'.format(sid, account, task, last, status))
+    print('{:<20} {:<12} {:<14} {:<30} {:<14} {}'.format(name, sid, account, task, last, status))
 print()
 "
 ```

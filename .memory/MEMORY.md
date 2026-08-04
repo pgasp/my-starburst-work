@@ -13,6 +13,7 @@
 
 ## IMSA
 - [Connecteur Informix — décision no-build](project_imsa_informix_connector.md) — Pas de connecteur Trino dédié tant que POC non concluant ; wrapper v1.8.0 + IBM 4.10.13 suffit
+- [sep-poc-values.yaml — incohérence version initFile](project_imsa_initfile_version.md) — initFile déploie v1.2.0 mais cluster tourne en v1.4.0 ; à corriger avant tout helm upgrade
 
 ## Projets en cours
 - [France Travail — Sizing 2026-07-22](project_france_travail_sizing.md) — T-shirt L, 15 workers prod, 736 vCPUs licensed, Warp Speed BI (11 NVMe) ; hot data TBC ; artifact HTML publié

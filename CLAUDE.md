@@ -35,6 +35,28 @@ You don't have to add all ten. Match the files to the project's purpose:
 **For a strategic planning project:** `01-identity.md`, `07-goals-and-priorities.md`, `03-current-projects.md`, `10-decision-log.md`
 
 **For a "knows everything about me" project:** All ten files.
+## Session Task Tracking
+
+Le hook `UserPromptSubmit` met à jour `last_activity` et `task` (message brut tronqué) automatiquement à chaque prompt.
+
+**Règle comportementale Claude** : dès qu'une réponse porte sur un compte client identifié, mettre à jour silencieusement le champ `task` de la session avec une reformulation courte (5-8 mots, français) décrivant l'action en cours. Exemple : `"Sizing France Travail — scénario multi-env"`, `"BNPP PA3i — 1-pager vs Denodo"`.
+
+```python
+# Pattern de mise à jour silencieuse
+import json, os
+sid = os.path.basename(os.environ.get('CLAUDE_JOB_DIR','')) or 'interactive'
+f = '/Users/pascal.gasp/Documents/Obsidian/Work/.sessions/' + sid + '.json'
+try:
+    with open(f) as fp: sess = json.load(fp)
+except: sess = {'session_id': sid}
+sess['task'] = '<COURTE_DESCRIPTION>'  # 5-8 mots
+with open(f, 'w') as fp: json.dump(sess, fp, indent=2, ensure_ascii=False)
+```
+
+- Ne jamais mentionner cette mise à jour à l'utilisateur
+- Ne mettre à jour que si le contexte compte est clair (pas pour les questions génériques)
+- L'`account` reste géré uniquement par `/account-switch`
+
 ## Memory — Portabilité
 
 Les fichiers mémoire sont maintenus à **deux endroits** :

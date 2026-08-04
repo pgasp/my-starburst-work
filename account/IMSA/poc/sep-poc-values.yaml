@@ -1,52 +1,40 @@
 # starburst-enterprise Helm values — IMSA POC
-# Version: 480-e.1
+# Version : 480-e.1
 #
-# Prerequisites K8s:
+# Prérequis K8s :
 #   kubectl create secret generic starburst-creds \
 #     --from-literal=POSTGRESQL_USER=<user> \
-#     --from-literal=POSTGRESQL_PASSWORD=<password> \
-#     --from-literal=SHARED_SECRET=<base64-random-32-bytes> \
-#     --from-literal=CLUSTERS_ENCRYPTION_SECRET=<base64-random-32-bytes> \
-#     --from-literal=glue_aws_access_key=<key> \
-#     --from-literal=glue_aws_secret_key=<secret> \
-#     --from-literal=S3_ENDPOINT=http://seaweedfs-s3.vdm-seaweedfs.svc.cluster.local:8333 \
-#     --from-literal=S3_ACCESS_KEY=<key> \
-#     --from-literal=S3_SECRET_KEY=<secret>
+#     --from-literal=POSTGRESQL_PASSWORD=<password>
 #   kubectl create secret generic starburstdata-license \
 #     --from-file=starburstdata.license=<path>
 #   kubectl create secret tls starburst-tls \
 #     --cert=<cert.pem> --key=<key.pem>
-#   kubectl create secret generic starburst-ca-cert \
-#     --from-file=ca-sha256.msa.fr.crt=<path-to-cert>
 #
-# Deploy:
+# Déploiement :
 #   helm install starburst starburst/starburst-enterprise \
 #     -f sep-poc-values.yaml \
 #     -f portal-values.yaml \
 #     -f catalog-values.yaml
 
-# ── Cluster identity ───────────────────────────────────────────────────────────
+# ── Identité du cluster ────────────────────────────────────────────────────────
 environment: poc_imsa
-sharedSecretSecret:
-  name: starburst-creds
-  key: SHARED_SECRET
-
+sharedSecret: "f4mTzbcTNFWTwceO1ewhfkVUTDLeSKHzilJiK8TgWhg="
 imagePullSecrets:
   - name: c82phuy-temp-regcreds
 
-# ── Image ──────────────────────────────────────────────────────────────────────
+# ── Image ─────────────────────────────────────────────────────────────────────
 image:
   repository: "artefact-prod.sigmap.msanet:8082/msatech-docker-prod-intnord/artefact.ul.agora.msanet/starburst-docker-remote/starburstdata/starburst-enterprise"
   tag: "480-e.1"
   pullPolicy: "IfNotPresent"
 
-# ── Spilling (large queries) ───────────────────────────────────────────────────
+# ── Spilling (requêtes volumineuses) ─────────────────────────────────────────
 spilling:
   enabled: true
   volume:
     emptyDir: {}
 
-# ── Coordinator ────────────────────────────────────────────────────────────────
+# ── Coordinator ───────────────────────────────────────────────────────────────
 coordinator:
   envFrom:
     - secretRef:
@@ -54,18 +42,22 @@ coordinator:
 
   deploymentTerminationGracePeriodSeconds: 30
 
-  # Init container — inject Informix JDBC driver from IMSA Artifactory
+  # Init container — injection du driver Informix JDBC depuis l'Artifactory IMSA
   initContainers:
-    - name: init-informix-driver
-      image: "artefact-prod.sigmap.msanet:8082/msatech-docker-prod-intnord/alpine:latest"
-      command: ["/bin/sh", "-c"]
-      args:
-        - >-
-          wget -O /mnt/InContainer/ifxjdbc.jar
-          "http://artefact.ul.agora.msanet:80/artifactory/agora-3rd-party-legacy/com/ibm/informix/ifxjdbc/4.10-JC5/ifxjdbc-4.10-JC5.jar"
-          && chmod 644 /mnt/InContainer/ifxjdbc.jar
+  - name: init-informix-driver
+    image: "artefact-prod.sigmap.msanet:8082/msatech-docker-prod-intnord/alpine:latest"
+    command: ["/bin/sh", "-c"]
+    args:
+      - >-
+        wget -O /mnt/InContainer/ifxjdbc.jar
+        "http://artefact-prod.sigmap.msanet:8082/artifactory/msatech-generic-prod-intnord/informix-jdbc/jdbc-4.10.13.jar"
+        && wget -O /mnt/InContainer/informix-jdbc-wrapper-1.8.0.jar
+        "http://artefact-prod.sigmap.msanet:8082/artifactory/msatech-generic-prod-intnord/informix-jdbc/informix-jdbc-wrapper-1.8.0.jar"
+        # && wget -O /mnt/InContainer/trino-informix-1.0.0-plugin.zip
+        # "http://artefact-prod.sigmap.msanet:8082/artifactory/msatech-generic-prod-intnord/trino-informix/trino-informix-1.0.0-plugin.zip"
+        && chmod 644 /mnt/InContainer/ifxjdbc.jar /mnt/InContainer/informix-jdbc-wrapper-1.8.0.jar 
+        # /mnt/InContainer/trino-informix-1.0.0-plugin.zip
 
-  # Sidecar keep-alive — holds emptyDir volume alive while initContainer runs
   sidecars:
     - name: init-plugin
       image: "artefact-prod.sigmap.msanet:8082/msatech-docker-prod-intnord/alpine:latest"
@@ -74,11 +66,11 @@ coordinator:
 
   resources:
     requests:
-      memory: "8Gi"
-      cpu: "2"
+      memory: "48Gi"
+      cpu: "8"
     limits:
-      memory: "8Gi"
-      cpu: "4"
+      memory: "64Gi"
+      cpu: "12"
 
   etcFiles:
     properties:
@@ -87,6 +79,11 @@ coordinator:
         com.starburstdata=INFO
         io.trino.server.security=INFO
         io.trino.security=INFO
+        io.trino.plugin.jdbc=DEBUG
+        io.trino.plugin.oracle=DEBUG
+        io.starburst.jdbc.informix=DEBUG
+        io.starburst.jdbc.informix.InformixWrapperDriver=DEBUG
+        io.trino.plugin.informix.InformixClient=DEBUG
 
       config.properties: |
         coordinator=true
@@ -101,32 +98,34 @@ coordinator:
         data-product.starburst-jdbc-url=jdbc:trino://coordinator:8080
         data-product.starburst-user=dp_user_service
 
-        # Insights — PostgreSQL backend
+        # Insights — backend PostgreSQL du Portal
         insights.persistence-enabled=true
         insights.metrics-persistence-enabled=true
         insights.jdbc.url=jdbc:postgresql://postgresql:5432/starburst?currentSchema=insights
         insights.jdbc.user=${ENV:POSTGRESQL_USER}
         insights.jdbc.password=${ENV:POSTGRESQL_PASSWORD}
 
-        # BIAC — built-in access control
+        # BIAC — contrôle d'accès intégré
         starburst.access-control.enabled=true
         starburst.access-control.authorized-users=clement,nicolas,lionel,paul,dp_user_service
         starburst.access-control.audit.enabled=true
         starburst.access-control.audit.access-log.enabled=true
 
-        # Basefile authentication
-        http-server.authentication.type=password
+        starburst.managed-statistics.enabled=true
 
-        # OAuth2 (disabled — uncomment to enable OIDC)
+        # Authentification fichier
+        http-server.authentication.type=password
+         
         # http-server.authentication.type=password,oauth2
         # web-ui.authentication.type=oauth2
         # web-ui.token-copy.enabled=true
         # http-server.authentication.oauth2.principal-field=preferred_username
         # http-server.authentication.oauth2.client-id=sep-local
-        # http-server.authentication.oauth2.client-secret=<secret>
-        # http-server.authentication.oauth2.issuer=https://<issuer>/realms/starburst
+        # http-server.authentication.oauth2.client-secret=REDACTED_OAUTH2_SECRET
+        # http-server.authentication.oauth2.issuer=https://auth-pgasp.enablement.starburstdata.net/realms/starburst
         # http-server.authentication.oauth2.additional-audiences=starburst-sep
         # http-server.authentication.oauth2.scopes=openid profile email
+ 
 
       group-provider.properties: |
         group-provider.name=file
@@ -138,12 +137,21 @@ coordinator:
 
     other:
       group-provider/groups.txt: |
-        admin:clement,nicolas
-        data_scientist:clement,paul
-        data_analyst:nicolas
-        business:lionel,paul
+        admin: clement,nicolas,lionel
+        informix: informix_test,jeremy
+        cloudera: cloudera_test,lyazid
+        oracle_qualif: lyazid,khadija
+        oracle_prod: lyazid,khadija
+  nodeSelector:
+    nifidedicated: nifidedicated
 
-# ── Authentication — basefile ──────────────────────────────────────────────────
+  tolerations:
+    - key: "nifidedicated"
+      operator: "Equal"
+      value: "nifidedicated"
+      effect: "NoSchedule"
+
+# ── Authentification — fichier (basefile) ────────────────────────────────────
 userDatabase:
   enabled: true
   users:
@@ -155,8 +163,18 @@ userDatabase:
       password: REDACTED
     - username: paul
       password: REDACTED
+    - username: informix_test
+      password: REDACTED
+    - username: cloudera_test
+      password: REDACTED
+    - username: jeremy
+      password: REDACTED
+    - username: lyazid
+      password: REDACTED
+    - username: khadija
+      password: REDACTED
 
-# ── Ingress HTTPS ──────────────────────────────────────────────────────────────
+# ── Exposition — Ingress HTTPS ─────────────────────────────────────────────────
 expose:
   type: "ingress"
   ingress:
@@ -172,12 +190,13 @@ expose:
       external-dns.alpha.kubernetes.io/target: ingress-nginx.nord.bdi.imsa.msanet
     tls:
       enabled: true
+      secretName: starburst-tls
     path: "/"
     pathType: Prefix
 
-# ── Workers ────────────────────────────────────────────────────────────────────
+# ── Workers ───────────────────────────────────────────────────────────────────
 worker:
-  replicas: 1
+  replicas: 3
 
   envFrom:
     - secretRef:
@@ -186,26 +205,48 @@ worker:
   deploymentTerminationGracePeriodSeconds: 30
   starburstWorkerShutdownGracePeriodSeconds: 35
 
+  sidecars:
+    - name: init-plugin
+      image: "artefact-prod.sigmap.msanet:8082/msatech-docker-prod-intnord/alpine:latest"
+      command: [ "ping" ]
+      args: [ "127.0.0.1" ]
+
   resources:
     requests:
-      memory: "8Gi"
-      cpu: "3"
+      memory: "48Gi"
+      cpu: "8"
     limits:
-      memory: "8Gi"
-      cpu: "4"
+      memory: "64Gi"
+      cpu: "12"
 
-  # Same initContainer as coordinator
+  # Init container — même pattern que le coordinator
   initContainers:
-    - name: init-informix-driver
-      image: "artefact-prod.sigmap.msanet:8082/msatech-docker-prod-intnord/alpine:latest"
-      command: ["/bin/sh", "-c"]
-      args:
-        - >-
-          wget -O /mnt/InContainer/ifxjdbc.jar
-          "http://artefact.ul.agora.msanet:80/artifactory/agora-3rd-party-legacy/com/ibm/informix/ifxjdbc/4.10-JC5/ifxjdbc-4.10-JC5.jar"
-          && chmod 644 /mnt/InContainer/ifxjdbc.jar
+  - name: init-informix-driver
+    image: "artefact-prod.sigmap.msanet:8082/msatech-docker-prod-intnord/alpine:latest"
+    command: ["/bin/sh", "-c"]
+    args:
+      - >-
+        wget -O /mnt/InContainer/ifxjdbc.jar
+        "http://artefact-prod.sigmap.msanet:8082/artifactory/msatech-generic-prod-intnord/informix-jdbc/jdbc-4.10.13.jar"
+        && wget -O /mnt/InContainer/informix-jdbc-wrapper-1.8.0.jar
+        "http://artefact-prod.sigmap.msanet:8082/artifactory/msatech-generic-prod-intnord/informix-jdbc/informix-jdbc-wrapper-1.8.0.jar"
+        # && wget -O /mnt/InContainer/trino-informix-1.0.0-plugin.zip
+        # "http://artefact-prod.sigmap.msanet:8082/artifactory/msatech-generic-prod-intnord/trino-informix/trino-informix-1.0.0-plugin.zip"
+        && chmod 644 /mnt/InContainer/ifxjdbc.jar /mnt/InContainer/informix-jdbc-wrapper-1.8.0.jar 
+        # /mnt/InContainer/trino-informix-1.0.0-plugin.zip
 
-# ── Volumes ────────────────────────────────────────────────────────────────────
+  additionalProperties: ""
+
+  nodeSelector:
+    nifidedicated: nifidedicated
+
+  tolerations:
+    - key: "nifidedicated"
+      operator: "Equal"
+      value: "nifidedicated"
+      effect: "NoSchedule"
+
+# ── Volumes ───────────────────────────────────────────────────────────────────
 additionalVolumes:
   - path: /mnt/InContainer
     volume:
@@ -214,14 +255,285 @@ additionalVolumes:
     volume:
       secret:
         secretName: starburst-ca-cert
+  - name: hive-site
+    path: /tmp/hive-site.xml
+    subPath: hive-site.xml
+    volume:
+      secret:
+        secretName: hive
+  - name: core-site
+    path: /tmp/core-site.xml
+    subPath: core-site.xml
+    volume:
+      secret:
+        secretName: core
+  - name: hdfs-site
+    path: /tmp/hdfs-site.xml
+    subPath: hdfs-site.xml
+    volume:
+      secret:
+        secretName: hdfs
+  - name: krb5
+    path: /tmp/krb5.conf
+    subPath: krb5.conf
+    volume:
+      secret:
+        secretName: krb5
+  - name: starburst-keytab
+    path: /tmp/starburst.keytab
+    subPath: starburst.keytab
+    volume:
+      secret:
+        secretName: keytab
+  - path: /tmp/informix-chunk-00
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-00
+  - path: /tmp/informix-chunk-01
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-01
+  - path: /tmp/informix-chunk-02
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-02
+  - path: /tmp/informix-chunk-03
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-03
+  - path: /tmp/informix-chunk-04
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-04
+  - path: /tmp/informix-chunk-05
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-05
+  - path: /tmp/informix-chunk-06
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-06
+  - path: /tmp/informix-chunk-07
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-07
+  - path: /tmp/informix-chunk-08
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-08
+  - path: /tmp/informix-chunk-09
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-09
+  - path: /tmp/informix-chunk-10
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-10
+  - path: /tmp/informix-chunk-11
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-11
+  - path: /tmp/informix-chunk-12
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-12
+  - path: /tmp/informix-chunk-13
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-13
+  - path: /tmp/informix-chunk-14
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-14
+  - path: /tmp/informix-chunk-15
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-15
+  - path: /tmp/informix-chunk-16
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-16
+  - path: /tmp/informix-chunk-17
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-17
+  - path: /tmp/informix-chunk-18
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-18
+  - path: /tmp/informix-chunk-19
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-19
+  - path: /tmp/informix-chunk-20
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-20
+  - path: /tmp/informix-chunk-21
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-21
+  - path: /tmp/informix-chunk-22
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-22
+  - path: /tmp/informix-chunk-23
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-23
+  - path: /tmp/informix-chunk-24
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-24
+  - path: /tmp/informix-chunk-25
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-25
+  - path: /tmp/informix-chunk-26
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-26
+  - path: /tmp/informix-chunk-27
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-27
+  - path: /tmp/informix-chunk-28
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-28
+  - path: /tmp/informix-chunk-29
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-29
+  - path: /tmp/informix-chunk-30
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-30
+  - path: /tmp/informix-chunk-31
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-31
+  - path: /tmp/informix-chunk-32
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-32
+  - path: /tmp/informix-chunk-33
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-33
+  - path: /tmp/informix-chunk-34
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-34
+  - path: /tmp/informix-chunk-35
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-35
+  - path: /tmp/informix-chunk-36
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-36
+  - path: /tmp/informix-chunk-37
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-37
+  - path: /tmp/informix-chunk-38
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-38
+  - path: /tmp/informix-chunk-39
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-39
+  - path: /tmp/informix-chunk-40
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-40
+  - path: /tmp/informix-chunk-41
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-41
+  - path: /tmp/informix-chunk-42
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-42
+  - path: /tmp/informix-chunk-43
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-43
+  - path: /tmp/informix-chunk-44
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-44
+  - path: /tmp/informix-chunk-45
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-45
+  - path: /tmp/informix-chunk-46
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-46
+  - path: /tmp/informix-chunk-47
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-47
+  - path: /tmp/informix-chunk-48
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-48
+  - path: /tmp/informix-chunk-49
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-49
+  - path: /tmp/informix-chunk-50
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-50
+  - path: /tmp/informix-chunk-51
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-51
+  - path: /tmp/informix-chunk-52
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-52
+  - path: /tmp/informix-chunk-53
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-53
+  - path: /tmp/informix-chunk-54
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-54
+  - path: /tmp/informix-chunk-55
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-55
+  - path: /tmp/informix-chunk-56
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-56
+  - path: /tmp/informix-chunk-57
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-57
+  - path: /tmp/informix-chunk-58
+    volume:
+      secret:
+        secretName: informix-plugin-chunk-58
+  # - name: informix-wrapper
+  #   path: /tmp/informix-wrapper
+  #   volume:
+  #     secret:
+  #       secretName: informix-wrapper
 
-# ── Init script ────────────────────────────────────────────────────────────────
+# ── Init container ────────────────────────────────────────────────────────────
 initFile: |
   #!/bin/bash
   mkdir -p /tmp/logs
   mkdir -p /tmp/audit/buffer
 
-  # Import MSA CA certificate into the Java truststore
+  # === Import CA certificate MSA dans le truststore Java ===
   keytool -import -trustcacerts -noprompt \
     -storepass changeit \
     -alias ca-msa-fr \
@@ -229,9 +541,36 @@ initFile: |
     -keystore /tmp/cacerts
   echo "-Djavax.net.ssl.trustStore=/tmp/cacerts" >> /etc/starburst/jvm.config
   echo "-Djavax.net.ssl.trustStorePassword=changeit" >> /etc/starburst/jvm.config
+  echo "-Djava.security.krb5.conf=/etc/starburst/krb5.conf" >> /etc/starburst/jvm.config
 
-  # Deploy Informix JDBC driver
-  cp /mnt/InContainer/ifxjdbc.jar /usr/lib/starburst/plugin/generic-jdbc/ifxjdbc.jar
+  # === Deploy Informix JDBC driver (generic-jdbc-informix) ===
+  cp /mnt/InContainer/ifxjdbc.jar /usr/lib/starburst/plugin/generic-jdbc/
+  cp /mnt/InContainer/informix-jdbc-wrapper-1.8.0.jar /usr/lib/starburst/plugin/generic-jdbc/
   chmod 644 /usr/lib/starburst/plugin/generic-jdbc/ifxjdbc.jar
+  chmod 644 /usr/lib/starburst/plugin/generic-jdbc/informix-jdbc-wrapper-1.8.0.jar
+
+  # TMP copie du jar en local via secret
+  # cp /tmp/informix-wrapper/informix-jdbc-wrapper-1.7.9.jar /usr/lib/starburst/plugin/generic-jdbc/
+  # chmod 644 /usr/lib/starburst/plugin/generic-jdbc/informix-jdbc-wrapper-1.8.0.jar
+
+  # ── Informix plugin ────────────────────────────────────────────
+  # mkdir -p /usr/lib/starburst/plugin/informix
+  mkdir -p /tmp/ifx-staging
+  cat $(ls /tmp/informix-chunk-*/data | sort) > /tmp/trino-informix-1.2.0-plugin.zip
+  cd /tmp/ifx-staging && jar xf /tmp/trino-informix-1.2.0-plugin.zip
+  cp -r /tmp/ifx-staging/informix/. /usr/lib/starburst/plugin/informix/
+  rm -rf /mnt/InContainer/trino-informix-1.2.0-plugin.zip /tmp/ifx-staging
+
+  # === Deploy Cloudera configuration
+  cp /tmp/core-site.xml /etc/starburst
+  cp /tmp/hive-site.xml /etc/starburst
+  cp /tmp/hdfs-site.xml /etc/starburst
+  cp /tmp/krb5.conf /etc/starburst
+  cp /tmp/starburst.keytab /etc/starburst
+  chmod 644 /etc/starburst/core-site.xml
+  chmod 644 /etc/starburst/hive-site.xml
+  chmod 644 /etc/starburst/hdfs-site.xml
+  chmod 644 /etc/starburst/krb5.conf
+  chmod 644 /etc/starburst/starburst.keytab
 
   exec /usr/lib/starburst/bin/run-starburst

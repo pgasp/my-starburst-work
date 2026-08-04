@@ -364,7 +364,23 @@
       "Bash(bash /Users/pascal.gasp/git/trino-informix/build/patch-sep-version.sh 480 480-e.1.10 /Users/pascal.gasp/git/trino-informix/target/trino-informix-1.3.0-plugin.zip 2>&1)",
       "Bash(bash /Users/pascal.gasp/git/trino-informix/build/patch-sep-version.sh \\\\\n  /Users/pascal.gasp/git/trino-informix/target/trino-informix-1.3.0-plugin.zip \\\\\n  480 \\\\\n  480-e.1.10 2>&1)",
       "Bash(bash /Users/pascal.gasp/git/trino-informix/build/patch-sep-version.sh \\\\\n  /Users/pascal.gasp/git/trino-informix/target/trino-informix-1.4.0-plugin.zip \\\\\n  480 480-e.1.10 2>&1)",
-      "Bash('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --headless=new --no-sandbox --disable-gpu '--print-to-pdf=/Users/pascal.gasp/Documents/Obsidian/Work/account/France Travail/France-Travail-ROI-Sizing-Starburst.pdf' --print-to-pdf-no-header --no-pdf-header-footer file:///private/tmp/claude-502/-Users-pascal-gasp-Documents-Obsidian-Work/62656d9d-d328-4c9b-a4d2-17dadb79020e/scratchpad/france-travail-sizing-roi-pdf.html)"
+      "Bash('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --headless=new --no-sandbox --disable-gpu '--print-to-pdf=/Users/pascal.gasp/Documents/Obsidian/Work/account/France Travail/France-Travail-ROI-Sizing-Starburst.pdf' --print-to-pdf-no-header --no-pdf-header-footer file:///private/tmp/claude-502/-Users-pascal-gasp-Documents-Obsidian-Work/62656d9d-d328-4c9b-a4d2-17dadb79020e/scratchpad/france-travail-sizing-roi-pdf.html)",
+      "Bash(CLAUDE_JOB_DIR=\"\" SESSION_ID=\"interactive\" SESSION_FILE=\"/Users/pascal.gasp/Documents/Obsidian/Work/.sessions/interactive.json\" NOW=$\\(date -u +\"%Y-%m-%dT%H:%M:%SZ\"\\) bash /Users/pascal.gasp/Documents/Obsidian/Work/.claude/hooks/session-heartbeat.sh)",
+      "Skill(loop)",
+      "Bash(xargs -I{} printf \"\\\\033]0;{}\\\\007\")",
+      "Bash(osascript *)",
+      "Bash(bash /Users/pascal.gasp/Documents/Obsidian/Work/.claude/hooks/session-heartbeat.sh)",
+      "Bash(echo \"exit: $?\")",
+      "WebFetch(domain:www.linkedin.com)",
+      "WebFetch(domain:fr.linkedin.com)",
+      "WebFetch(domain:community.denodo.com)",
+      "WebFetch(domain:www.cdata.com)",
+      "Bash('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --headless=new --no-sandbox --disable-gpu --print-to-pdf=/Users/pascal.gasp/Documents/Obsidian/Work/account/CNAM/poc/CNAM-POC-Starburst-Aug2026.pdf --print-to-pdf-no-header --no-pdf-header-footer file:///private/tmp/claude-502/-Users-pascal-gasp-Documents-Obsidian-Work/2e40598b-2bfe-4dc0-b645-2d2486d6ea53/scratchpad/cnam-poc-starburst.html)",
+      "Bash(base64 -i /Users/pascal.gasp/Documents/Obsidian/Work/template/Starburst_Rev_Enterprise_Logo_White.png -o /private/tmp/claude-502/-Users-pascal-gasp-Documents-Obsidian-Work/2e40598b-2bfe-4dc0-b645-2d2486d6ea53/scratchpad/logo_b64.txt)",
+      "Bash(soffice *)",
+      "Bash(cp /Users/pascal.gasp/Documents/Obsidian/Work/.claude/commands/starburst-biac.md /Users/pascal.gasp/git/starburst-agentic-demo-pipeline/.claude/commands/starburst-biac.md)",
+      "Bash(rm /Users/pascal.gasp/Documents/Obsidian/Work/.claude/commands/starburst-biac.md)",
+      "Bash(ln -s /Users/pascal.gasp/git/starburst-agentic-demo-pipeline/.claude/commands/starburst-biac.md /Users/pascal.gasp/Documents/Obsidian/Work/.claude/commands/starburst-biac.md)"
     ]
   },
   "hooks": {
