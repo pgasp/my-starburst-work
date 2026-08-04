@@ -391,12 +391,3 @@ _Section critique pour la conformité réglementaire. Les fichiers .sas7bdat sto
 
 _Retournez ce questionnaire complété à [pascal.gasp@starburstdata.com](mailto:pascal.gasp@starburstdata.com). Ces données alimenteront directement l'assessment ROI SAS → Starburst et le cadrage du Step 1._
 
----
-
-## Différences clés vs. les questionnaires Cloudera et Teradata
-
-**vs. Cloudera :** Le questionnaire SAS introduit deux sections absentes du Cloudera — §5 (format catalogs / transcodification .sas7bcat, critique pour la conformité réglementaire) et §4c (LIBNAME write operations, bloquant Step 1). Le profil des programmes (§4b) distingue les PROCs migrables en SQL des PROCs statistiques qui nécessitent Python/Spark — distinction sans équivalent dans un parc Cloudera analytique.
-
-**vs. Teradata :** Teradata est un DWH SQL — la migration est essentiellement un problème de licensing, de workload segmentation (OLTP vs. BI), et de couplage mainframe. SAS est un environnement de calcul propriétaire avec formats binaires (.sas7bdat/.sas7bcat), logique non-SQL (PROCs statistiques, macros), et des soumissions réglementaires où SAS est souvent le système de référence audité. Le questionnaire SAS est donc plus orienté conformité, inventaire de code, et contraintes de montage filesystem — là où le Teradata est centré sur le coût de licence et la segmentation workload.
-
-**Spécificité FSI :** La section §9 (conformité BCBS 239 / Solvency II / DORA / IFRS) est propre au questionnaire SAS. Elle reflète le fait que dans les banques et assurances, SAS est souvent le système audité pour les calculs réglementaires — toute migration nécessite une phase de réconciliation formelle avec sign-off compliance, sans équivalent dans une migration Cloudera ou Teradata.
