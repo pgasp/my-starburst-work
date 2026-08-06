@@ -1,30 +1,55 @@
 # CNAM — Context
-_Consolidé : 2026-07-02 — 3 fichiers traités_
+_Consolidé : 2026-08-06 — màj post-CSP POC_
 
 ## Pipeline
-- **Statut** : ✅ Abonnement actif → [[CNAM.md]]
-- **ARR** : $89,280 → [[CNAM.md]]
+- **Statut** : ✅ Abonnement actif + POC en cours (projet Matis) → [[CNAM.md]]
+- **ARR** : $100,000 → [[CNAM.md]]
 - **Fin contrat** : 31 jan. 2029 → [[CNAM.md]]
-- **SFDC** : [CNAM Renewal FY27 Q1](https://starburstdata.lightning.force.com/lightning/r/Opportunity/006VK00000FJ1z8YAD/view) → [[CNAM.md]]
+- **SFDC** : [CNAM - Matis project](https://starburstdata.lightning.force.com/lightning/r/Opportunity/006VK00000VdXFiYAN/view) — Stage S2-Scope, Close Nov 2026, Best Case, FY2027 Q4
+
+## POC Matis — statut au 2026-08-05
+- **Objectif** : fédération cross-silos Oracle (Évreux I4XVR1 + Dijon IDMM42ZP) sans mouvement de données
+- **4 requêtes SQL** fournies par Emilie Letullier — réécrites pour Trino (`POC-Trino-Rewritten.sql`)
+- **Comptes service** : Évreux ✅ créé / Dijon ✅ créé (expiration 30/09 → à prolonger 30/11 par Olivier Calis)
+- **Réseau** : DDS Évreux ✅ ouverte / Dijon ❌ en attente (Stéphane Roussel — congé)
+- **MEP** gelée jusqu'au 18 août
+- **Habilitations** (Joyce Lambert) : 6 semaines de retard — débutera début sept., finira 11 sept.
+  - Step 1 : masking colonnes hors périmètre requêtes Emilie
+  - Step 2 : atelier exploratoire élargi avec Emilie + Sécu
+- **PS handover** : Pascal → Ravidhu Dissanayake (7 août)
+
+## Calendrier POC révisé (CSP 2026-08-05)
+| Jalon | Date |
+|---|---|
+| Atelier Starburst | 10 août 16h |
+| DDS Dijon | Fin septembre |
+| Env. technique disponible | 28 septembre |
+| Exécution tests | 28 sept → 9 oct |
+| Ouverture métier DIDD | ~26 octobre |
+| Résultats / partage | Mi-novembre |
+| Prochain CSP | 12 août |
 
 ## Dernière interaction
-- 2026-07-02 — [[2026-07-02 CNAM - Point Suivi PS - Assessment et Transfert Competences.md]]
-- "Comité architecture 7 juillet CONFIRMÉ — Alexandre (VDD) prépare démo Starburst au Data Office. Architecture Assessment 90% — draft fin de semaine. Transfert de compétences → Service Credits."
+- 2026-08-05 — [[2026-08-05 - Comite Suivi Pilotage POC.md]]
+- "Planning décalé 6 semaines (Joyce). Env. technique 28 sept. Tests jusqu'au 9 oct. Ouverture métier 26 oct."
 
-## Open Action Items
-- [ ] **Pascal** — ✅ Comité architecture 7 juillet CONFIRMÉ — monter environnement démo dès maintenant → [[2026-07-02 CNAM - Point Suivi PS - Assessment et Transfert Competences.md]]
-- [ ] **Ravidhu** — Envoyer draft Architecture Assessment d'ici fin de semaine (4-5 juillet) → [[2026-07-02 CNAM - Point Suivi PS - Assessment et Transfert Competences.md]]
-- [ ] **Lucie** — Planifier restitution Architecture Assessment semaine du 7 juillet — inviter Antonio + VDD + architectes + Clément Grisel → [[2026-07-02 CNAM - Point Suivi PS - Assessment et Transfert Competences.md]]
-- [ ] **Lucie** — Planifier atelier Usage Partner Review (1 session) avec Clément Grisel → [[2026-07-02 CNAM - Point Suivi PS - Assessment et Transfert Competences.md]]
-- [ ] **Clément Grisel** — Rencontrer Antonio 3 juillet pour cadrer scope transfert de compétences (Service Credits) → [[2026-07-02 CNAM - Point Suivi PS - Assessment et Transfert Competences.md]]
-- [ ] **Pascal** — Follow up Antonio : CR VDD + documentation scripts + coordination prototype Iceberg juin 🔴 → [[2026-05-12 - Research Brief.md]]
-- [ ] **Pascal + Thierry** — Finaliser OF services (lever les incohérences contractuelles) 🟡 → [[2026-05-12 - Research Brief.md]]
-- [ ] **Thierry** — Contacter Olivier Lafrosse : validation stratégie Core Data 🟡 → [[2026-05-12 - Research Brief.md]]
-- [ ] **Stéphane Henry** — Update certificat DMEX + informer équipe quand déploiement terminé → [[2026-05-12 - Research Brief.md]]
+## Open Action Items (post-CSP 2026-08-05)
+- [ ] **Olivier Calis** — Prolonger expiration compte service Dijon : 30/09 → 30/11 → [[2026-08-05 - Comite Suivi Pilotage POC.md]]
+- [ ] **Olivier Calis** — Envoyer invitation atelier 10 août 16h (inclure Ravidhu) → [[2026-08-05 - Comite Suivi Pilotage POC.md]]
+- [ ] **Laurence Auvray** — Volumétrie Dijon (VACT, VPRN_BDO, VPRA, VPIJ) → [[2026-08-05 - Comite Suivi Pilotage POC.md]]
+- [ ] **Yannick Rousset** — Compléter matrice plan de test (technique / perf / fonctionnel) → [[2026-08-05 - Comite Suivi Pilotage POC.md]]
+- [ ] **Joyce Lambert** — (début sept.) Step 1 : masking colonnes hors périmètre requêtes Emilie → [[2026-08-05 - Comite Suivi Pilotage POC.md]]
+- [ ] **Stéphane Roussel** — (retour congé) Stratégie accès réseau Dijon : IP fixe / firewall / bounce server → [[2026-08-05 - Comite Suivi Pilotage POC.md]]
+- [x] **Pascal** — Envoyer audit colonnes/tables à Laurence → FAIT (`CNAM-POC-Colonnes-Requises.md`)
 
 ## Contacts clés
-- **Stéphane Molibert** — stephane.monlibert@assurance-maladie.fr — sujet Spark + Starburst Catalog + S3 (intégration Iceberg)
-- **François-Xavier Heng** — sujet Spark + Iceberg (échanges techniques avec Stéphane Molibert)
+- **Olivier Calis** — olivier.calis@assurance-maladie.fr — admin Starburst CNAM
+- **Joyce Lambert** — habilitations Starburst (rôles, masking, RLS)
+- **Laurence Auvray** — laurence.auvray@assurance-maladie.fr — périmètre fonctionnel, requêtes
+- **Emilie Letullier** — emilie.letullier2@assurance-maladie.fr — expert fonctionnel DIDD (rédige les requêtes SQL)
+- **Stéphane Roussel** — réseau / accès (en congé)
+- **Clément Grisel** — coordination POC (en congé)
+- **Stéphane Molibert** — stephane.monlibert@assurance-maladie.fr — infrastructure (Spark, Catalog, S3)
 
 ## Contexte technique
 - Workshop livré 30 avril 2026 — démo AIDA sur données fraude transport → [[CNAM.md]]
@@ -36,5 +61,11 @@ _Consolidé : 2026-07-02 — 3 fichiers traités_
 - Transfert de compétences (demande Antonio) : scope à définir avec équipe BDD — imputation Service Credits (80 crédits) → [[2026-07-02 CNAM - Point Suivi PS - Assessment et Transfert Competences.md]]
 - Projet Matis/HM Meps : cadrage en cours — intégration Demex envisagée — sécurité données + extension workers à anticiper → [[2026-07-02 CNAM - Point Suivi PS - Assessment et Transfert Competences.md]]
 
+## Fichiers POC (poc/)
+- `CNAM-POC-Homerun.md` — statut POC pour Homerun (EN)
+- `CNAM-POC-Starburst-Aug2026.pdf` / `.docx` — document POC client
+- `CNAM-POC-Colonnes-Requises.md` — colonnes par table + volumétrie (envoyé à Laurence)
+- `queries/POC-Trino-Rewritten.sql` — 4 requêtes réécrites Trino
+
 ## Fichiers récents (30j)
-[[2026-07-02 CNAM - Point Suivi PS - Assessment et Transfert Competences.md]], [[2026-06-24 CNAM Matis - Automatisation.md]]
+[[2026-08-05 - Comite Suivi Pilotage POC.md]], [[2026-07-29 - POC Kickoff Architecture.md]]
