@@ -25,6 +25,10 @@
 
 ## 🟡 Normal
 
+- [ ] **BNPP PA3i** — Organiser intro call vendredi 08-08 15h30-16h : Abdou + spécialiste connecteur REST Starburst — scope expérimentation ServiceNow 🟡 _(extrait de la note du 2026-08-05)_
+- [ ] **BNPP PA3i** — Étendre licence SEP trial PA3i (expire ~15 août) → soumettre demande interne _(extrait de la note du 2026-08-05)_
+- [ ] **BNPP PA3i** — Clarifier faisabilité JWT passthrough Starburst → ServiceNow (token relay vs RLS BIAC) — retour attendu par Vinh-Thuy + Abdou _(extrait de la note du 2026-08-05)_
+
 - [ ] **IMSA** — Envoyer questionnaire sizing à Lionel Naessens pour exercice ROI/abac (déclencheur : argumentation budget interne IMSA) _(extrait de la note du 2026-07-30)_
 - [ ] **IMSA** — Rechercher connecteur Informatica côté Starburst : versions, modes de compatibilité → revenir vers Nicolas/Lionel avec questions _(extrait de la note du 2026-07-30)_
 - [ ] **CNAM** — Transfer avec Ravidhu (PS) le 7 août : brief POC architecture + coverage pendant vacances _(extrait de la note du 2026-07-29)_
@@ -35,7 +39,7 @@
 - [ ] **Credit Agricole CACIB** — Envoyer à Siva (ISAP) les éléments de sizing cluster Starburst d'ici fin de semaine _(extrait de la note du 2026-07-28)_
 - [ ] **BNPP PA3i** — Envoyer la licence de test AIDA à PA3i _(ajouté 2026-07-27)_
 - [ ] **Geodis** — Suivre PI-1912 (ClickHouse ReplacingMergeTree + FINAL) + répondre à Hicham Guelai avec timeline et workarounds _(2026-07-27)_
-- [ ] **BNPP PA3i** — Qualifier blocage DatabaseMetadata TigerGraph : dead end ou piste CData ? — relancer Abdou pour feedback déploiement wrapper v1.0.1 _(extrait de la note du 2026-07-22)_
+- [x] **BNPP PA3i** — Qualifier blocage DatabaseMetadata TigerGraph : dead end ou piste CData ? — **résolu 2026-08-05 : TigerGraph mis de côté par Vinh-Thuy, pas de chemin REST identifié** _(extrait de la note du 2026-07-22)_
 - [ ] **BNPP Cardif** — Envoyer à Antoine Coubray-Meillier la commande `ALTER TABLE … SET PARTITIONING` Iceberg pour repartitionner la table `client_aoc` _(extrait de la note du 2026-07-22)_
 - [ ] **Credit Agricole CACIB** — 🔴 Bloquer créneau matin (10h–11h30) semaine du 28 juillet pour session ISAP Singapour — attendre confirmation de Christophe Jourdan _(extrait de la note du 2026-07-22)_
 - [ ] **Credit Agricole CAGIP** — Préparer présentation Starburst pour Christophe Jourdan + architectes ISAP (Singapour) : migration SQL Server → object storage + fédération — semaine du 28 juillet (avec Thierry) ou 4 août (Pascal seul) _(extrait de la note du 2026-07-22)_
@@ -50,7 +54,7 @@
 - [ ] **BNPP BCEF** — Clarifier mécanisme d'authentification MTLS et prérequis service account avec l'équipe APG _(extrait de la note du 2026-07-10)_
 
 - [ ] **BNPP** — Impliquer équipe APIM/Apigee pour designer flux auth service account + mTLS (Adobe Analytics → Starburst via APIM) — BCF MarTech POC _(extrait de la note du 2026-07-09)_
-- [ ] **BNPP** — Organiser point avec Dominique Dao + Ignacio pour cadrer attentes SAS connector (périmètre POC engineering) _(extrait de la note du 2026-07-09)_
+- [x] **BNPP** — Organiser point avec Dominique Dao + Ignacio pour cadrer attentes SAS connector (périmètre POC engineering) — **fichiers .sas7bdat fournis par Dominique DO + transférés Engineering 2026-08-06** _(extrait de la note du 2026-07-09)_
 
 - [ ] **Credit Agricole CAGIP** — Vérifier intégration OpenMetadata ↔ Data Products Starburst + demander au PM l'horizon roadmap Data Contracts _(extrait de la note du 2026-07-07)_
 - [ ] **Credit Agricole CAGIP** — Préparer et mettre en place une démo intégration OpenMetadata ↔ Starburst _(ajouté 2026-07-22)_

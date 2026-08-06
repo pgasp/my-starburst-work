@@ -8,6 +8,7 @@ _Consolidé : 2026-07-28 — maj ODBC PowerCenter depuis fil email 27/07_
 - **SFDC** : [BNP Paribas - Renewal 11/30/2024](https://starburstdata.lightning.force.com/lightning/r/Opportunity/006VK000000jHnxYAE/view) → [[BNPP.md]]
 
 ## Dernière interaction
+- 2026-08-05 — [[2026-08-05 - Atelier Connecteurs REST et MCP - Twin PA3i.md]] — Pascal + Dominique + Vinh-Thuy + Abdou + Quentin (Twin PA3i)
 - 2026-07-22 — [[CARDIF/2026-07-22 - Atelier Optimisation Requêtes Starburst Insights.md]] — Pascal + Olivier Besnard + Antoine Coubray-Meillier (Cardif)
 - 2026-07-20 — [[2026-07-20 - Meeting Son - Value Realization SEP.md]] — Akshat + Son (CTO PA3i) + Thierry + Pascal
 - 2026-06-30 — [[2026-06-30 BNP CIB - Starburst Preparation meeting.md]]
@@ -71,9 +72,12 @@ _Consolidé : 2026-07-28 — maj ODBC PowerCenter depuis fil email 27/07_
   - Piste bonus : Graflo (technologie de génération de graphe avec manifest schéma) — expert Alexander Belikov — à explorer pour Data Products
   - Thread email : "Atelier Installation Starburst AI" (fil depuis 17 juin)
 
-## Open Action Items — TigerGraph
-- [ ] **Pascal** — Après retour Vinh-Thuy (20 juillet) : envoyer config catalog TigerGraph à Abdou dès réception des credentials (URL + user/password) 🟡
-- [ ] **Pascal** — Explorer piste Graflo + Data Products avec Alexander Belikov (Twin) — après 20 juillet 🟡
+## Open Action Items — TigerGraph / Twin (2026-08-05)
+- [x] TigerGraph **mis de côté** par Vinh-Thuy (2026-08-05) — pas d'API REST exposée, pas de chemin Starburst identifié → abandon
+- [ ] **Pascal** — Intro call vendredi 08-08 15h30 : Abdou + spécialiste connecteur REST Starburst — scope expérimentation ServiceNow 🟡
+- [ ] **Pascal** — Étendre licence SEP trial PA3i (expire ~15 août) 🟡
+- [ ] **Pascal** — Clarifier JWT passthrough Starburst → ServiceNow (token relay vs RLS BIAC) 🟡
+- [ ] **Vinh-Thuy** — Organiser réunion avec Nicolas Reiner (ServiceNow BNPP) + Abdou + Dominique pour Expérimentation 1
 
 ## Fichiers récents (30j)
 [[CARDIF/2026-07-22 - Atelier Optimisation Requêtes Starburst Insights.md]], [[2026-07-20 - Meeting Son - Value Realization SEP.md]], [[2026-06-30 BNP CIB - Starburst Preparation meeting.md]], [[2026-06-22 - PoC Starburst AI - Point Avancement S2.md]], [[2026-06-02 - Atelier sur site BCEF.md]]
