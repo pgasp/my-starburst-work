@@ -2,6 +2,7 @@
 
 ## 🔴 Urgent
 
+- [ ] **Credit Agricole CACIB ICA** — 🔴 Envoyer estimation sizing + fourchette tarifaire à Anthony Saade et Refaat Bouricha (Anthony part aujourd'hui, Refaat semaine prochaine) _(extrait de la note du 2026-08-07)_
 - [ ] **IMSA** — 🔴 Session avec Clément : déployer connecteur Informix v1.4.0 sur SEP IMSA + committer config Git + UPDATE STATISTICS HIGH tables Oracle (créneau 16h aujourd'hui 2026-07-30 ou demain 09h30-12h — Clément absent à partir du 2026-07-31) _(extrait de la note du 2026-07-30)_
 - [ ] **Credit Agricole CACIB** — 🔴 Préparer démo pattern hot/cold (vues UNION sur ASOF : SQL Server ↔ Iceberg S3) sur infra perso + intro Trino/Starburst pour session ISAP du 29 juillet _(extrait de la note du 2026-07-28)_
 - [x] **IMSA** — 🔴 Clarifier stratégie accès CDP : impersonation users AD vs service account dédié Starburst _(extrait de la note du 2026-07-09)_
