@@ -1,0 +1,366 @@
+apiVersion: v1
+kind: DataProduct
+metadata:
+  name: "retail-tpch-data-product"
+  catalogName: "data_product"
+  schemaName: "retail_demo"
+  dataDomainName: "Retail"
+  summary: "Retail analytics data product based on TPC-H benchmark dataset"
+  description: |-
+    ## Overview
+    Data product retail exposing customers, orders, line items, and suppliers from the TPC-H benchmark dataset. Owner: Pascal Gasp (Starburst).
+
+    ## Business context
+    Based on the TPC-H benchmark schema (scale factor 1, ~6M lineitems), this product models a retail supply chain with customers, orders, parts, and suppliers distributed across 25 nations and 5 regions. Source catalog: iceberg.tpch.
+
+    ## Business use cases
+    - Analyse du chiffre d'affaires par client, region et segment de marche
+    - Suivi des performances fournisseurs et des niveaux de stock par piece
+    - Identification des commandes prioritaires et des anomalies de livraison
+
+    ## Sample questions for AIDA
+    - Quel est le chiffre d'affaires total par region ?
+    - Quels sont les 10 clients avec le plus de revenus ?
+    - Quelle est la marge moyenne par fournisseur et par piece ?
+    - Quelles commandes ont ete livrees apres la date promise ?
+    - Quel est le volume de ventes par segment de marche ?
+owners:
+  - name: "Pascal Gasp"
+    email: "pascal.gasp@starburstdata.com"
+relevantLinks:
+  - label: "TPC-H Benchmark Specification"
+    url: "https://www.tpc.org/tpch/"
+tags:
+  - "retail"
+  - "tpch"
+  - "supply-chain"
+  - "demo"
+sampleQueries:
+  - name: "Customers by Nation and Segment"
+    description: "Distribution des clients par pays et segment de marche, avec solde moyen"
+    query: |
+      SELECT nation, mktsegment, COUNT(*) AS customer_count,
+        ROUND(AVG(acctbal), 2) AS avg_balance
+      FROM data_product.retail_demo.customer_profile
+      GROUP BY nation, mktsegment
+      ORDER BY avg_balance DESC
+  - name: "Monthly Order Trend"
+    description: "Evolution mensuelle du nombre de commandes et du chiffre d'affaires"
+    query: |
+      SELECT DATE_TRUNC('month', orderdate) AS month,
+        COUNT(*) AS order_count,
+        ROUND(SUM(totalprice), 2) AS total_revenue
+      FROM data_product.retail_demo.order_summary
+      GROUP BY 1
+      ORDER BY 1
+  - name: "Revenue by Ship Mode"
+    description: "Chiffre d'affaires net et remise moyenne par mode de transport"
+    query: |
+      SELECT shipmode,
+        ROUND(SUM(net_amount), 2) AS net_revenue,
+        ROUND(AVG(discount) * 100, 2) AS avg_discount_pct
+      FROM data_product.retail_demo.sales_lineitem
+      GROUP BY shipmode
+      ORDER BY net_revenue DESC
+  - name: "Late Deliveries by Ship Mode"
+    description: "Nombre de lignes livrees apres la date promise, par mode de transport"
+    query: |
+      SELECT shipmode, COUNT(*) AS late_count
+      FROM data_product.retail_demo.sales_lineitem
+      WHERE receiptdate > commitdate
+      GROUP BY shipmode
+      ORDER BY late_count DESC
+  - name: "Low Margin Supplier-Part Pairs"
+    description: "Couples fournisseur/piece avec une marge inferieure a 20% du prix retail"
+    query: |
+      SELECT supplier_name, part_name, brand, nation,
+        ROUND(supplycost, 2) AS cost, ROUND(retailprice, 2) AS retail,
+        ROUND((retailprice - supplycost) / retailprice * 100, 2) AS margin_pct
+      FROM data_product.retail_demo.supplier_inventory
+      WHERE supplycost > retailprice * 0.8
+      ORDER BY margin_pct ASC
+      LIMIT 20
+  - name: "Revenue by Region"
+    description: "Chiffre d'affaires net agrege par region geographique client"
+    query: |
+      SELECT cp.region, ROUND(SUM(sl.net_amount), 2) AS revenue
+      FROM data_product.retail_demo.order_summary os
+      JOIN data_product.retail_demo.sales_lineitem sl ON os.orderkey = sl.orderkey
+      JOIN data_product.retail_demo.customer_profile cp ON os.custkey = cp.custkey
+      GROUP BY cp.region
+      ORDER BY revenue DESC
+  - name: "Top 10 Customers by Revenue"
+    description: "Top 10 clients par revenu net total, avec segment et pays"
+    query: |
+      SELECT cp.name AS customer_name, cp.nation, cp.mktsegment,
+        ROUND(SUM(sl.net_amount), 2) AS total_revenue,
+        COUNT(DISTINCT os.orderkey) AS order_count
+      FROM data_product.retail_demo.order_summary os
+      JOIN data_product.retail_demo.sales_lineitem sl ON os.orderkey = sl.orderkey
+      JOIN data_product.retail_demo.customer_profile cp ON os.custkey = cp.custkey
+      GROUP BY cp.name, cp.nation, cp.mktsegment
+      ORDER BY total_revenue DESC
+      LIMIT 10
+  - name: "Supplier Revenue by Region"
+    description: "Performance fournisseur : revenu genere et remise moyenne par region"
+    query: |
+      SELECT si.region, si.supplier_name,
+        ROUND(SUM(sl.net_amount), 2) AS revenue,
+        ROUND(AVG(sl.discount) * 100, 2) AS avg_discount_pct
+      FROM data_product.retail_demo.sales_lineitem sl
+      JOIN data_product.retail_demo.supplier_inventory si
+        ON sl.suppkey = si.suppkey AND sl.partkey = si.partkey
+      GROUP BY si.region, si.supplier_name
+      ORDER BY revenue DESC
+      LIMIT 20
+views:
+  - name: "customer_profile"
+    description: "Profil client enrichi avec pays et region geographique"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        c.custkey,
+        c.name,
+        c.address,
+        c.phone,
+        c.acctbal,
+        c.mktsegment,
+        n.name AS nation,
+        r.name AS region
+      FROM iceberg.tpch.customer c
+      JOIN iceberg.tpch.nation n ON c.nationkey = n.nationkey
+      JOIN iceberg.tpch.region r ON n.regionkey = r.regionkey
+    columns:
+      - name: custkey
+        type: bigint
+        description: "Identifiant unique du client"
+      - name: name
+        type: varchar
+        description: "Nom du client"
+      - name: address
+        type: varchar
+        description: "Adresse postale du client"
+      - name: phone
+        type: varchar
+        description: "Numero de telephone du client (format 15 caracteres)"
+      - name: acctbal
+        type: double
+        description: "Solde du compte client en USD - positif : credit, negatif : debit"
+      - name: mktsegment
+        type: varchar
+        description: "Segment de marche du client - valeurs : AUTOMOBILE, BUILDING, FURNITURE, MACHINERY, HOUSEHOLD"
+      - name: nation
+        type: varchar
+        description: "Pays du client (reference nation TPC-H, 25 pays)"
+      - name: region
+        type: varchar
+        description: "Region geographique du client - valeurs : AFRICA, AMERICA, ASIA, EUROPE, MIDDLE EAST"
+  - name: "order_summary"
+    description: "Commandes enrichies avec le nom et segment de marche du client"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        o.orderkey,
+        o.custkey,
+        c.name AS customer_name,
+        c.mktsegment,
+        o.orderstatus,
+        o.totalprice,
+        o.orderdate,
+        o.orderpriority,
+        o.clerk,
+        o.shippriority
+      FROM iceberg.tpch.orders o
+      JOIN iceberg.tpch.customer c ON o.custkey = c.custkey
+    columns:
+      - name: orderkey
+        type: bigint
+        description: "Identifiant unique de la commande"
+      - name: custkey
+        type: bigint
+        description: "Identifiant du client - cle de jointure avec customer_profile"
+      - name: customer_name
+        type: varchar
+        description: "Nom du client (denormalise)"
+      - name: mktsegment
+        type: varchar
+        description: "Segment de marche du client - valeurs : AUTOMOBILE, BUILDING, FURNITURE, MACHINERY, HOUSEHOLD"
+      - name: orderstatus
+        type: varchar
+        description: "Statut de la commande - valeurs : O (ouverte, en cours de traitement), F (finalisee, expediee), P (partiellement finalisee)"
+      - name: totalprice
+        type: double
+        description: "Montant total de la commande en USD avant remise"
+      - name: orderdate
+        type: date
+        description: "Date de passation de la commande"
+      - name: orderpriority
+        type: varchar
+        description: "Priorite de traitement - valeurs : 1-URGENT, 2-HIGH, 3-MEDIUM, 4-NOT SPECIFIED, 5-LOW"
+      - name: clerk
+        type: varchar
+        description: "Identifiant du clerc ayant traite la commande"
+      - name: shippriority
+        type: bigint
+        description: "Priorite d'expedition - valeurs : 0 (standard), 1 (expedie en urgence)"
+  - name: "sales_lineitem"
+    description: "Lignes de commande enrichies avec details piece (nom, marque, type) et montants calcules"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        l.orderkey,
+        l.partkey,
+        l.suppkey,
+        l.linenumber,
+        l.quantity,
+        l.extendedprice,
+        l.discount,
+        l.tax,
+        l.extendedprice * (1 - l.discount) AS net_amount,
+        l.extendedprice * (1 - l.discount) * (1 + l.tax) AS gross_amount,
+        l.returnflag,
+        l.linestatus,
+        l.shipdate,
+        l.commitdate,
+        l.receiptdate,
+        l.shipinstruct,
+        l.shipmode,
+        p.name AS part_name,
+        p.brand,
+        p.type AS part_type
+      FROM iceberg.tpch.lineitem l
+      JOIN iceberg.tpch.part p ON l.partkey = p.partkey
+    columns:
+      - name: orderkey
+        type: bigint
+        description: "Identifiant de la commande - cle de jointure avec order_summary"
+      - name: partkey
+        type: bigint
+        description: "Identifiant de la piece - cle de jointure avec supplier_inventory"
+      - name: suppkey
+        type: bigint
+        description: "Identifiant du fournisseur - cle de jointure avec supplier_inventory"
+      - name: linenumber
+        type: integer
+        description: "Numero de la ligne au sein de la commande (base 1)"
+      - name: quantity
+        type: double
+        description: "Quantite commandee (en unites)"
+      - name: extendedprice
+        type: double
+        description: "Montant brut de la ligne avant remise et taxe (quantite x prix unitaire)"
+      - name: discount
+        type: double
+        description: "Taux de remise applique - plage : 0.00 a 0.10"
+      - name: tax
+        type: double
+        description: "Taux de taxe applique - plage : 0.00 a 0.08"
+      - name: net_amount
+        type: double
+        description: "Revenu net apres remise (extendedprice * (1 - discount)) - indicateur cle de chiffre d'affaires"
+      - name: gross_amount
+        type: double
+        description: "Montant brut apres remise et taxe"
+      - name: returnflag
+        type: varchar
+        description: "Indicateur de retour - valeurs : A (retour accuse), R (retourne), N (non retourne)"
+      - name: linestatus
+        type: varchar
+        description: "Statut de la ligne - valeurs : O (ouverte), F (finalisee)"
+      - name: shipdate
+        type: date
+        description: "Date d'expedition effective"
+      - name: commitdate
+        type: date
+        description: "Date de livraison promise au client"
+      - name: receiptdate
+        type: date
+        description: "Date de reception effective - comparer a commitdate pour detecter les retards"
+      - name: shipinstruct
+        type: varchar
+        description: "Instructions d'expedition - valeurs : DELIVER IN PERSON, COLLECT COD, NONE, TAKE BACK RETURN"
+      - name: shipmode
+        type: varchar
+        description: "Mode de transport - valeurs : REG AIR, AIR, MAIL, SHIP, TRUCK, FOB, RAIL"
+      - name: part_name
+        type: varchar
+        description: "Nom de la piece (denormalise depuis la table part)"
+      - name: brand
+        type: varchar
+        description: "Marque de la piece (ex : Brand#13, Brand#52)"
+      - name: part_type
+        type: varchar
+        description: "Type et materiau de la piece (ex : STANDARD ANODIZED BRASS, PROMO POLISHED NICKEL)"
+  - name: "supplier_inventory"
+    description: "Stock fournisseur enrichi avec detail piece, couts et region geographique"
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        s.suppkey,
+        s.name AS supplier_name,
+        s.address,
+        s.phone,
+        s.acctbal,
+        p.partkey,
+        p.name AS part_name,
+        p.brand,
+        p.type AS part_type,
+        p.size AS part_size,
+        p.retailprice,
+        ps.availqty,
+        ps.supplycost,
+        n.name AS nation,
+        r.name AS region
+      FROM iceberg.tpch.supplier s
+      JOIN iceberg.tpch.partsupp ps ON s.suppkey = ps.suppkey
+      JOIN iceberg.tpch.part p ON ps.partkey = p.partkey
+      JOIN iceberg.tpch.nation n ON s.nationkey = n.nationkey
+      JOIN iceberg.tpch.region r ON n.regionkey = r.regionkey
+    columns:
+      - name: suppkey
+        type: bigint
+        description: "Identifiant unique du fournisseur"
+      - name: supplier_name
+        type: varchar
+        description: "Nom de la societe fournisseur"
+      - name: address
+        type: varchar
+        description: "Adresse du fournisseur"
+      - name: phone
+        type: varchar
+        description: "Numero de telephone du fournisseur"
+      - name: acctbal
+        type: double
+        description: "Solde du compte fournisseur en USD"
+      - name: partkey
+        type: bigint
+        description: "Identifiant de la piece stockee par ce fournisseur"
+      - name: part_name
+        type: varchar
+        description: "Description de la piece"
+      - name: brand
+        type: varchar
+        description: "Marque de la piece"
+      - name: part_type
+        type: varchar
+        description: "Type et materiau de la piece"
+      - name: part_size
+        type: integer
+        description: "Taille de la piece (valeur entiere de 1 a 50)"
+      - name: retailprice
+        type: double
+        description: "Prix de vente standard de la piece en USD"
+      - name: availqty
+        type: integer
+        description: "Quantite disponible en stock (unites)"
+      - name: supplycost
+        type: double
+        description: "Cout d'approvisionnement par unite paye par le fournisseur (USD) - a comparer a retailprice pour calculer la marge"
+      - name: nation
+        type: varchar
+        description: "Pays du fournisseur (reference nation TPC-H)"
+      - name: region
+        type: varchar
+        description: "Region geographique du fournisseur - valeurs : AFRICA, AMERICA, ASIA, EUROPE, MIDDLE EAST"
+materializedViews: []
+exportMetadata: {}

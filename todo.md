@@ -26,6 +26,8 @@
 
 ## 🟡 Normal
 
+- [ ] **IMSA** — Envoyer mail à Nicolas Lesueur pour étendre accès cluster pendant les vacances (jouer avec AIDA + Data Products) → avant le 27 août _(extrait de la note du 2026-08-07)_
+- [ ] **IMSA** — Investiguer pourquoi le modèle Qwen/Llama 2.5 n'a pas été accepté comme LLM AIDA (format model ID ?) — vérifier avec support ou Adrian _(extrait de la note du 2026-08-07)_
 - [ ] **BNPP PA3i** — Organiser intro call vendredi 08-08 15h30-16h : Abdou + spécialiste connecteur REST Starburst — scope expérimentation ServiceNow 🟡 _(extrait de la note du 2026-08-05)_
 - [ ] **BNPP PA3i** — Étendre licence SEP trial PA3i (expire ~15 août) → soumettre demande interne _(extrait de la note du 2026-08-05)_
 - [ ] **BNPP PA3i** — Clarifier faisabilité JWT passthrough Starburst → ServiceNow (token relay vs RLS BIAC) — retour attendu par Vinh-Thuy + Abdou _(extrait de la note du 2026-08-05)_
