@@ -118,12 +118,12 @@
 
 ### Dijon — Erasme Régional SIAM
 
-| Vue | Nb lignes total | Nb lignes après filtre POC | Taille estimée (GB) | Vue matérialisée possible ? |
-|---|---|---|---|---|
-| `VACT` | ? | ? *(filtre : `exndrd_act BETWEEN 01/01/2017 AND 31/01/2017`)* | ? | ? |
-| `VPRN_BDO` | ? | ? *(pas de filtre dans la requête POC)* | ? | ? |
-| `VPRA` | ? | ? *(pas de filtre dans la requête POC)* | ? | ? |
-| `VPIJ` | ? | ? *(pas de filtre dans la requête POC)* | ? | ? |
+| Vue        | Nb lignes total | Nb lignes après filtre POC                                    | Taille estimée (GB) | Vue matérialisée possible ? |
+| ---------- | --------------- | ------------------------------------------------------------- | ------------------- | --------------------------- |
+| `VACT`     | ?               | ? *(filtre : `exndrd_act BETWEEN 01/01/2017 AND 31/01/2017`)* | ?                   | ?                           |
+| `VPRN_BDO` | ?               | ? *(pas de filtre dans la requête POC)*                       | ?                   | ?                           |
+| `VPRA`     | ?               | ? *(pas de filtre dans la requête POC)*                       | ?                   | ?                           |
+| `VPIJ`     | ?               | ? *(pas de filtre dans la requête POC)*                       | ?                   | ?                           |
 
 ### Notes pour Laurence
 

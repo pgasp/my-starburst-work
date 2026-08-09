@@ -75,9 +75,24 @@ _Consolidé : 2026-07-28 — maj ODBC PowerCenter depuis fil email 27/07_
 ## Open Action Items — TigerGraph / Twin (2026-08-05)
 - [x] TigerGraph **mis de côté** par Vinh-Thuy (2026-08-05) — pas d'API REST exposée, pas de chemin Starburst identifié → abandon
 - [ ] **Pascal** — Intro call vendredi 08-08 15h30 : Abdou + spécialiste connecteur REST Starburst — scope expérimentation ServiceNow 🟡
-- [ ] **Pascal** — Étendre licence SEP trial PA3i (expire ~15 août) 🟡
+- [x] **Pascal** — Étendre licence SEP trial PA3i → demande envoyée à Korbi (message Slack 2026-08-07)
 - [ ] **Pascal** — Clarifier JWT passthrough Starburst → ServiceNow (token relay vs RLS BIAC) 🟡
 - [ ] **Vinh-Thuy** — Organiser réunion avec Nicolas Reiner (ServiceNow BNPP) + Abdou + Dominique pour Expérimentation 1
+
+## Plan couverture vacances Pascal — POC Twin / ServiceNow
+
+_Communiqué à Korbi le 2026-08-07_
+
+**Abdou (BNPP)** :
+- Ouvrir les flux réseau vers l'API ServiceNow
+- Récupérer les credentials d'accès ServiceNow et le swagger
+- Organiser une session de workshop avec SP pour l'intégration du connecteur OpenAPI
+
+**SP — Saravanan Prasadh (Starburst)** :
+- Participer au workshop et intégrer le connecteur OpenAPI avec Abdou
+- Cible : semaine du 20 août, livraison ~27 août
+
+**Retour Pascal** : mise en place de la couche sémantique (Data Products) avec l'équipe PA3i et Abdou
 
 ## Fichiers récents (30j)
 [[CARDIF/2026-07-22 - Atelier Optimisation Requêtes Starburst Insights.md]], [[2026-07-20 - Meeting Son - Value Realization SEP.md]], [[2026-06-30 BNP CIB - Starburst Preparation meeting.md]], [[2026-06-22 - PoC Starburst AI - Point Avancement S2.md]], [[2026-06-02 - Atelier sur site BCEF.md]]

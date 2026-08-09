@@ -9,7 +9,7 @@ _Consolidé : 2026-07-31 — email Hicham consommation + proposition révision C
 
 ## Dernière interaction
 - 2026-07-31 — Email Hicham (9h58) : consommation consolidée + proposition révision Christophe (PDF `Geodis_Proposition_Revision_Volume.pdf`)
-- 2026-07-27 — Feature Requests ClickHouse (Case #23382 → PI-1912)
+- 2026-07-27 — Feature Requests ClickHouse (Case #23382 → PI-1912) https://starburstdata.atlassian.net/jira/polaris/projects/PI/ideas/view/337664ca-bab7-4433-be0c-5c4fb5c83a66?selectedIssue=PI-1912
 - 2026-07-09 — [[2026-07-09 - Call Hicham Guelai - Azure Regions et BIAC API Strategy.md]]
 
 ## Consommation vCPU — État 31 juillet 2026

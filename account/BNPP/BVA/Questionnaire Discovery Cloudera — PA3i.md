@@ -3,18 +3,6 @@
 _Pascal Gasp · Starburst Data · [MOIS ANNÉE]_
 _À compléter par [Nom] — BNP Paribas PA3i_
 
----
-
-[Prénom],
-
-Suite à notre échange du [DATE], voici le questionnaire de discovery pour cadrer le Business Value Assessment (BVA). L'objectif : comprendre votre empreinte Cloudera actuelle pour (1) identifier les workloads que Starburst peut remplacer, (2) dimensionner l'architecture cible on-premise et (3) construire un TCO comparatif chiffré — dans le cadre de votre mandat de réduction des coûts data de -30% d'ici 2030.
-
-> ℹ️ *Note PA3i : BNPP déployant exclusivement on-premise, les options CDP Public Cloud (AWS, Azure, GCP) ne sont pas applicables. Ce questionnaire cible un périmètre CDP Private Cloud (Kubernetes) ou CDH/HDP on-prem existant.*
-
-Pas d'inquiétude si certaines réponses sont approximatives — une fourchette vaut mieux qu'un blanc. Retournez-le à pascal.gasp@starburstdata.com quand vous avez les éléments.
-
----
-
 ## 1. Infrastructure Cloudera actuelle
 
 **1a. Version Cloudera déployée ?**

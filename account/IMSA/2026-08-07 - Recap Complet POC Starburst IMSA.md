@@ -144,13 +144,13 @@ Le wall time reste ~4 min 45 car les 8 autres tables sont encore en Informix (ac
 
 ## 7. Benchmark Cloudera vs Starburst (2026-07-28)
 
-| Paramètre               | Valeur                                                                |
-| ----------------------- | --------------------------------------------------------------------- |
-| Table testée            | 14 millions de lignes                                                 |
-| Configuration Cloudera  | 27 nœuds Hive                                                         |
-| Configuration Starburst | 3 workers, 8 vCPU chacun (24 vCPU total)                              |
-| Résultat                | Équivalent à 2 minutes d'écart                                        |
-| **Argument TCO**        | À compute ×5 inférieur, Starburst fait équivalent ou mieux → ROI fort |
+| Paramètre | Valeur |
+|---|---|
+| Table testée | 14 millions de lignes |
+| Configuration Cloudera (Hive) | Nombre de nœuds alloués non connu — **1 nœud Hive = au moins 64 vCPU** (confirmé par Lionel) |
+| Configuration Starburst | 3 workers, 8 vCPU chacun = **24 vCPU total** |
+| Résultat | Équivalent, 2 minutes d'écart |
+| **Argument TCO** | Starburst avec 24 vCPU fait jeu égal avec Hive dont chaque nœud dispose d'au moins 64 vCPU — à compute au moins ×2.7 inférieur pour un seul nœud Hive, davantage si plusieurs nœuds mobilisés |
 
 ---
 

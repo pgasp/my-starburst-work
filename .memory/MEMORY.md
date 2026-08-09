@@ -15,9 +15,15 @@
 - [Connecteur Informix — décision no-build](project_imsa_informix_connector.md) — Pas de connecteur Trino dédié tant que POC non concluant ; wrapper v1.8.0 + IBM 4.10.13 suffit
 - [sep-poc-values.yaml — incohérence version initFile](project_imsa_initfile_version.md) — initFile déploie v1.2.0 mais cluster tourne en v1.4.0 ; à corriger avant tout helm upgrade
 
+## Disponibilité
+- [Congés Pascal — août 2026](project_pascal_conges.md) — En congés jusqu'au 26/08 inclus, retour 27/08
+
 ## Projets en cours
 - [France Travail — Sizing 2026-07-22](project_france_travail_sizing.md) — T-shirt L, 15 workers prod, 736 vCPUs licensed, Warp Speed BI (11 NVMe) ; hot data TBC ; artifact HTML publié
 - [Geodis — Move to Galaxy TCO](project_geodis_galaxy_tco.md) — TCO révisé : on-prem $2,387K vs Galaxy $2,034K (+$353K Galaxy) ; PPTX Delio Amato généré
+
+## Références assets
+- [Logo Starburst officiel](reference_starburst_logo.md) — `template/Starburst_Rev_Enterprise_Logo_White.png` — à intégrer en base64 dans tout artifact HTML
 
 ## Références cluster
 - [Skill /starburst-sizing — repo standalone](reference_sizing_skill_repo.md) — https://github.com/pgasp/starburst-sizing-skill — symlink depuis workspace, même pattern que starburst-demo

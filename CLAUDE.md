@@ -86,13 +86,17 @@ dataproduct/servers/              # Connexions cluster — .env.<cluster> (SB_HO
 daily/                            # Daily briefs (YYYY-MM-DD-brief.md)
 weekly/                           # Weekly 1:1 notes with manager (YYYY-MM-DD - Weekly 1:1 <Name>.md)
 marketing/                        # Marketing activities — tracker + individual activity notes
-promo-staff/                      # Promotions and staff-related notes
+events/                           # Event notes — one sub-folder per event (YYYY-MM-DD-event-name/)
+qbr/                              # QBR materials per AE (thierry/, vanessa/, …)
+starburst-release/                # Starburst release notes and changelogs
 research/                         # Research and topic deep-dives
+template/                         # Static assets — logo PNG, PPTX brand template
+templates/                        # Obsidian note templates
 .claude/commands/                 # Claude Code slash commands (custom skills)
 .context-portfolio/               # Pascal's personal context (role, style, domain knowledge)
 ```
 
-The `account/` folder currently contains: ADP, BNPP, CHU Toulouse, CNAM, CNSA, Credit Agricole, France Travail, Geodis, IMSA, INCA, La Banque Postale, Partner, SG, SNCF C&T, Telefonica, Unicancer, Uniko.
+The `account/` folder currently contains: ADP, BNPP, CCF, CHU Toulouse, CNAM, CNAV, CNSA, Caisse des Dépôts, Carrefour Brazil, Credit Agricole, France Travail, Geodis, Harmonie Mutuelle, IMSA, INCA, La Banque Postale, MGEN, Partner, SG, SNCF C&T, Telefonica, Thales, Unicancer, Uniko.
 
 ### Account context files (`_context.md`)
 

@@ -3,16 +3,6 @@
 _Pascal Gasp · Starburst Data · [MOIS ANNÉE]_
 _À compléter par [Nom] — BNP Paribas PA3i_
 
----
-
-[Prénom],
-
-Suite à notre échange du [DATE], voici le questionnaire de discovery pour cadrer le Business Value Assessment (BVA). L'objectif : comprendre votre environnement Teradata actuel pour (1) identifier les workloads que Starburst peut prendre en charge, (2) dimensionner l'architecture cible on-premise et (3) construire un TCO comparatif chiffré — dans le cadre de votre mandat de réduction des coûts data de -30% d'ici 2030.
-
-Pas d'inquiétude si certaines réponses sont approximatives — une fourchette vaut mieux qu'un blanc. Retournez-le à pascal.gasp@starburstdata.com quand vous avez les éléments.
-
----
-
 ## 1. Infrastructure Teradata actuelle
 
 **1a. Version Teradata déployée ?**

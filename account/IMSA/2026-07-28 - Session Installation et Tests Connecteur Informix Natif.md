@@ -31,7 +31,7 @@ Lundi, 28 Jul 26
 
 - Table testée : 14 millions de lignes
 - Résultat brut : 2 minutes d'écart, légèrement en faveur de Starburst — en apparence peu significatif
-- **Pascal rectifie** : Cloudera mobilisait 27 nœuds Hive pour la même requête, vs 3 workers Starburst (8 vCPU chacun = 24 vCPU total). À compute 5× inférieur, Starburst fait mieux ou équivalent → **argument TCO fort**
+- **Pascal rectifie** : Starburst utilise 3 workers (8 vCPU chacun = 24 vCPU total). Le nombre de nœuds Hive alloués n'est pas connu précisément — Lionel a confirmé qu'un nœud Hive dispose d'au moins 64 vCPU. À compute au moins ×2.7 inférieur (et probablement bien davantage si plusieurs nœuds Hive mobilisés), Starburst fait jeu égal → **argument TCO fort**
 - L'ancien connecteur JDBC (generic-jdbc) ne fait pas de pushdown JOIN : les tables sont scannées séparément puis jointes dans Starburst → requêtes de jointures à 1+ minute vs quelques secondes côté Informix natif
 
 ### Architecture de la solution (explication Pascal pour Clément)
