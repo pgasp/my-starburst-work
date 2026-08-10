@@ -666,7 +666,7 @@ body {
     <h1 class="hd-title">Starburst for <em>PA3i</em><br>The data platform for tomorrow</h1>
     <p class="hd-sub">Strategic positioning against existing technologies</p>
     <div class="hd-meta">
-      <span class="hd-meta-item">Destinataire&nbsp;&nbsp;<span>Son · CTO PA3i / BNP Paribas</span></span>
+      <span class="hd-meta-item">Recipient&nbsp;&nbsp;<span>Son · CTO PA3i / BNP Paribas</span></span>
       <span class="hd-meta-item">Prepared by&nbsp;&nbsp;<span>Pascal Gasp · Starburst Data</span></span>
       <span class="hd-meta-item">Date&nbsp;&nbsp;<span>August 2026</span></span>
     </div>
@@ -733,18 +733,18 @@ body {
             <div class="strat-align-body">PA3i has established a clear architectural principle: <strong>decouple compute from storage</strong>. Data on IBM COS (Iceberg). Compute on demand. Denodo adds a virtualisation layer <em>on top of</em> Teradata, Cloudera and SAS — these systems keep running, their costs remain. <strong>Starburst is the decoupled compute — not one more tool, the target architecture itself.</strong></div>
           </div>
           <ul class="comp-pts">
-            <li><strong>Query as a Service — un seul moteur SQL sur toutes les sources&nbsp;:</strong> <span class="uql-pill">QaaS</span> During migration, Starburst federates Teradata, Cloudera, Oracle, SAS and Iceberg from a single access point — without rewriting downstream applications. After migration, this same engine becomes the query layer of the target architecture. Denodo requires maintaining a mapping repository per source, without ever consolidating the architecture.</li>
+            <li><strong>Query as a Service — one SQL engine across all sources:</strong> <span class="uql-pill">QaaS</span> During migration, Starburst federates Teradata, Cloudera, Oracle, SAS and Iceberg from a single access point — without rewriting downstream applications. After migration, this same engine becomes the query layer of the target architecture. Denodo requires maintaining a mapping repository per source, without ever consolidating the architecture.</li>
             <li><strong>Denodo adds a layer — not a migration:</strong> Denodo virtualises existing sources without replacing them. Teradata keeps running at full capacity, Cloudera likewise, SAS likewise. TCO savings remain zero. Starburst offloads analytical workloads, enables licence reduction on source systems, and prepares progressive decommissioning.</li>
             <li><strong>Starburst reads at source without moving data:</strong> for complex queries, Denodo exports data to a separate MPP cluster (latency, sovereignty, additional infrastructure). Starburst parallelises directly on IBM COS and sources — native pushdown, zero movement, zero copy.</li>
             <li><strong>Trino vs. fork PrestoDB&nbsp;:</strong> Denodo includes an MPP based on a separately deployed PrestoDB fork. Starburst is the world's leading contributor to Trino — native Iceberg engine, ACID, time travel, automatic compaction. No bolt-on, no separate deployment.</li>
             <li><strong>AIDA — Governed AI on Data Products:</strong> Starburst's AI agent builds directly on existing BIAC entitlements. Every natural-language query respects access control — governed enterprise deployment from Day 1.</li>
           </ul>
           <div class="oss-note">
-            <div class="oss-note-title">Trino open source suffit-il&nbsp;?</div>
+            <div class="oss-note-title">Is Trino open source sufficient?</div>
             <ul>
               <li><strong>Enterprise security:</strong> BIAC, Row-Level Security, Column Masking at scale — absent from Trino OSS</li>
-              <li><strong>Data Products et IA&nbsp;:</strong> business governance, semantic layer, lineage, AIDA — not available in the open-source distribution</li>
-              <li><strong>Support enterprise&nbsp;:</strong> SLA 24/7, certified security patches, production incident response</li>
+              <li><strong>Data Products &amp; AI:</strong> business governance, semantic layer, lineage, AIDA — not available in the open-source distribution</li>
+              <li><strong>Enterprise support:</strong> SLA 24/7, certified security patches, production incident response</li>
               <li>Trino OSS provides the engine. Starburst Enterprise provides the platform ready for banking production.</li>
             </ul>
           </div>
@@ -763,7 +763,7 @@ body {
         </div>
         <div class="comp-r">
           <ul class="comp-pts">
-            <li><strong>Le constat chez BCEF&nbsp;:</strong> 80 to 90% of Teradata use cases at BCEF are standard BI and data exploration. These workloads do not require a costly proprietary DWH — they can be served directly from object storage queried via Starburst.</li>
+            <li><strong>The finding at BCEF:</strong> 80 to 90% of Teradata use cases at BCEF are standard BI and data exploration. These workloads do not require a costly proprietary DWH — they can be served directly from object storage queried via Starburst.</li>
             <li><strong>Data Tiering strategy — already in motion across the group:</strong> Cardif is already applying this approach to reduce Oracle footprint on analytics and Data Science workloads. BCEF goes further: Teradata offload to IBM COS in Iceberg format is already underway — Starburst serves BI and Data Science workloads directly from those open tables.</li>
             <li><strong>Immediate cost impact:</strong> reducing Teradata workload translates directly into licence and infrastructure cost reduction. ROI is calculable from the Business Value Assessment — with real PA3i metrics.</li>
             <li><strong>Zero forced migration:</strong> Starburst federates Teradata as one source among others during the transition. Progressive, controlled migration, no big bang — teams keep working without interruption.</li>
@@ -785,7 +785,7 @@ body {
               <div class="rex-metrics">
                 <div class="rex-metric"><div class="rex-metric-value">3×</div><div class="rex-metric-label">query performance</div></div>
                 <div class="rex-metric"><div class="rex-metric-value">700+</div><div class="rex-metric-label">pipelines eliminated</div></div>
-                <div class="rex-metric"><div class="rex-metric-value">3×</div><div class="rex-metric-label">adoption utilisateurs</div></div>
+                <div class="rex-metric"><div class="rex-metric-value">3×</div><div class="rex-metric-label">user adoption</div></div>
               </div>
             </div>
           </div>
@@ -846,7 +846,7 @@ body {
               <div class="rex-client">Geodis&nbsp;<span>· Global logistics · Starburst Enterprise — multi-source hybrid federation</span></div>
               <div class="rex-metrics">
                 <div class="rex-metric"><div class="rex-metric-value">+600&nbsp;%</div><div class="rex-metric-label">performance gain</div></div>
-                <div class="rex-metric"><div class="rex-metric-value">3,5&nbsp;s</div><div class="rex-metric-label">average time per query</div></div>
+                <div class="rex-metric"><div class="rex-metric-value">3.5&nbsp;s</div><div class="rex-metric-label">average time per query</div></div>
                 <div class="rex-metric"><div class="rex-metric-value">139K</div><div class="rex-metric-label">business queries / day</div></div>
               </div>
             </div>
@@ -880,7 +880,7 @@ body {
       <div class="lbl">Next steps</div>
       <div class="ns-title">From positioning to measured value</div>
       <ul class="ns-list">
-        <li><strong>Retourner les questionnaires BVA&nbsp;:</strong> the Discovery questionnaires for Teradata, SAS and Cloudera are attached to this document. Returning them completed will allow the BVA simulations below to be refined with your real data and produce your personalised PA3i ROI.</li>
+        <li><strong>Return the BVA questionnaires:</strong> the Discovery questionnaires for Teradata, SAS and Cloudera are attached to this document. Returning them completed will allow the BVA simulations below to be refined with your real data and produce your personalised PA3i ROI.</li>
         <li><strong>Business Value Assessment (BVA):</strong> from questionnaire responses, precisely model ROI on Teradata offload, SAS migration and Cloudera Impala/Hive replacement — with real PA3i metrics. Target: demonstrate achievement of the −30% data cost mandate by 2030 from year 1.</li>
         <li><strong>Proof of Value — Cash Management&nbsp;:</strong> start on the validated scope (Cash Management Workload Assessment) to produce a tangible result in 4 to 6 weeks.</li>
       </ul>
@@ -900,17 +900,17 @@ body {
             <tbody>
               <tr>
                 <td>Current TCO</td>
-                <td>4 990 k€/an</td>
-                <td>2 010 k€/an</td>
-                <td>5 000 k€/an</td>
-                <td class="bva-tot">12 000 k€/an</td>
+                <td>4 990 k€/year</td>
+                <td>2 010 k€/year</td>
+                <td>5 000 k€/year</td>
+                <td class="bva-tot">12 000 k€/year</td>
               </tr>
               <tr>
                 <td>Gross savings</td>
-                <td class="bva-green">3 200 k€/an</td>
-                <td class="bva-green">1 040 k€/an</td>
-                <td class="bva-green">3 748 k€/an</td>
-                <td class="bva-green-tot">7 988 k€/an</td>
+                <td class="bva-green">3 200 k€/year</td>
+                <td class="bva-green">1 040 k€/year</td>
+                <td class="bva-green">3 748 k€/year</td>
+                <td class="bva-green-tot">7 988 k€/year</td>
               </tr>
               <tr>
                 <td>TCO reduction</td>

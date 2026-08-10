@@ -126,7 +126,7 @@ select { cursor:pointer; }
  <p class="hd-sub">Complete this questionnaire to allow Starburst to model the ROI of replacing Hive/Impala with your actual data</p>
  <div class="hd-meta">
  <span class="hd-meta-item">Entity&nbsp;&nbsp;<span>To be filled in</span></span>
- <span class="hd-meta-item">Scope&nbsp;&nbsp;<span>Hive, Impala — sortie HDP/CDP</span></span>
+ <span class="hd-meta-item">Scope&nbsp;&nbsp;<span>Hive, Impala — HDP/CDP exit</span></span>
  <span class="hd-meta-item">Prepared by&nbsp;&nbsp;<span>Pascal Gasp · Starburst Data</span></span>
  <span class="hd-meta-item">Date&nbsp;&nbsp;<span>August 2026</span></span>
  </div>
@@ -147,7 +147,7 @@ select { cursor:pointer; }
  <div class="field">
  <label class="field-label">Job title</label>
  <input type="text">
-          <span class="field-hint">ex : Hadoop Lead, Architecte Data Platform</span>
+          <span class="field-hint">e.g. Hadoop Lead, Data Platform Architect</span>
  </div>
  <div class="field">
  <label class="field-label">Email</label>
@@ -157,12 +157,12 @@ select { cursor:pointer; }
  <div class="field">
  <label class="field-label">Department</label>
  <input type="text">
-          <span class="field-hint">ex : DataHub, ITSS </span>
+          <span class="field-hint">e.g. DataHub, ITSS </span>
  </div>
  <div class="field span-2">
  <label class="field-label">Key applications hosted on Cloudera</label>
  <textarea></textarea>
-          <span class="field-hint">ex : DataHub , pipeline ingestion Cardif, alimentation DW…</span>
+          <span class="field-hint">e.g. DataHub, Cardif ingestion pipeline, DW feed…</span>
  </div>
  </div>
  </div>
@@ -185,28 +185,28 @@ select { cursor:pointer; }
  <div class="field">
  <label class="field-label">Version</label>
  <input type="text">
-          <span class="field-hint">ex : CDP 7.1.7, CDH 6.3</span>
+          <span class="field-hint">e.g. CDP 7.1.7, CDH 6.3</span>
  </div>
  <div class="field">
  <label class="field-label">Number of Worker nodes</label>
  <input type="number">
-          <span class="field-hint">ex : 30</span>
+          <span class="field-hint">e.g. 30</span>
  </div>
  <div class="field">
  <label class="field-label">🔴 vCPUs per Worker node</label>
  <span class="field-hint">Required to size the Starburst replacement</span>
  <input type="number">
-          <span class="field-hint">ex : 24</span>
+          <span class="field-hint">e.g. 24</span>
  </div>
  <div class="field">
  <label class="field-label">🔴 RAM per Worker node (GB)</label>
  <input type="number">
-          <span class="field-hint">ex : 192</span>
+          <span class="field-hint">e.g. 192</span>
  </div>
  <div class="field">
  <label class="field-label">Total HDFS capacity (TB)</label>
  <input type="number">
-          <span class="field-hint">ex : 300</span>
+          <span class="field-hint">e.g. 300</span>
  </div>
  <div class="field span-2">
  <label class="field-label">Active components</label>
@@ -227,22 +227,22 @@ select { cursor:pointer; }
  <div class="field">
  <label class="field-label">Hive (batch analytics) %</label>
  <input type="number">
-          <span class="field-hint">ex : 25</span>
+          <span class="field-hint">e.g. 25</span>
  </div>
  <div class="field">
  <label class="field-label">Impala (interactive / BI) %</label>
  <input type="number">
-          <span class="field-hint">ex : 25</span>
+          <span class="field-hint">e.g. 25</span>
  </div>
  <div class="field">
  <label class="field-label">Spark (ingestion, ML, transformation) %</label>
  <input type="number">
-          <span class="field-hint">ex : 40</span>
+          <span class="field-hint">e.g. 40</span>
  </div>
  <div class="field">
  <label class="field-label">Others (HBase, Kafka, etc.) %</label>
  <input type="number">
-          <span class="field-hint">ex : 10</span>
+          <span class="field-hint">e.g. 10</span>
  </div>
  <div class="field">
  <label class="field-label">Cloudera end-of-support date</label>
@@ -250,7 +250,7 @@ select { cursor:pointer; }
           <span class="field-hint">e.g. Jan 2026, already expired</span>
  </div>
  <div class="field">
- <label class="field-label">HDP/CDP exit strategy validated&nbsp;?</label>
+ <label class="field-label">HDP/CDP exit strategy validated?</label>
  <div class="radios">
  <label class="radio"><input type="radio" name="cl_exit"> Yes</label>
  <label class="radio"><input type="radio" name="cl_exit"> In progress</label>
@@ -267,27 +267,27 @@ select { cursor:pointer; }
  <div class="field">
  <label class="field-label">Hive queries / day</label>
  <input type="number">
-          <span class="field-hint">ex : 500</span>
+          <span class="field-hint">e.g. 500</span>
  </div>
  <div class="field">
  <label class="field-label">Impala queries / day</label>
  <input type="number">
-          <span class="field-hint">ex : 3 000</span>
+          <span class="field-hint">e.g. 3,000</span>
  </div>
  <div class="field">
  <label class="field-label">Average Hive query time (min)</label>
  <input type="number">
-          <span class="field-hint">ex : 15</span>
+          <span class="field-hint">e.g. 15</span>
  </div>
  <div class="field">
  <label class="field-label">Average Impala query time (s)</label>
  <input type="number">
-          <span class="field-hint">ex : 4</span>
+          <span class="field-hint">e.g. 4</span>
  </div>
  <div class="field">
  <label class="field-label">Data volume processed / day (TB)</label>
  <input type="number">
-          <span class="field-hint">ex : 2</span>
+          <span class="field-hint">e.g. 2</span>
  </div>
  <div class="field">
  <label class="field-label">Dominant data formats</label>
@@ -313,33 +313,33 @@ select { cursor:pointer; }
  <div class="field">
  <label class="field-label">Cloudera license (k€/year)</label>
  <input type="number">
-          <span class="field-hint">ex : 1 150</span>
+          <span class="field-hint">e.g. 1,150</span>
  </div>
  <div class="field">
  <label class="field-label">🔴 Cloudera support (k€/year)</label>
  <span class="field-hint">CDP Enterprise support contract — separate from license</span>
  <input type="number">
-          <span class="field-hint">ex : 125</span>
+          <span class="field-hint">e.g. 125</span>
  </div>
  <div class="field">
  <label class="field-label">Infrastructure / servers (k€/year)</label>
  <input type="number">
-          <span class="field-hint">ex : 450</span>
+          <span class="field-hint">e.g. 450</span>
  </div>
  <div class="field">
  <label class="field-label">Datacenter — racks, energy (k€/year)</label>
  <input type="number">
-          <span class="field-hint">ex : 150</span>
+          <span class="field-hint">e.g. 150</span>
  </div>
  <div class="field">
  <label class="field-label">Dedicated Hadoop staff (FTE)</label>
  <input type="number">
-          <span class="field-hint">ex : 2</span>
+          <span class="field-hint">e.g. 2</span>
  </div>
  <div class="field">
  <label class="field-label">🔴 Average fully-loaded FTE cost (k€/year)</label>
  <input type="number">
-          <span class="field-hint">ex : 100</span>
+          <span class="field-hint">e.g. 100</span>
  </div>
  <div class="field span-2">
  <label class="field-label">Target object storage</label>
@@ -354,7 +354,7 @@ select { cursor:pointer; }
  <div class="field span-2">
  <label class="field-label">Other associated costs</label>
  <textarea></textarea>
-          <span class="field-hint">ex : support, consulting, formation…</span>
+          <span class="field-hint">e.g. support, consulting, training…</span>
  </div>
  </div>
  </div>
@@ -364,9 +364,9 @@ select { cursor:pointer; }
  <div class="section-title">Roadmap &amp; priorities</div>
  <div class="grid-2">
  <div class="field">
- <label class="field-label">Spark alternative maintained (outside Hive/Impala)&nbsp;?</label>
+ <label class="field-label">Spark alternative maintained (outside Hive/Impala)?</label>
  <div class="radios">
- <label class="radio"><input type="radio" name="cl_spark"> Yes, Spark reste sur Cloudera</label>
+ <label class="radio"><input type="radio" name="cl_spark"> Yes, Spark remains on Cloudera</label>
  <label class="radio"><input type="radio" name="cl_spark"> No, full migration planned</label>
  <label class="radio"><input type="radio" name="cl_spark"> Not decided</label>
  </div>

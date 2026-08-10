@@ -184,8 +184,8 @@ tbody td.red { color: var(--red); }
             <tr><td>Number of data nodes</td><td>30 nodes</td></tr>
             <tr><td>Total vCPUs</td><td>720 vCPUs</td></tr>
             <tr><td>Total RAM</td><td>5 760 GB</td></tr>
-            <tr><td>HDFS data / object storage</td><td>~300 To</td></tr>
-            <tr><td>Active query engines</td><td>Hive LLAP (batch), Impala (interactif)</td></tr>
+            <tr><td>HDFS data / object storage</td><td>~300 TB</td></tr>
+            <tr><td>Active query engines</td><td>Hive LLAP (batch), Impala (interactive)</td></tr>
             <tr><td>Object storage target</td><td>IBM Cloud Object Storage (COS) — Apache Iceberg</td></tr>
           </tbody>
         </table>
@@ -203,7 +203,7 @@ tbody td.red { color: var(--red); }
           <tbody>
             <tr><td>Cloudera CDP License (annual subscription)</td><td class="num">1 150</td><td>CDP PVC Enterprise, 50+ nodes, Fresh scope *</td></tr>
             <tr><td>Infrastructure (servers, HDFS storage, arrays)</td><td class="num">450</td><td>5-year depreciation, denser cluster</td></tr>
-            <tr><td>Datacenter (rack, power, cooling)</td><td class="num">150</td><td>~40 k€/rack/an × ~4 racks</td></tr>
+            <tr><td>Datacenter (rack, power, cooling)</td><td class="num">150</td><td>~40 k€/rack/year × ~4 racks</td></tr>
             <tr><td>Cloudera Support (annual contract)</td><td class="num">125</td><td>~11% of license</td></tr>
             <tr><td>Maintenance / operations — 2 FTE platform engineers</td><td class="num">135</td><td>2 × 67 k€ fully loaded / year</td></tr>
             <tr><td class="total">Total annual Cloudera TCO</td><td class="num total">2 010</td><td class="total">≈ 2 M€ *</td></tr>
@@ -230,13 +230,13 @@ tbody td.red { color: var(--red); }
         </table>
       </div>
         <div style="margin-top:12px;padding:10px 14px;background:var(--bg2,#EEF3FB);border-left:3px solid #1565C0;font-size:10px;color:var(--muted);line-height:1.6;">
-          <strong>Spark on K8s — DataHub v2 (BNPP interne) :</strong>
+          <strong>Spark on K8s — DataHub v2 (BNPP internal):</strong>
           Spark workloads (35% of queries, 40% CPU) migrate to <strong>DataHub v2</strong>, BNPP's internal data platform embedding both Spark on Kubernetes and Starburst.
-          La migration Cloudera est donc <strong>totale</strong> — aucun composant ne subsiste sur l'infrastructure Cloudera existante.
+          The Cloudera migration is therefore <strong>complete</strong> — no component remains on the existing Cloudera infrastructure.
         </div>
 
       <div style="margin-top:20px;">
-        <div class="lbl">Gain de performance Impala → Starburst (real customers)</div>
+        <div class="lbl">Performance gain Impala → Starburst (real customers)</div>
         <div class="perf-bar-row">
           <span class="perf-bar-label">Typical BI query (Impala)</span>
           <div class="perf-bar-wrap"><div class="perf-bar before" style="width:100%"></div></div>
@@ -305,11 +305,11 @@ tbody td.red { color: var(--red); }
         </div>
         <div>
           <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px;">Complementary tooling (recurring)</div>
-          <table><thead><tr><th>Recurring tooling</th><th style="text-align:right">k€/an</th></tr></thead><tbody>
+          <table><thead><tr><th>Recurring tooling</th><th style="text-align:right">k€/year</th></tr></thead><tbody>
             <tr><td>Cluster monitoring / observability</td><td class="num">25</td></tr>
             <tr><td>Ops support + connector maintenance</td><td class="num">25</td></tr>
             <tr><td>DataHub v2 platform operations (Spark on K8s)</td><td class="num">100</td></tr>
-            <tr class="total"><td class="total">Total recurring</td><td class="num total">150 k€/an</td></tr>
+            <tr class="total"><td class="total">Total recurring</td><td class="num total">150 k€/year</td></tr>
           </tbody></table>
         </div>
       </div>
@@ -324,7 +324,7 @@ tbody td.red { color: var(--red); }
         <tr><td>Migration investment (one-time)</td><td class="num">− 210</td><td class="num">—</td><td class="num">—</td></tr>
         <tr><td>Recurring tooling</td><td class="num">− 150</td><td class="num">− 150</td><td class="num">− 150</td></tr>
         <tr class="total"><td class="total">Annual net</td><td class="num total green">160 k€</td><td class="num total green">630 k€</td><td class="num total green">890 k€</td></tr>
-        <tr><td>Net TCO reduction nette</td><td class="num">− 8 %</td><td class="num">− 31 %</td><td class="num">− 44 %</td></tr>
+        <tr><td>Net TCO reduction</td><td class="num">− 8 %</td><td class="num">− 31 %</td><td class="num">− 44 %</td></tr>
       </tbody></table></div>
       <div style="margin-top:10px;padding:10px 14px;background:var(--bg2,#EAF5EE);border-left:3px solid var(--green,#1A7A3C);font-size:10px;color:var(--muted);line-height:1.5;">
         <strong>Break-even: Y1</strong> — €210k recovered in &lt; 4 months. Cloudera Licence + Support eliminated 100%. −30% mandate achieved in Y2 (−31% net).

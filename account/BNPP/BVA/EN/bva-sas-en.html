@@ -227,7 +227,7 @@ tbody td.red { color: var(--red); }
             <tr><td>Credit risk models (IFRS 9, PD/LGD/EAD)</td><td class="num">20 %</td><td class="num">25 %</td><td><span class="badge badge-yes">Starburst + Python/MLflow</span></td></tr>
             <tr><td>Teradata → SAS data extraction / transformation</td><td class="num">15 %</td><td class="num">15 %</td><td><span class="badge badge-yes">Starburst ETL + Iceberg</span></td></tr>
             <tr><td>Ad-hoc analysis — statistics, data science</td><td class="num">15 %</td><td class="num">10 %</td><td><span class="badge badge-yes">JupyterHub / Python</span></td></tr>
-            <tr><td>SAS/ETS — macroeconometric models, specific models</td><td class="num">15 %</td><td class="num">10 %</td><td><span class="badge badge-no">SAS maintenu</span></td></tr>
+            <tr><td>SAS/ETS — macroeconometric models, specific models</td><td class="num">15 %</td><td class="num">10 %</td><td><span class="badge badge-no">SAS maintained</span></td></tr>
             <tr><td class="total">Migratable to Starburst + Python</td><td class="num total green">75 %</td><td class="num total green">90 %</td><td class="total"></td></tr>
           </tbody>
         </table>
@@ -299,7 +299,7 @@ tbody td.red { color: var(--red); }
         <tr><td>Migration investment (one-time)</td><td class="num">− 470</td><td class="num">—</td><td class="num">—</td></tr>
         <tr><td>Recurring tooling (Python + monitoring)</td><td class="num">− 150</td><td class="num">− 150</td><td class="num">− 150</td></tr>
         <tr class="total"><td class="total">Net annual</td><td class="num total green">504 k€</td><td class="num total green">2 099 k€</td><td class="num total green">3 598 k€</td></tr>
-        <tr><td>TCO Reduction nette</td><td class="num">− 10 %</td><td class="num">− 42 %</td><td class="num">− 72 %</td></tr>
+        <tr><td>Net TCO reduction</td><td class="num">− 10 %</td><td class="num">− 42 %</td><td class="num">− 72 %</td></tr>
       </tbody></table></div>
       <div style="margin-top:10px;padding:10px 14px;background:var(--bg2,#EAF5EE);border-left:3px solid var(--green,#1A7A3C);font-size:10px;color:var(--muted);line-height:1.5;">
         <strong>Longest migration: 30% achieved in Y1</strong> — BCBS 239/COREP/FINREP require regulatory sign-off before cutover. −30% target met in Y2 (−42% net). Net Y3+: <strong>3 598 k€/year</strong> after recurring tooling (€150k/year Python + MLflow + monitoring).
@@ -340,7 +340,7 @@ tbody td.red { color: var(--red); }
     <div class="hyp">
       <div class="hyp-title">Assumptions — to be validated via the BVA questionnaire</div>
       <ul>
-        <li>Licence SAS totale : ~3 300 k€/year (Base 2 150 k€ + Risk 800 k€ + ACCESS 350 k€) — contrats SAS enterprise grands comptes FSI varient significativement *</li>
+        <li>Total SAS licence: ~€3,300k/year (Base €2,150k + Risk €800k + ACCESS €350k) — SAS enterprise contracts for large FSI accounts vary significantly *</li>
         <li>Migratable workloads: 75% — to be validated by SAS job inventory (SAS Log Analyzer or Grid Manager audit)</li>
         <li>Python tooling cost: 70 k€/year — may be zero if JupyterHub / Dataiku already in place at BCEF</li>
         <li>Starburst .sas7bdat connector: included in Engineering — to confirm with product PM</li>

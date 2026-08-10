@@ -147,7 +147,7 @@ select { cursor:pointer; }
  <div class="field">
  <label class="field-label">Title / Role</label>
  <input type="text">
-          <span class="field-hint">ex : Architecte Data, DBA Lead</span>
+          <span class="field-hint">e.g. Data Architect, DBA Lead</span>
  </div>
  <div class="field">
  <label class="field-label">Email</label>
@@ -157,12 +157,12 @@ select { cursor:pointer; }
  <div class="field">
  <label class="field-label">Department</label>
  <input type="text">
-          <span class="field-hint">ex : ITSS, Cash Management IT</span>
+          <span class="field-hint">e.g. ITSS, Cash Management IT</span>
  </div>
  <div class="field span-2">
  <label class="field-label">Application scope covered by Teradata</label>
  <textarea></textarea>
-          <span class="field-hint">e.g. Cash Management, BCBS239 Regulatory Reporting, Finance Data Mart…, Data Mart Finance…</span>
+          <span class="field-hint">e.g. Cash Management, BCBS239 Regulatory Reporting, Finance Data Mart…</span>
  </div>
  </div>
  </div>
@@ -174,7 +174,7 @@ select { cursor:pointer; }
  <div class="field">
  <label class="field-label">Teradata version</label>
  <input type="text">
-          <span class="field-hint">ex : TD 17.x, TD 16.20</span>
+          <span class="field-hint">e.g. TD 17.x, TD 16.20</span>
  </div>
  <div class="field">
  <label class="field-label">Deployment model</label>
@@ -189,17 +189,17 @@ select { cursor:pointer; }
  <div class="field">
  <label class="field-label">Number of nodes (Production)</label>
  <input type="number">
-          <span class="field-hint">ex : 8</span>
+          <span class="field-hint">e.g. 8</span>
  </div>
  <div class="field">
  <label class="field-label">Number of vCPUs / node 🔴</label>
  <input type="number">
-          <span class="field-hint">ex : 16</span>
+          <span class="field-hint">e.g. 16</span>
  </div>
  <div class="field">
  <label class="field-label">Total storage capacity (TB)</label>
  <input type="number">
-          <span class="field-hint">ex : 200</span>
+          <span class="field-hint">e.g. 200</span>
  </div>
  <div class="field">
  <label class="field-label">Active environments</label>
@@ -214,7 +214,7 @@ select { cursor:pointer; }
  <div class="field">
  <label class="field-label">Hardware / license contract end year</label>
  <input type="text">
-          <span class="field-hint">ex : 2026, 2027</span>
+          <span class="field-hint">e.g. 2026, 2027</span>
  </div>
  </div>
  </div>
@@ -226,12 +226,12 @@ select { cursor:pointer; }
  <div class="field">
  <label class="field-label">Query volume / day (estimate)</label>
  <input type="text">
-          <span class="field-hint">ex : 10 000, &lt; 1 000</span>
+          <span class="field-hint">e.g. 10,000 / &lt; 1,000</span>
  </div>
  <div class="field">
  <label class="field-label">Peak concurrency (simultaneous sessions)</label>
  <input type="number">
-          <span class="field-hint">ex : 50</span>
+          <span class="field-hint">e.g. 50</span>
  </div>
  <div class="field span-2">
  <label class="field-label">Workload breakdown (% approx.)</label>
@@ -240,22 +240,22 @@ select { cursor:pointer; }
  <div class="field">
  <label class="field-label">OLTP / Core Banking (&lt; 10 ms) %</label>
  <input type="number">
-          <span class="field-hint">ex : 10</span>
+          <span class="field-hint">e.g. 10</span>
  </div>
  <div class="field">
  <label class="field-label">BI / Reporting / Dashboards %</label>
  <input type="number">
-          <span class="field-hint">ex : 45</span>
+          <span class="field-hint">e.g. 45</span>
  </div>
  <div class="field">
  <label class="field-label">Data Science / Exploration %</label>
  <input type="number">
-          <span class="field-hint">ex : 25</span>
+          <span class="field-hint">e.g. 25</span>
  </div>
  <div class="field">
  <label class="field-label">ETL / Batch / Ingestion %</label>
  <input type="number">
-          <span class="field-hint">ex : 20</span>
+          <span class="field-hint">e.g. 20</span>
  </div>
  <div class="field span-2">
  <label class="field-label">Top 3 use cases by volume (brief description)</label>
@@ -292,40 +292,40 @@ select { cursor:pointer; }
  <div class="field">
  <label class="field-label">Teradata license (k€/year)</label>
  <input type="number">
-          <span class="field-hint">ex : 2 500</span>
+          <span class="field-hint">e.g. 2,500</span>
  </div>
  <div class="field">
  <label class="field-label">Teradata maintenance &amp; support (k€/year)</label>
  <input type="number">
-          <span class="field-hint">ex : 400</span>
+          <span class="field-hint">e.g. 400</span>
  </div>
  <div class="field">
  <label class="field-label">🔴 Appliance / servers k€/year</label>
  <span class="field-hint">Teradata hardware depreciation (excl. datacenter)</span>
  <input type="number">
-          <span class="field-hint">ex : 1 000</span>
+          <span class="field-hint">e.g. 1,000</span>
  </div>
  <div class="field">
  <label class="field-label">🔴 Datacenter — racks, energy, cooling k€/year</label>
  <input type="number">
-          <span class="field-hint">ex : 350</span>
+          <span class="field-hint">e.g. 350</span>
  </div>
  <div class="field">
  <label class="field-label">Dedicated DBA staff (FTE)</label>
  <input type="number">
-          <span class="field-hint">ex : 4</span>
+          <span class="field-hint">e.g. 4</span>
  </div>
  <div class="field">
  <label class="field-label">🔴 Average fully loaded FTE cost (k€/year)</label>
  <span class="field-hint">Salary + charges — used to calculate headcount savings</span>
  <input type="number">
-          <span class="field-hint">ex : 130</span>
+          <span class="field-hint">e.g. 130</span>
  </div>
  <div class="field span-2">
  <label class="field-label">🟡 Additional Teradata modules (k€/year)</label>
  <span class="field-hint">QueryGrid, ViewPoint, Unity, IntelliFlex — enter total or per module</span>
  <textarea></textarea>
-          <span class="field-hint">ex : QueryGrid 80 k€, ViewPoint 40 k€, Unity 50 k€ — total 200 k€/an</span>
+          <span class="field-hint">e.g. QueryGrid 80 k€, ViewPoint 40 k€, Unity 50 k€ — total 200 k€/year</span>
  </div>
  <div class="field span-2">
  <label class="field-label">Target object storage</label>
@@ -369,7 +369,7 @@ select { cursor:pointer; }
  <div class="field">
  <label class="field-label">Mainframe extraction utility cost (k€/year)</label>
  <input type="number">
-          <span class="field-hint">ex : 150</span>
+          <span class="field-hint">e.g. 150</span>
  </div>
  </div>
  </div>
