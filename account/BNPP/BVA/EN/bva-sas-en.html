@@ -180,7 +180,7 @@ tbody td.red { color: var(--red); }
             <tr><td>SAS CPU cores (Grid)</td><td>~128 cores (socket/core billing)</td></tr>
             <tr><td>SAS data volume (.sas7bdat)</td><td>~80 TB (extracted mainframe tables + Teradata snapshots)</td></tr>
             <tr><td>Main data source</td><td>Teradata BCEF (mainframe decision copy) + nightly batch extractions</td></tr>
-            <tr><td>Main use cases</td><td>Regulatory reporting (BCBS 239, COREP, FINREP), IFRS 9, modèles risque crédit PD/LGD/EAD</td></tr>
+            <tr><td>Main use cases</td><td>Regulatory reporting (BCBS 239, COREP, FINREP), IFRS 9, credit risk models PD/LGD/EAD</td></tr>
             <tr><td>Existing BCEF Starburst access</td><td>Active QUAL cluster: 1 coordinator + 5 workers, 26–28 vCPU, 290 GiB RAM</td></tr>
           </tbody>
         </table>
@@ -302,7 +302,7 @@ tbody td.red { color: var(--red); }
         <tr><td>TCO Reduction nette</td><td class="num">− 10 %</td><td class="num">− 42 %</td><td class="num">− 72 %</td></tr>
       </tbody></table></div>
       <div style="margin-top:10px;padding:10px 14px;background:var(--bg2,#EAF5EE);border-left:3px solid var(--green,#1A7A3C);font-size:10px;color:var(--muted);line-height:1.5;">
-        <strong>Longest migration: 30% achieved in Y1</strong> — BCBS 239/COREP/FINREP require regulatory sign-off before cutover. −30% target met in Y2 (−42% net). Net Y3+: <strong>3 598 k€/year</strong> après outillage récurrent (150 k€/year Python + MLflow + monitoring).
+        <strong>Longest migration: 30% achieved in Y1</strong> — BCBS 239/COREP/FINREP require regulatory sign-off before cutover. −30% target met in Y2 (−42% net). Net Y3+: <strong>3 598 k€/year</strong> after recurring tooling (€150k/year Python + MLflow + monitoring).
       </div>
     </section>
 
@@ -338,10 +338,10 @@ tbody td.red { color: var(--red); }
     <div class="div"></div>
 
     <div class="hyp">
-      <div class="hyp-title">Assumptions — à valider via le questionnaire BVA</div>
+      <div class="hyp-title">Assumptions — to be validated via the BVA questionnaire</div>
       <ul>
         <li>Licence SAS totale : ~3 300 k€/year (Base 2 150 k€ + Risk 800 k€ + ACCESS 350 k€) — contrats SAS enterprise grands comptes FSI varient significativement *</li>
-        <li>Migratable workloads : 75 % — à valider par inventaire des jobs SAS (SAS Log Analyzer ou audit Grid Manager)</li>
+        <li>Migratable workloads: 75% — to be validated by SAS job inventory (SAS Log Analyzer or Grid Manager audit)</li>
         <li>Python tooling cost: 70 k€/year — may be zero if JupyterHub / Dataiku already in place at BCEF</li>
         <li>Starburst .sas7bdat connector: included in Engineering — to confirm with product PM</li>
         <li>BCBS 239 time gain (−70%): based on set-based SQL substitution vs. step-by-step SAS proc; to be benchmarked</li>
