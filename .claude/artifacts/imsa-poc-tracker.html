@@ -1,0 +1,789 @@
+<title>IMSA — Suivi POC Starburst × Informix</title>
+<style>
+  /* ── Tokens ── */
+  :root {
+    --bg:          #F4F6FA;
+    --surface:     #FFFFFF;
+    --surface-2:   #EEF2F8;
+    --border:      #D5DDE9;
+    --border-2:    #E8EDF5;
+    --text-1:      #0F1C30;
+    --text-2:      #3D5168;
+    --text-3:      #7A90A8;
+    --accent:      #1E5FA8;
+    --accent-dim:  #E8EFF9;
+    --ok:          #16845C;
+    --ok-bg:       #E6F5EE;
+    --warn:        #A05C00;
+    --warn-bg:     #FEF3DC;
+    --err:         #B91C1C;
+    --err-bg:      #FEE9E9;
+    --pend:        #4B5EA6;
+    --pend-bg:     #ECEEF9;
+    --prog:        #0284C7;
+    --prog-bg:     #E0F2FE;
+    --neu:         #556070;
+    --neu-bg:      #F0F3F7;
+    --header-h:    56px;
+    --radius:      8px;
+    --radius-sm:   5px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:          #0C1423;
+      --surface:     #111F35;
+      --surface-2:   #192840;
+      --border:      #1E3050;
+      --border-2:    #1A2B45;
+      --text-1:      #E0E8F4;
+      --text-2:      #8AA4C0;
+      --text-3:      #4A6280;
+      --accent:      #4A92E0;
+      --accent-dim:  #162240;
+      --ok:          #34C888;
+      --ok-bg:       #0A2820;
+      --warn:        #E0A030;
+      --warn-bg:     #2A1E08;
+      --err:         #F06060;
+      --err-bg:      #2A1010;
+      --pend:        #8090E0;
+      --pend-bg:     #181E38;
+      --prog:        #38BDF8;
+      --prog-bg:     #081E30;
+      --neu:         #7A90A8;
+      --neu-bg:      #14202E;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #F4F6FA; --surface: #FFFFFF; --surface-2: #EEF2F8;
+    --border: #D5DDE9; --border-2: #E8EDF5;
+    --text-1: #0F1C30; --text-2: #3D5168; --text-3: #7A90A8;
+    --accent: #1E5FA8; --accent-dim: #E8EFF9;
+    --ok: #16845C; --ok-bg: #E6F5EE;
+    --warn: #A05C00; --warn-bg: #FEF3DC;
+    --err: #B91C1C; --err-bg: #FEE9E9;
+    --pend: #4B5EA6; --pend-bg: #ECEEF9;
+    --prog: #0284C7; --prog-bg: #E0F2FE;
+    --neu: #556070; --neu-bg: #F0F3F7;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0C1423; --surface: #111F35; --surface-2: #192840;
+    --border: #1E3050; --border-2: #1A2B45;
+    --text-1: #E0E8F4; --text-2: #8AA4C0; --text-3: #4A6280;
+    --accent: #4A92E0; --accent-dim: #162240;
+    --ok: #34C888; --ok-bg: #0A2820;
+    --warn: #E0A030; --warn-bg: #2A1E08;
+    --err: #F06060; --err-bg: #2A1010;
+    --pend: #8090E0; --pend-bg: #181E38;
+    --prog: #38BDF8; --prog-bg: #081E30;
+    --neu: #7A90A8; --neu-bg: #14202E;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+    background: var(--bg);
+    color: var(--text-1);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .topbar {
+    background: var(--accent);
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    padding: 0 32px;
+    gap: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+  .topbar-logo svg { opacity: .85; }
+  .topbar-sep { width: 1px; height: 20px; background: rgba(255,255,255,.25); }
+  .topbar-title { color: rgba(255,255,255,.85); font-size: 13px; }
+  .topbar-meta { margin-left: auto; color: rgba(255,255,255,.6); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .theme-btn {
+    background: rgba(255,255,255,.12);
+    border: none;
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: 12px;
+  }
+  .theme-btn:hover { background: rgba(255,255,255,.22); }
+
+  /* ── Layout ── */
+  .page { max-width: 1100px; margin: 0 auto; padding: 32px 24px 80px; }
+
+  /* ── Page title ── */
+  .poc-header {
+    margin-bottom: 28px;
+  }
+  .poc-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 6px;
+  }
+  .poc-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-1);
+    letter-spacing: -.02em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .poc-subtitle {
+    margin-top: 8px;
+    color: var(--text-2);
+    font-size: 14px;
+  }
+
+  /* ── KPI strip ── */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 6px;
+  }
+  .kpi-value {
+    font-size: 28px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.03em;
+    line-height: 1;
+  }
+  .kpi-sub {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  .kpi-value.ok    { color: var(--ok); }
+  .kpi-value.warn  { color: var(--warn); }
+  .kpi-value.prog  { color: var(--prog); }
+  .kpi-value.pend  { color: var(--pend); }
+
+  /* ── Phase sections ── */
+  .phase { margin-bottom: 32px; }
+  .phase-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .phase-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-dim);
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+  .phase-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-1);
+  }
+  .phase-date {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Test cards ── */
+  .test-list { display: flex; flex-direction: column; gap: 8px; }
+  .test-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 20px 1fr auto;
+    align-items: start;
+    gap: 12px;
+  }
+  .test-card:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+  .status-dot.ok   { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-bg); }
+  .status-dot.warn { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-bg); }
+  .status-dot.err  { background: var(--err); box-shadow: 0 0 0 3px var(--err-bg); }
+  .status-dot.prog {
+    background: var(--prog);
+    box-shadow: 0 0 0 3px var(--prog-bg);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .status-dot.pend { background: var(--text-3); box-shadow: 0 0 0 3px var(--neu-bg); }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  @media (prefers-reduced-motion: reduce) { .status-dot.prog { animation: none; } }
+
+  .test-body {}
+  .test-name {
+    font-weight: 600;
+    color: var(--text-1);
+    font-size: 14px;
+    line-height: 1.3;
+    margin-bottom: 3px;
+  }
+  .test-desc {
+    font-size: 12.5px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+  .test-note {
+    font-size: 12px;
+    color: var(--text-3);
+    margin-top: 4px;
+    font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+  }
+
+  .status-chip {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 100px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .status-chip.ok   { color: var(--ok);   background: var(--ok-bg);   }
+  .status-chip.warn { color: var(--warn);  background: var(--warn-bg); }
+  .status-chip.err  { color: var(--err);   background: var(--err-bg);  }
+  .status-chip.prog { color: var(--prog);  background: var(--prog-bg); }
+  .status-chip.pend { color: var(--neu);   background: var(--neu-bg);  }
+
+  /* ── Performance table ── */
+  .perf-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-top: 16px;
+  }
+  .perf-title {
+    padding: 12px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+  }
+  .perf-table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    padding: 10px 14px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-2);
+    color: var(--text-2);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface-2); }
+  .metric-val {
+    font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-weight: 600;
+    color: var(--text-1);
+  }
+  .delta { font-weight: 600; }
+  .delta.pos { color: var(--ok); }
+  .delta.neg { color: var(--err); }
+  .delta.neu { color: var(--text-3); }
+  td.test-scope { color: var(--text-1); font-weight: 500; }
+
+  /* ── Issues log ── */
+  .issue-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 8px;
+  }
+  .issue-card.resolved { border-left-color: var(--ok); }
+  .issue-card.ongoing  { border-left-color: var(--warn); }
+  .issue-card.analysis { border-left-color: var(--prog); }
+  .issue-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .issue-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 3px;
+  }
+  .issue-tag.resolved { background: var(--ok-bg);   color: var(--ok); }
+  .issue-tag.ongoing  { background: var(--warn-bg);  color: var(--warn); }
+  .issue-tag.analysis { background: var(--prog-bg);  color: var(--prog); }
+  .issue-title { font-weight: 600; font-size: 14px; color: var(--text-1); }
+  .issue-body  { font-size: 13px; color: var(--text-2); line-height: 1.55; }
+  .issue-fix {
+    margin-top: 8px;
+    font-size: 12px;
+    font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+    color: var(--ok);
+    padding: 6px 10px;
+    background: var(--ok-bg);
+    border-radius: 4px;
+  }
+
+  /* ── Type coverage grid ── */
+  .type-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .type-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .type-name {
+    font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-1);
+  }
+  .type-status {
+    font-size: 10px;
+    color: var(--text-3);
+    font-weight: 500;
+  }
+  .type-chip.ok    { border-left: 3px solid var(--ok); }
+  .type-chip.warn  { border-left: 3px solid var(--warn); }
+  .type-chip.skip  { border-left: 3px solid var(--text-3); opacity: .7; }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 48px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--text-3);
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+</style>
+
+<!-- Topbar -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <rect width="20" height="20" rx="4" fill="rgba(255,255,255,.2)"/>
+      <path d="M4 10h12M10 4v12" stroke="white" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    Starburst × Informix
+  </div>
+  <div class="topbar-sep"></div>
+  <div class="topbar-title">Suivi POC — IMSA</div>
+  <div class="topbar-meta">
+    Dernière mise à jour : <span id="last-updated">2026-07-27</span>
+    <button class="theme-btn" onclick="toggleTheme()" aria-label="Basculer le thème">◐</button>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- Page header -->
+  <div class="poc-header">
+    <div class="poc-eyebrow">Proof of Concept — Virtualisation de données</div>
+    <h1 class="poc-title">IMSA — Connecteur Starburst ↔ Informix</h1>
+    <p class="poc-subtitle">Validation du connecteur natif Trino v0.1.0 + tests de performance sur les bases syn11 / Infocentre · ~30 bases Informix, moteur SEP 480</p>
+  </div>
+
+  <!-- KPI strip -->
+  <div class="kpi-strip">
+    <div class="kpi">
+      <div class="kpi-label">Tests passés</div>
+      <div class="kpi-value ok">5</div>
+      <div class="kpi-sub">sur 10 définis</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">En cours</div>
+      <div class="kpi-value prog">3</div>
+      <div class="kpi-sub">CI + types exotiques + AIL</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">À valider</div>
+      <div class="kpi-value pend">2</div>
+      <div class="kpi-sub">déploiement + prod natif</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Gain perf (14M lignes)</div>
+      <div class="kpi-value ok">+27%</div>
+      <div class="kpi-sub">Starburst vs Cloudera</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Issues résolues</div>
+      <div class="kpi-value ok">1 / 3</div>
+      <div class="kpi-sub">double-quotes DELIMIDENT</div>
+    </div>
+  </div>
+
+  <!-- Phase 1 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-label">Phase 1</span>
+      <span class="phase-title">Validation connecteur existant (system.query)</span>
+      <span class="phase-date">22–24 juil. 2026</span>
+    </div>
+    <div class="test-list">
+
+      <div class="test-card">
+        <span class="status-dot ok"></span>
+        <div class="test-body">
+          <div class="test-name">Benchmark volumétrie — 14 millions de lignes (DigDash)</div>
+          <div class="test-desc">Logs reverse proxy extranet via DigDash, champ URL présent. Comparaison Starburst wrapper vs accès direct Cloudera.</div>
+          <div class="test-note">Via Starburst : 4m53s · Direct Cloudera : 6m43s — résultats fonctionnellement identiques (vérifiés par picking)</div>
+        </div>
+        <span class="status-chip ok">Validé ✓</span>
+      </div>
+
+      <div class="test-card">
+        <span class="status-dot ok"></span>
+        <div class="test-body">
+          <div class="test-name">Requête multi-jointure — prestations sociales (3 759 lignes)</div>
+          <div class="test-desc">SELECT DISTINCT complexe sur 9 tables (s_pfpmt, s_pfdestpmt, s_pfgroupe, s_individus_gene…), calcul d'âge dynamique, filtres date mdy().</div>
+          <div class="test-note">Console SEP : ~8s · Informix direct : ~4s · Via AIL : 88.96s (analyse overhead en cours)</div>
+        </div>
+        <span class="status-chip ok">Fonctionnel ✓</span>
+      </div>
+
+      <div class="test-card">
+        <span class="status-dot ok"></span>
+        <div class="test-body">
+          <div class="test-name">Fix DELIMIDENT=y — guillemets dans system.query</div>
+          <div class="test-desc">Requêtes paramétrisées avec <code style="font-size:11px;font-family:monospace;color:var(--err)">TV1.nom_table = "TA9599"</code> échouaient : "Column TA9599 not found". Avec DELIMIDENT=y, les guillemets doubles désignent des identifiants.</div>
+          <div class="test-note">Fix : remplacer les guillemets doubles par des guillemets simples + échapper les apostrophes (' → '')</div>
+        </div>
+        <span class="status-chip ok">Résolu ✓</span>
+      </div>
+
+      <div class="test-card">
+        <span class="status-dot ok"></span>
+        <div class="test-body">
+          <div class="test-name">Intégration DigDash — compatibilité pilote JDBC Starburst</div>
+          <div class="test-desc">Paramètre de timeout : pas de timeout à spécifier côté driver Starburst. Connexion stable.</div>
+          <div class="test-note">Résultats conformes (données identiques, vérifiées par picking)</div>
+        </div>
+        <span class="status-chip ok">Validé ✓</span>
+      </div>
+
+      <div class="test-card">
+        <span class="status-dot prog"></span>
+        <div class="test-body">
+          <div class="test-name">Inventaire des types Informix — catalogue Infocentre</div>
+          <div class="test-desc">~30 bases Informix, types identifiés depuis sysmaster. Cas extrêmes listés par Nicolas L. : CHAR(1200), VARCHAR(6540), VARCHAR(0,255), DECIMAL(18,2), DATETIME HOUR TO SEC, DATETIME YEAR TO SEC…</div>
+          <div class="test-note">Tables sources en cours de localisation (catalogue Infocentre → synonymes Jérémy)</div>
+        </div>
+        <span class="status-chip prog">En cours</span>
+      </div>
+
+      <div class="test-card">
+        <span class="status-dot prog"></span>
+        <div class="test-body">
+          <div class="test-name">Analyse overhead AIL — Starburst vs accès direct</div>
+          <div class="test-desc">88.96s via AIL vs 14.76s Infocentre direct pour la même requête (3 759 lignes). Écart suspect : limite 1 000 lignes UI SEP, post-processing AIL, warmup connexion.</div>
+          <div class="test-note">Jerémy Pascal (IMSA) : "moi je dois calculer" — temps inclut rendering côté application</div>
+        </div>
+        <span class="status-chip prog">Analyse</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Phase 2 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-label">Phase 2</span>
+      <span class="phase-title">Développement connecteur natif Trino v0.1.0</span>
+      <span class="phase-date">20–27 juil. 2026</span>
+    </div>
+    <div class="test-list">
+
+      <div class="test-card">
+        <span class="status-dot ok"></span>
+        <div class="test-body">
+          <div class="test-name">Build & packaging plugin SEP</div>
+          <div class="test-desc">Plugin ZIP au format SEP natif (<code style="font-size:11px;font-family:monospace">informix/</code> directory, ~17 MB). IBM JDBC driver 4.10.13 inclus. Assembly maven-plugin, scope runtime.</div>
+          <div class="test-note">Artifact GitHub Actions : trino-informix-plugin · Build : 54s</div>
+        </div>
+        <span class="status-chip ok">Build ✓</span>
+      </div>
+
+      <div class="test-card">
+        <span class="status-dot ok"></span>
+        <div class="test-body">
+          <div class="test-name">Type mapping — types Informix de production</div>
+          <div class="test-desc">Couverture étendue basée sur le catalogue Infocentre IMSA : INT8→BIGINT, NVARCHAR→VARCHAR, varchar2→VARCHAR, SERIAL8→BIGINT, BLOB/BYTE non supportés (pas nécessaires pour l'analytics).</div>
+          <div class="test-note">Commit dee48a8 — 2026-07-27</div>
+        </div>
+        <span class="status-chip ok">Implémenté ✓</span>
+      </div>
+
+      <div class="test-card">
+        <span class="status-dot prog"></span>
+        <div class="test-body">
+          <div class="test-name">Suite de tests automatisés — TestInformixConnectorSmokeTest</div>
+          <div class="test-desc">333 tests hérités de BaseConnectorTest (Trino 480). Exécution sur IBM Informix 14.10.FC7W1DE via TestContainers. GitHub Actions x86_64 natif (pas de QEMU).</div>
+          <div class="test-note">Run 30249656322 · Démarré 2026-07-27 08:22 UTC · Résultats attendus d'ici ~1h</div>
+        </div>
+        <span class="status-chip prog">CI en cours</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Phase 3 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-label">Phase 3</span>
+      <span class="phase-title">Déploiement & validation en production IMSA</span>
+      <span class="phase-date">À planifier</span>
+    </div>
+    <div class="test-list">
+
+      <div class="test-card">
+        <span class="status-dot pend"></span>
+        <div class="test-body">
+          <div class="test-name">Déploiement plugin v0.1.0 sur cluster SEP IMSA</div>
+          <div class="test-desc">Fournir le ZIP + <code style="font-size:11px;font-family:monospace">informix.properties.template</code> à l'équipe IMSA. Décompresser dans <code style="font-size:11px;font-family:monospace">/usr/lib/starburst/plugin/</code>, configurer URL <code style="font-size:11px;font-family:monospace">jdbc:informix://…</code>.</div>
+          <div class="test-note">Prérequis : tests CI v0.1.0 passants · Note : plugin non encore fourni à IMSA (wrapper v1.8.0 actuellement en prod)</div>
+        </div>
+        <span class="status-chip pend">À faire</span>
+      </div>
+
+      <div class="test-card">
+        <span class="status-dot pend"></span>
+        <div class="test-body">
+          <div class="test-name">Validation des requêtes IMSA via connecteur natif</div>
+          <div class="test-desc">Rejouer les requêtes syn11 / Infocentre via le connecteur natif (sans system.query). Mesurer le gain de performance du pushdown (JOIN, agrégations, prédicats). Valider compatibilité types exotiques.</div>
+          <div class="test-note">Objectif : comparer perf natif vs wrapper sur les cas benchmark identifiés en Phase 1</div>
+        </div>
+        <span class="status-chip pend">À planifier</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Performance table -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-label">Résultats</span>
+      <span class="phase-title">Tableau de performance</span>
+    </div>
+    <div class="perf-block">
+      <div class="perf-title">Benchmarks mesurés à date</div>
+      <div class="perf-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Test</th>
+              <th>Périmètre</th>
+              <th>Via Starburst</th>
+              <th>Référence</th>
+              <th>Delta</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="test-scope">14M lignes — DigDash</td>
+              <td>Logs reverse proxy extranet, champ URL</td>
+              <td><span class="metric-val">4m 53s</span></td>
+              <td><span class="metric-val">6m 43s</span> Cloudera</td>
+              <td><span class="delta pos">−27%</span></td>
+              <td>Starburst plus rapide · wrapper system.query</td>
+            </tr>
+            <tr>
+              <td class="test-scope">3 759 lignes — Prestations</td>
+              <td>Multi-jointures, calcul d'âge, filtres date mdy()</td>
+              <td><span class="metric-val">8s</span> (console SEP)</td>
+              <td><span class="metric-val">4s</span> Informix direct</td>
+              <td><span class="delta neg">+100%</span></td>
+              <td>Overhead wrapper attendu · pushdown natif à mesurer</td>
+            </tr>
+            <tr>
+              <td class="test-scope">3 759 lignes — Via AIL</td>
+              <td">Même requête, passant par l'AIL applicatif IMSA</td>
+              <td><span class="metric-val">88.96s</span></td>
+              <td><span class="metric-val">14.76s</span> Infocentre AIL</td>
+              <td><span class="delta neg">+503%</span></td>
+              <td>Inclut post-processing AIL — analyse en cours</td>
+            </tr>
+            <tr>
+              <td class="test-scope">Requête IBAN — encapsulée</td>
+              <td>select s_etblst_com.n_eta, s_mode_pe.ciban…</td>
+              <td><span class="metric-val">Fonctionnel</span></td>
+              <td>—</td>
+              <td><span class="delta neu">—</span></td>
+              <td>Marche "très bien de l'AIL" (JP)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Type coverage -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-label">Types</span>
+      <span class="phase-title">Couverture types Informix → Trino</span>
+      <span class="phase-date">Source : catalogue Infocentre IMSA + sysmaster syn11</span>
+    </div>
+    <div class="type-grid">
+      <div class="type-chip ok"><span class="type-name">CHAR(N)</span><span class="type-status">→ VARCHAR(N)</span></div>
+      <div class="type-chip ok"><span class="type-name">VARCHAR(N)</span><span class="type-status">→ VARCHAR(N)</span></div>
+      <div class="type-chip ok"><span class="type-name">NVARCHAR(N)</span><span class="type-status">→ VARCHAR(N)</span></div>
+      <div class="type-chip ok"><span class="type-name">LVARCHAR</span><span class="type-status">→ VARCHAR unbounded</span></div>
+      <div class="type-chip ok"><span class="type-name">TEXT</span><span class="type-status">→ VARCHAR unbounded</span></div>
+      <div class="type-chip ok"><span class="type-name">varchar2(N)</span><span class="type-status">→ VARCHAR(N)</span></div>
+      <div class="type-chip ok"><span class="type-name">INTEGER</span><span class="type-status">→ INTEGER</span></div>
+      <div class="type-chip ok"><span class="type-name">SMALLINT</span><span class="type-status">→ SMALLINT</span></div>
+      <div class="type-chip ok"><span class="type-name">INT8</span><span class="type-status">→ BIGINT</span></div>
+      <div class="type-chip ok"><span class="type-name">SERIAL</span><span class="type-status">→ INTEGER</span></div>
+      <div class="type-chip ok"><span class="type-name">SERIAL8</span><span class="type-status">→ BIGINT</span></div>
+      <div class="type-chip ok"><span class="type-name">FLOAT</span><span class="type-status">→ DOUBLE</span></div>
+      <div class="type-chip ok"><span class="type-name">SMALLFLOAT</span><span class="type-status">→ REAL</span></div>
+      <div class="type-chip ok"><span class="type-name">DECIMAL(p,s)</span><span class="type-status">→ DECIMAL(p,s)</span></div>
+      <div class="type-chip ok"><span class="type-name">DECIMAL(N)</span><span class="type-status">→ DECIMAL(N,0)</span></div>
+      <div class="type-chip ok"><span class="type-name">MONEY(p,s)</span><span class="type-status">→ DECIMAL(p,s)</span></div>
+      <div class="type-chip ok"><span class="type-name">DATE</span><span class="type-status">→ DATE</span></div>
+      <div class="type-chip ok"><span class="type-name">DATETIME</span><span class="type-status">→ TIMESTAMP(0)</span></div>
+      <div class="type-chip warn"><span class="type-name">DATETIME qualif.</span><span class="type-status">→ TIMESTAMP(0) ⚠</span></div>
+      <div class="type-chip warn"><span class="type-name">INTERVAL</span><span class="type-status">→ VARCHAR(50) ⚠</span></div>
+      <div class="type-chip skip"><span class="type-name">BLOB</span><span class="type-status">non supporté</span></div>
+      <div class="type-chip skip"><span class="type-name">BYTE</span><span class="type-status">non supporté</span></div>
+    </div>
+    <p style="margin-top:10px;font-size:12px;color:var(--text-3)">⚠ = mapping fonctionnel mais précision réduite — à valider sur les données IMSA réelles</p>
+  </div>
+
+  <!-- Issues log -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-label">Issues</span>
+      <span class="phase-title">Journal des anomalies</span>
+    </div>
+
+    <div class="issue-card resolved">
+      <div class="issue-header">
+        <span class="issue-tag resolved">Résolu</span>
+        <span class="issue-title">Guillemets doubles dans system.query avec DELIMIDENT=y</span>
+      </div>
+      <div class="issue-body">
+        Requêtes paramétrisées avec <code style="font-family:monospace;font-size:12px">TV1.nom_table = "TA9599"</code> échouaient avec l'erreur "Column TA9599 not found". Avec DELIMIDENT=y, les guillemets doubles désignent des identifiants SQL, pas des littéraux chaîne. La valeur <code style="font-family:monospace;font-size:12px">"TA9599"</code> est interprétée comme un nom de colonne inexistant.
+      </div>
+      <div class="issue-fix">Fix : remplacer " par ' dans le SQL passé à system.query · Échapper les apostrophes existantes : ' → ''</div>
+    </div>
+
+    <div class="issue-card ongoing">
+      <div class="issue-header">
+        <span class="issue-tag ongoing">En cours</span>
+        <span class="issue-title">Overhead performance AIL — Starburst 6× plus lent que direct</span>
+      </div>
+      <div class="issue-body">
+        Via l'AIL applicatif IMSA : 88.96s Starburst vs 14.76s Infocentre direct sur la même requête (3 759 lignes). L'overhead semble inclure : limite 1 000 lignes UI SEP (vs sans LIMIT AIL), post-processing et calcul côté application, éventuel premier lancement (pas de warmup). À analyser avec les logs de la console admin SEP.
+      </div>
+    </div>
+
+    <div class="issue-card analysis">
+      <div class="issue-header">
+        <span class="issue-tag analysis">Analyse</span>
+        <span class="issue-title">Types exotiques Infocentre — tables sources à localiser</span>
+      </div>
+      <div class="issue-body">
+        Le catalogue Infocentre expose des variantes rares : CHAR(1200), VARCHAR(6540), VARCHAR(0,255), DATETIME HOUR TO SEC, DATETIME YEAR TO SEC, DECIMAL(18,2) sans qualificateur. Les tables sources contenant ces types doivent être localisées via les synonymes pour valider le mapping natif. Lionel N. est en charge de la localisation.
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <span>Starburst Data · Solutions Engineering — Pascal Gasp</span>
+    <span>Connecteur natif trino-informix v0.1.0 · SEP 480 · IBM Informix 14.10.FC7W1DE</span>
+  </div>
+
+</div>
+
+<script>
+  function toggleTheme() {
+    const root = document.documentElement;
+    const current = root.getAttribute('data-theme');
+    const sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    if (!current) root.setAttribute('data-theme', sys === 'dark' ? 'light' : 'dark');
+    else if (current === 'dark') root.setAttribute('data-theme', 'light');
+    else root.removeAttribute('data-theme');
+  }
+</script>
