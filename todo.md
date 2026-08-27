@@ -2,6 +2,27 @@
 
 ## 🔴 Urgent
 
+- [ ] **CCF Holding** — Vérifier case support #23664 ouvert pendant l'absence _(ajouté 2026-08-27)_
+  > Sans réponse depuis 8 jours
+- [ ] **BNPP PA3i** — Répondre à Abdou Barakba sur la licence AI pour continuer les tests _(ajouté 2026-08-27)_
+  > Sujet : "Re: [EXTERNAL] Starburst AI license to continue the tests" — sans réponse depuis 10 jours
+- [ ] **CNAM** — Répondre à Emilie Letullier sur l'identification des champs non sensibles table Erasme (Atelier N°2) _(ajouté 2026-08-27)_
+  > Sujet : "RE: [POC Starburst] : Identification des champs des tables Erasme non sensibles - Atelier N°2" — sans réponse depuis 9 jours
+- [ ] **BNPP** — Répondre à Hamza Chtioui sur le déplacement de la réunion hebdo du 3 septembre _(ajouté 2026-08-27)_
+  > Sujet : "Re: [EXTERNAL] Déplacer notre réunion hebdo du 3 septembre" — sans réponse depuis 10 jours
+- [ ] **BNPP** — Répondre à Pedro Guerreiro Pinto sur la visite en personne de Justin Borgman (CEO Starburst) _(ajouté 2026-08-27)_
+  > Sujet : "In Person - Justin Borgman, Starburst CEO" — sans réponse depuis 9 jours
+- [ ] **BNPP** — Répondre à Pedro Guerreiro Pinto sur les actions et décisions ROI Stratégie 2030 _(ajouté 2026-08-27)_
+  > Sujet : "Actions et décisions sur ROI - Stratégie 2030" — sans réponse depuis 9 jours
+- [ ] **BNPP BCEF** — Répondre à Anis Chaabani — point de suivi hebdo _(ajouté 2026-08-27)_
+  > Sujet : "[EXTERNAL] Starburst / BNP BCEF - Point de suivi hebdo 14/08" — sans réponse depuis 13 jours
+- [ ] **BNPP ITG** — Vérifier cases support #23599 et #23600 ouverts pendant l'absence _(ajouté 2026-08-27)_
+  > Sans réponse depuis 14 jours
+- [ ] **SG** — Répondre à Saikrishna Pallamreddy — case #23239 connexion ODBC ne fonctionne pas, client a relancé _(ajouté 2026-08-27)_
+  > Sujet : "RE: Case #23239: ODBC connection not working" — sans réponse depuis 14 jours
+- [ ] **CCF Holding** — Vérifier case support #23585 ouvert pendant l'absence _(ajouté 2026-08-27)_
+  > Sans réponse depuis 15 jours
+
 - [ ] **Credit Agricole CACIB ICA** — 🔴 Envoyer estimation sizing + fourchette tarifaire à Anthony Saade et Refaat Bouricha (Anthony part aujourd'hui, Refaat semaine prochaine) _(extrait de la note du 2026-08-07)_
 - [ ] **IMSA** — 🔴 Session avec Clément : déployer connecteur Informix v1.4.0 sur SEP IMSA + committer config Git + UPDATE STATISTICS HIGH tables Oracle (créneau 16h aujourd'hui 2026-07-30 ou demain 09h30-12h — Clément absent à partir du 2026-07-31) _(extrait de la note du 2026-07-30)_
 - [ ] **Credit Agricole CACIB** — 🔴 Préparer démo pattern hot/cold (vues UNION sur ASOF : SQL Server ↔ Iceberg S3) sur infra perso + intro Trino/Starburst pour session ISAP du 29 juillet _(extrait de la note du 2026-07-28)_
@@ -25,6 +46,11 @@
   > Sujet : "[Cardif-Starburst] Point Cadrage Perf Globale" — sans réponse depuis 14 jours (créneau semaine du 1er juin proposé, déjà passé)
 
 ## 🟡 Normal
+
+- [ ] **CCF Holding** — Vérifier case support #23675 (contact Tristan Michel) — déploiement multi-clusters SEP dans le même namespace K8s _(ajouté 2026-08-27)_
+  > Sans réponse depuis 7 jours
+- [ ] **CNAM** — Répondre à Claire Beaumet (Sopra Steria) — inscription atelier Starburst N°2 (vue matérialisée + Data Product + anonymisation) _(ajouté 2026-08-27)_
+  > Sujet : "RE: [POC DATA] - planif atelier Starburst" — sans réponse depuis 3 jours
 
 - [ ] **IMSA** — Envoyer mail à Nicolas Lesueur pour étendre accès cluster pendant les vacances (jouer avec AIDA + Data Products) → avant le 27 août _(extrait de la note du 2026-08-07)_
 - [ ] **IMSA** — Investiguer pourquoi le modèle Qwen/Llama 2.5 n'a pas été accepté comme LLM AIDA (format model ID ?) — vérifier avec support ou Adrian _(extrait de la note du 2026-08-07)_
