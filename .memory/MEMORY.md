@@ -1,7 +1,7 @@
 # Memory Index
 
 ## Comptes actifs
-- [Crédit Agricole](account_credit_agricole.md) — CAGIP + EDFG + CAE + Assurance + CACIB — last_updated: 2026-05-18
+- [Crédit Agricole](account_credit_agricole.md) — CAGIP + EDFG + CAE + Assurance + CACIB — last_updated: 2026-08-31
 - [BNP Paribas](account_bnpp.md) — ITG + Fresh + Cardif + PA3i + Fortis + BCEF — last_updated: 2026-05-18
 
 ## User Profile
@@ -19,6 +19,8 @@
 - [Congés Pascal — août 2026](project_pascal_conges.md) — En congés jusqu'au 26/08 inclus, retour 27/08
 
 ## Projets en cours
+- [CNAM CoeurDATA — Démo BIAC deux profils](project_cnam_coeurdata_biac_demo.md) — Déployée sur pga ; étendue 2026-09-07 en 4 schémas erasme1-4 (demande Kader Kassed)
+- [CNAM Matis — Sizing atelier 2026-09-02](project_cnam_matis_sizing.md) — Concurrence réelle 50-60 (pas 300-600), sources Oracle+S3 mixte, DR non tranché
 - [France Travail — Sizing 2026-07-22](project_france_travail_sizing.md) — T-shirt L, 15 workers prod, 736 vCPUs licensed, Warp Speed BI (11 NVMe) ; hot data TBC ; artifact HTML publié
 - [Geodis — Move to Galaxy TCO](project_geodis_galaxy_tco.md) — TCO révisé : on-prem $2,387K vs Galaxy $2,034K (+$353K Galaxy) ; PPTX Delio Amato généré
 
@@ -45,3 +47,6 @@
 - [Artifact design — charger le skill en premier](feedback_artifact_design_first.md) — Toujours invoquer Skill("artifact-design") AVANT de coder un artifact HTML (correction Pascal 2026-07-23)
 - [Pas de co-auteur Claude dans les commits](feedback_no_coauthor.md) — Ne jamais ajouter Co-Authored-By: Claude dans les messages de commit git
 - [trino-informix — versioning strict](feedback_trino_informix_versioning.md) — Bump pom.xml AVANT chaque build+release ; ne jamais clobber un release existant
+- [BNPP — David Pedoussaut, pas "Beloso"](feedback_david_pedoussaut_name.md) — Erreur de nom récurrente, ne pas la reproduire même si une note historique la contient
+- [Sizing docx — style visuel CACIB](feedback_sizing_docx_visual_style.md) — Template one-pager en tables (palette navy #130B35 / violet #5B35E8), pas le Word par défaut, pour tout doc "Cluster Sizing Recommendation"
+- [AI writing tells — à éliminer](feedback_ai_writing_tells.md) — Checklist anti-tells (lexique, structure, ton lissé) pour toute prose client/interne ; portfolio 06/08 mis à jour 2026-09-15
