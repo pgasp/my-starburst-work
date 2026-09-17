@@ -10,7 +10,7 @@
 | **Abonnement actif** | Oui |
 | **Produit évalué** | SEP + Elite (offert gratuitement jusqu'au renouvellement) |
 | **Renouvellement** | Q2-2028 |
-| **AE** | Thierry Salmon-Legagneur |
+| **AE** | Christophe Xavier |
 | **SFDC** | [CCF Holding](https://starburst.lightning.force.com/lightning/r/Account/0014w00003ZsVXyAAN/view) |
 
 ## Contexte
@@ -30,5 +30,5 @@
 | Marc-Antoine Collet | MyMoneyBank | marcantoine.collet@mymoneybank.com |
 | Abdelhamid Guettaf | MyMoneyBank | abdelhamid.guettaf@mymoneybank.com |
 | Vincent Geoffray | MyMoneyBank | vincent.geoffray@mymoneybank.com |
-| Thierry Salmon-Legagneur | AE Starburst | thierry.salmonlegagneur@starburstdata.com |
+| Christophe Xavier | AE Starburst | christophe.xavier@starburstdata.com |
 | Pascal Gasp | SA Starburst | pascal.gasp@starburstdata.com |

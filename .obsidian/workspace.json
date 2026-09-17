@@ -11,13 +11,46 @@
             "id": "7e97a39afc12a34e",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "account/BNPP/2026-09-08 - Prep Sheet Justin Borgman x Son.md",
+                "mode": "source",
+                "source": false
+              },
               "icon": "lucide-file",
-              "title": "Nouvel onglet"
+              "title": "2026-09-08 - Prep Sheet Justin Borgman x Son"
+            }
+          },
+          {
+            "id": "e841d607c26f0972",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "account/BNPP/CIB/2026-07-06 - BNPP CIB Starburst Presentation.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "2026-07-06 - BNPP CIB Starburst Presentation"
+            }
+          },
+          {
+            "id": "7d2d2c83641eec10",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "account/Credit Agricole/CAE/2026-05-19 - CA Egypt RFP Debrief Infatech Boussma.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "2026-05-19 - CA Egypt RFP Debrief Infatech Boussma"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -76,7 +109,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 306.15639877319336
+    "width": 398.4312400817871
   },
   "right": {
     "id": "e2973ed78cd9ed4b",
@@ -181,51 +214,51 @@
       "bases:Créer une nouvelle base": false
     }
   },
-  "active": "7e97a39afc12a34e",
+  "active": "e841d607c26f0972",
   "lastOpenFiles": [
-    "account/BNPP/BVA/FR/bnpp-pa3i-positioning-fr.html",
-    "account/BNPP/BVA/EN/BVA BNPP — Starburst Positioning EN.docx",
-    "account/BNPP/BVA/FR/~$A BNPP — Starburst Positionnement FR.docx",
-    "account/BNPP/BVA/FR/BVA BNPP — 1. One-Pager Starburst.pdf",
-    "account/BNPP/BVA/FR/BVA BNPP — 8. Questionnaire SAS.pdf",
-    "account/BNPP/BVA/FR/BVA BNPP — 7. Questionnaire Cloudera.pdf",
-    "account/BNPP/BVA/FR/BVA BNPP — 6. Questionnaire Teradata.pdf",
-    "account/BNPP/BVA/FR/BVA BNPP — 5. Annexe C SAS.pdf",
-    "account/BNPP/BVA/FR/BVA BNPP — 4. Annexe B Cloudera.pdf",
-    "account/BNPP/BVA/Questionnaire Discovery Teradata — PA3i.md",
-    "account/BNPP/BVA/FR/BVA BNPP — 3. Annexe A Teradata.pdf",
-    "account/BNPP/BVA/FR/BVA BNPP — 2. Synthèse BVA.pdf",
-    "account/BNPP/BVA/FR/Questionnaire Discovery SAS — PA3i.md",
-    "account/BNPP/BVA/FR/Questionnaire Discovery Cloudera — PA3i.md",
-    "account/BNPP/BVA/FR/Questionnaire Discovery Teradata — PA3i.md",
-    "account/Credit Agricole/CACIB/2026-07-29 - Demo Starburst RADAR CACIB ISAP.md",
-    "account/Credit Agricole/CACIB/2026-07-29 - Demo Starburst RADAR CACIB ISAP - Fil Conducteur.md",
-    "account/Credit Agricole/CACIB/2026-07-28 - Call de Préparation Demo Starburst RADAR CACIB ISAP.md",
-    "account/BNPP/BVA/Questionnaire Discovery SAS — PA3i.md",
-    "account/BNPP/BVA/Questionnaire Discovery Cloudera — PA3i.md",
-    "account/IMSA/2026-08-07 - Recap Complet POC Starburst IMSA.md",
-    "account/Credit Agricole/CACIB/2026-04-17 Échange CACIB ESG <> Starburst.md",
-    "account/IMSA/2026-08-06 - Recap Tests Federation Iceberg (pour Nicolas + restitution).md",
-    "account/IMSA/2026-08-06 - Analyse Plans Execution - Tests Federation + Migration Iceberg.md",
-    "account/Credit Agricole/CACIB/Radar/2026-07-29 - Demo Starburst RADAR CACIB ISAP.md",
-    "account/Credit Agricole/CACIB/Radar/2026-07-29 - Demo Starburst RADAR CACIB ISAP - Fil Conducteur.md",
-    "account/Credit Agricole/CACIB/Radar/2026-07-28 - Call de Préparation Demo Starburst RADAR CACIB ISAP.md",
-    "account/Credit Agricole/CACIB/ICA/2026-08-07 - Discovery CACIB Internal Audit LMAI.md",
+    "account/BNPP/2026-09-17 - Prolongation du PoC Starburst et Stratégie de Licences.md",
+    "research/2026-09-15 - Data Vault - Concept et Modelisation.md",
+    "account/Millennium bcp/2026-09-17 - SAS JDBC Wrapper (PI-1668).md",
+    "account/Millennium bcp/sas-jdbc-tracer/out/MetadataProbe.class",
+    "account/Millennium bcp/sas-jdbc-tracer/out/com/starburst/diag/SasJdbcTracingDriver.class",
+    "account/Millennium bcp/sas-jdbc-tracer/out/com/starburst/diag/SasJdbcTracingDriver$TracingHandler.class",
+    "account/Millennium bcp/sas-jdbc-tracer/out/com/starburst/diag",
+    "account/Millennium bcp/sas-jdbc-tracer/out/com/starburst",
+    "account/Millennium bcp/sas-jdbc-tracer/out/com",
+    "account/Millennium bcp/sas-jdbc-tracer/out",
+    "account/Millennium bcp/sas-jdbc-tracer/SasJdbcTracingDriver.java",
+    "account/Millennium bcp/sas-jdbc-tracer/README.md",
+    "account/Millennium bcp/sas-jdbc-tracer/MetadataProbe.java",
+    "account/Millennium bcp/sas-jdbc-tracer",
+    "account/Millennium bcp/2026-09-17 - Research Brief.md",
+    "account/Millennium bcp/Millennium bcp.md",
+    "account/CNAM/MATIS/2026-09-02 - CNAM Matis Sizing.md",
+    "account/BNPP/2026-09-14 - Meeting Justin Borgman x Son.md",
+    "account/CNAM/poc/coeurdata/2026-09-14 - Proposition Architecture RLS a l'Echelle (Migration Production).md",
     "account/IMSA/2026-08-07 - Dernier Atelier POC - Couche Semantique Data Products AIDA.md",
-    "account/CNAM/poc/CNAM-POC-Colonnes-Requises.md",
-    "account/Credit Agricole/CACIB/2026-08-07 - Discovery CACIB Internal Audit LMAI.md",
-    "account/CNAM/poc/CNAM-POC-Homerun.md",
-    "account/Telefonica/2026-03-18 Telefonica Rfi.md",
-    "account/BNPP/2026-08-05 - Atelier Connecteurs REST et MCP - Twin PA3i.md",
-    "account/CNAM/2026-08-05 - Comite Suivi Pilotage POC.md",
-    "account/Telefonica/Telefonica.md",
+    "account/IMSA/2026-08-07 - Recap Complet POC Starburst IMSA.md",
+    "account/IMSA/2026-07-30 - Point POC IMSA.md",
+    "account/IMSA/poc/README.md",
+    "account/BNPP/2026-09-08 - Prep Sheet Justin Borgman x Son.md",
+    "account/BNPP/2026-09-01 - Meeting Prep - Call Son BVA One-Pager.md",
+    "account/Credit Agricole/CAE/2026-09-08 - MEDDPICC CA Egypt.md",
+    "account/Credit Agricole/CAE/2026-09-03 - Cluster Sizing Recommendation (Revised).md",
+    "account/BNPP/CARDIF/2026-09-07 - Kickoff PS Performance PyStarburst.md",
+    "account/Credit Agricole/CAE/2026-08-31 - Questionnaire Sizing Starburst - CA Egypt.md",
+    "account/Credit Agricole/CAE/2026-05-19 - CA Egypt RFP Debrief Infatech Boussma.md",
+    "account/Credit Agricole/CAE/2026-04-16 CAE - preparation.md",
+    "account/Credit Agricole/CAE/2026-04-13 CAE presentation's preparation.md",
+    "starburst-release/SEP-482-e1-August-LTS.md",
+    "account/CNAM/MATIS/2026-08-31 - Matis Group Provider - Estimation Effort.md",
+    "account/CNAM/MATIS/2026-09-07 - Plan Implementation GroupProvider Passeport.md",
+    "account/CNAM/MATIS/2026-09-07 - Architecture GroupProvider Passeport.md",
+    "Sans titre.canvas",
     "template/Starburst_Rev_Enterprise_Logo_White.png",
     "template/Starburst_Logo_Horizontal_RGB.png",
     "template/Starburst_Logo_Horizontal_Black_RGB.jpg",
     "research/SAS Migration/Migration_architecture.png",
     "research/Migration_architecture.png",
     "Picture 1.png",
-    "Sans titre.canvas",
     "Sans titre 1.canvas"
   ]
 }

@@ -4,7 +4,7 @@ description: "Crédit Agricole Groupe — CAGIP, EDFG, CAE, CACIB, Assurance —
 metadata: 
   node_type: memory
   type: project
-  last_updated: 2026-07-08
+  last_updated: 2026-08-31
   originSessionId: cbcf4ea3-85d2-49a5-92ac-31b42b9c3771
 ---
 
@@ -49,13 +49,20 @@ Prochain jalon : [2026-06-09] User Club — Maison des Centraliens, Paris.
 Contexte : Stargate cross-cluster est la pierre angulaire du marketplace — différenciateur clé vs Denodo.
 
 ## CA Egypt (CAE)
-Phase : RFP actif — data lake plateforme 8 ans (IFRS 9, gouvernance, décommissionnement legacy).
-Champion : Tamer Anna (CTO). Partenaire intégrateur favori : Infatechs (Eslam, Mostafa) — très bonne impression architectes CA sur stack moderne (Kafka, MinIO, Starburst, OpenShift, Informatica).
-Compétiteurs RFP : Boussma (Denodo + Informatica, ETL classique, pas de streaming — toujours en lice, RFP exige min. 2 vendeurs). Cloudera éliminé (contrat en fin de vie).
-Sizing : 3 workers (réduit depuis 5-6). T-shirt sizing + scénarios budget 3 ans à produire.
-Prochain jalon : [2026-06-08] revue conjointe CA Egypt pour finaliser recommandations. Décision procurement juin-juillet 2026.
-Actions ouvertes : Gilles annote docs présentation avant fin mai. Thierry envoie contacts Jean Louis Deville + Guillaume Patou (User Club 9 juin).
+Phase : négociation coûts — stack technique actée (Starburst mandatory), sizing contesté par le client.
+Champion technique : **Tamer Hanna** (CTO — nom correct, pas "Tamer Anna"). Contact projet : Ahmed Talaat (ahmed.talaat@ca-egypt.com). Chef de projet CAE : Mohamed Hassan. Partenaire intégrateur retenu : InfaTech (vs IDC/groupe Basma, toujours en lice sans nouvelles récentes).
+Sizing juin 2026 (proposition Starburst) : 448 vCPU Y1 → 608 vCPU Y3 (PROD+DR+UAT+DEV, DR Active/Passive Warm). Négociation InfaTech en cours : 1er round ~$2.2M vs budget CAE estimé ~$1.4-1.5M (non confirmé) — comité CZ 27/07 pour clôturer partenaire, PO attendu mi-août (non confirmé depuis, aucune trace de signature).
+**2026-08-31 — meeting revue sizing** : CAE (Tamer Hanna, CTO) juge le sizing Starburst excessif par rapport à un projet qu'ils décrivent comme démarrant petit. Malentendu clarifié : la liste des systèmes sources (CBS complet inclus) représentait les systèmes fédérables accessibles, pas un périmètre de migration complète — gonflait leur perception du volume. Confirmé conjointement : Starburst = licence + infra couplées au vCPU (Thierry/Tamer Hanna) → réduire le sizing réduit les deux lignes de coût. CAE confirme (sans chiffres) que Starburst est la composante dominante du coût total projet (vs Informatica/Kafka/InfaTech). ROI CAE fragilisé par l'incertitude de sizing → recalcul en cours, calendrier de décision déjà glissé vs plan initial.
+Levier identifié : DR Active/Passive Warm (96 vCPU steady-state, 192 en failover) — le sizing ne licencie que le steady-state, mais l'infra K8s doit provisionner le plein failover envelope → un DR Cold réduirait l'infra plus que le license. Autres leviers : UAT dimensionné au node shape PROD (128 vCPU, à challenger), licensing de la courbe Y2/Y3 en ramp contractuel plutôt qu'engagement upfront.
+Action ouverte : questionnaire de sizing révisé préparé (avec section TCO dédiée : DR, UAT, phasage licensing) — à envoyer à Thierry pour transmission à CAE. Deadline réception CAE confirmée par Ahmed Talaat : 07/09/2026.
 Contexte : org structure Egypt non clarifiée (sous CASA, BPI ou autre ?) — impact contrat et licences. Egypt récemment acquis, expertise Informatica legacy, besoin adoption technologies modernes.
+
+**2026-09-02 — Analyse `DataLake_Hardware_Sizing.xlsx`** (préparé par Ahmed Talaat/CAE, 07/08/2026, stack complet Dev/UAT/PROD/DR — Kafka, Starburst, Spark, MinIO, Informatica) :
+- Répartition vCPU totale (1332 vCPU) : Starburst 544 (40,8%) — plus gros poste isolé mais 59% du vCPU appartient au reste du stack (MinIO 24,6%, Kafka 17,0%, Spark 11,0%, Informatica 6,6%). Argument contre le narratif "Starburst domine l'infra".
+- Levier concret UAT : Starburst UAT = 128 vCPU = 67% du Starburst PROD (192), alors que le facteur UAT général de CAE est 50% de PROD → UAT Starburst dépasse sa propre règle de dimensionnement, preuve chiffrée pour challenger le node shape UAT=PROD (section 6c questionnaire).
+- Dev déjà sobre : Starburst Dev = 16,7% du PROD Starburst, sous le facteur Dev CAE de 25% — pas un levier.
+- **DR parité 100% (192=192) n'est PAS une incohérence** : c'est le comportement normal d'une architecture Warm Active/Passive — l'infra hardware doit être provisionnée à 100% de PROD pour TOUS les composants (confirmé : Kafka/MinIO/Spark/Informatica ont aussi 100% parité DR dans ce fichier), indépendant du vendeur. Ce qui NE double PAS : la licence Starburst, glissante entre actif/passif, facturée uniquement sur l'instance active à un instant T (confirmé par Pascal 2026-09-02). Piste à creuser : si Informatica PowerCenter n'a pas de modèle de licence flottant équivalent, Starburst serait en réalité plus optimisé en coût DR que ce composant — non confirmé, à vérifier avant de l'avancer à CAE.
+- Total Starburst toutes envs (544 vCPU) cohérent avec la proposition de juin (448 Y1 → 608 Y3) — pas d'inflation du côté Starburst.
 
 ## CA Assurance
 Phase : Implémentation — 50 domaines identifiés, deadline go-live fin 2026.

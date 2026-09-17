@@ -2,6 +2,10 @@
 
 ## 🔴 Urgent
 
+- [ ] **BNPP PA3i** — 🔴 Accompagner Hamza/Toan sur le cadrage des scénarios de test PoC (Data Products / fédération référentiels fraude) — nécessaire pour justifier la prolongation de licence, qui expire ce soir ou demain _(extrait de la note du 2026-09-17)_
+- [ ] **Credit Agricole CAE** — 🔴 Envoyer à Thierry le questionnaire de sizing révisé (avec section TCO/DR/UAT) pour transmission à CAE — engagement pris en meeting du jour, CAE attend réception au plus tard le 07/09/2026 _(extrait de la note du 2026-08-31)_
+- [x] **CNAM** — Envoyer à Jean-Luc Cervantes les éléments de sizing Matis avant le point du 2 septembre 14h — FAIT en atelier (paramètres remplis en direct) _(extrait de la note du 2026-08-28)_
+- [ ] **CNAM** — Confirmer à Jean-Luc Cervantes le choix DR Active/Passive Warm (cluster minimal + scale-up) et régénérer le chiffrage Matis avec ce mode _(extrait de la note du 2026-09-02)_
 - [ ] **CCF Holding** — Vérifier case support #23664 ouvert pendant l'absence _(ajouté 2026-08-27)_
   > Sans réponse depuis 8 jours
 - [ ] **BNPP PA3i** — Répondre à Abdou Barakba sur la licence AI pour continuer les tests _(ajouté 2026-08-27)_

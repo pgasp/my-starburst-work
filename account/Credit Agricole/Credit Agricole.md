@@ -59,7 +59,7 @@ _Mise à jour : 2026-05-20_
 
 ### CA Egypt (RFP actif)
 - Phase : RFP data lake plateforme 8 ans (IFRS 9, gouvernance, legacy)
-- Champion : **Tamer Anna** (CTO). Intégrateur favori : **Infatechs** (Eslam, Mostafa)
+- Champion : **Tamer Hanna** (CTO). Intégrateur favori : **Infatechs** (Eslam, Mostafa)
 - Compétiteurs : Boussma (Denodo + Informatica, toujours en lice), Cloudera (éliminé)
 - Sizing : 3 workers. T-shirt sizing + scénarios 3 ans à produire
 - Prochain jalon : [2026-06-08] revue conjointe. Décision procurement juin-juillet 2026
@@ -85,7 +85,8 @@ _Mise à jour : 2026-05-20_
 | **Mohamed Biyan** | Data Architect — opérationnel Starburst | CAGIP |
 | **Tarek** | Renfort FLH (depuis mai 2026) | CAGIP |
 | **Arnaud de Valois** | Data Marketplace | EDFG / CASA |
-| **Tamer Anna** | CTO | CA Egypt |
+| **Tamer Hanna** | CTO | CA Egypt |
+| **Ahmed Talaat** | ahmed.talaat@ca-egypt.com | CA Egypt |
 | **François Painlong** | Responsable Programme ESG IT | CACIB |
 | **Thierry Salmon-Legagneur** | AE Starburst | Starburst |
 | **Pascal Gasp** | SA Starburst | Starburst |

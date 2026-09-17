@@ -6,68 +6,52 @@
 ## Core Responsibilities
 - Understand customer architectures, pain points, and needs
 - Map customer requirements to Starburst's capabilities and benefits
-- Build and deliver custom presentations for technical teams and C-level executives — with distinct content and framing for each audience
-- Support sales teams with technical depth and solution design — covers both Enterprise (Thierry, Christophe) and Mid-Market (Vanessa, Vincent) AEs
+- Build and deliver custom presentations for technical teams and C-level executives, with distinct content and framing for each audience
+- Support sales teams with technical depth and solution design, across both Enterprise and Mid-Market accounts
 - Design data mesh architectures and data product strategies
 - Help customers accelerate their journey toward AI agents using modern data stacks
 - Run proof-of-concept (PoC) engagements
-- Work with marketing on content — writing blogs and articles
-- **Track technical wins** as part of the company's Command of the Message methodology
-- Report on progress on opportunities, especially where PoC is planned
-- Handle competitive positioning when customers raise competitor questions — addresses points reactively, positions Starburst as the expert choice for regulated enterprise
+- Write blogs and articles with marketing
+- Track technical wins for Command of the Message
+- Report on opportunity progress, especially where a PoC is planned
+- Handle competitive positioning reactively when customers raise competitor questions, positioning Starburst as the expert choice for regulated enterprise
 
 ## Time Allocation
-- **50%** — Customer presentations
-- **25%** — Working with sales
-- **15%** — PoCs
-- **10%** — Marketing collaboration (blogs, articles)
+- 50% — Customer presentations
+- 25% — Working with sales
+- 15% — PoCs
+- 10% — Marketing collaboration (blogs, articles)
 
 ## Weekly Rhythm
-- Every week is different — no fixed weekly template
-- **Bi-weekly customer calls** across 16 active customers
-- **Daily calls with sales** — ongoing deal support and strategy
-- **Weekly 1:1 with Korbi** (Director SA / manager) — report on opportunity progress, PoC pipeline, technical wins
-- Unlimited prospects on top of the 16 customers
-- Week shape is driven by customer and prospect cadence, not internal rituals
+No fixed weekly template; the shape of each week follows customer and prospect cadence rather than internal rituals.
+- Bi-weekly customer calls across 16 active customers
+- Daily calls with sales — ongoing deal support and strategy
+- Weekly 1:1 with Korbi (Director SA), covering opportunity progress, PoC pipeline, and technical wins
 
 ## Call Preparation Workflow
-- Account Executives handle qualification calls first
-- AEs share their notes with Pascal
-- Pascal prepares his customer calls based on AE qualification context or notes from previous meetings
-- **When the call sounds complicated:** Pascal and the AE hold an alignment meeting before the customer call
-- Obsidian vault is the primary source for pre-call context — structured by account/subsidiary/date
+Account executives run qualification calls first and share their notes with Pascal, who prepares from that context or from previous meeting notes. When a call sounds complicated, Pascal and the AE align beforehand. The Obsidian vault, structured by account/subsidiary/date, is his main source for pre-call context.
 
 ## Two Types of Customer Engagement
-1. **New / Early-stage customers** — starting their journey. Pascal looks at their enterprise-level strategy: hybrid architecture (cloud + on-prem), enterprise data federation, AI agentic journey. The pain is fragmented data → need data virtualization/federation first → then semantic layer → then data products.
-2. **Existing customers** — already deployed Starburst with central IT. Pascal chases business units to identify new use cases and grow adoption beyond the initial deployment.
+1. **New / early-stage customers** — starting their journey. Pascal looks at enterprise-level strategy: hybrid architecture (cloud + on-prem), enterprise data federation, the AI agentic journey. The pain point is almost always fragmented data, which leads to data virtualization/federation, then a semantic layer, then data products.
+2. **Existing customers** — already deployed Starburst with central IT. Pascal chases business units to find new use cases and grow adoption beyond the initial deployment.
 
 ## Growth Motion for Existing Customers
-- Pascal aligns with central IT on the strategy
-- AE gives mission to BDR to chase business units
-- BDR outreach methods: cold-reaching, contacts provided by central IT, contacts found on LinkedIn
-- **This outreach is NOT Pascal's role** — he engages once BU contacts are warm and qualified
+Pascal aligns with central IT on strategy; the AE then gives the BDR a mission to chase business units (cold outreach, contacts from central IT, or LinkedIn). Pascal engages once those BU contacts are warm and qualified — the outreach itself isn't his role.
 
 ## Account Segmentation
-- **Enterprise accounts:** Covered by Thierry and Christophe (each with a vertical patch)
-- **Mid-Market accounts:** Covered by Vanessa and Vincent
-- Pascal supports all four AEs across both segments in South EMEA
-- Pascal's heaviest account load is with Thierry due to FSI/Gov specialization overlap
+Enterprise accounts go to Thierry and Christophe, Mid-Market to Vanessa and Vincent (see Team & Relationships for detail). Pascal supports all four as the SA across both segments.
 
 ## Reporting
-- Reports to Korbi (Director SA)
-- Weekly 1:1s — Pascal reports on opportunities he's working on, especially PoC-planned deals
-- Needs from Korbi: support on escalations, PoC validation
+Reports to Korbi (Director SA). Weekly 1:1s cover opportunities in progress, especially PoC-planned deals. From Korbi, Pascal needs support on escalations and PoC validation.
 
 ## Customer Load
-- 16 active customers
-- Unlimited prospects
-- Mix of recurring bi-weekly touchpoints and ad-hoc prospect engagements
+16 active customers, an open prospect pipeline, a mix of recurring bi-weekly touchpoints and ad-hoc prospect work.
 
 ## Key Activities
-- Customer presentations (technical and executive-level) — tailored content for each audience
+- Customer presentations, tailored to technical or executive audiences
 - Customer follow-up meetings
 - PoC delivery and execution
-- Collaboration with sales on deal strategy and positioning
-- Writing technical content for marketing (blogs, articles)
-- Tracking technical wins per Command of the Message framework
-- Competitive positioning when raised by customers
+- Deal strategy and positioning with sales
+- Marketing content (blogs, articles)
+- Technical win tracking for Command of the Message
+- Competitive positioning when customers raise it

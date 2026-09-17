@@ -20,14 +20,14 @@ _Consolidé : 2026-07-28 — maj ODBC PowerCenter depuis fil email 27/07_
 - **Scope pilote retenu : Cash Management** (Workload Assessment)
 - Demande explicite : 1-pager positionnement Starburst vs Denodo / Teradata / Databricks
 - Fenêtre de décision stratégique (AI platform) : **2-3 prochains mois**
-- Référence Geodis (Starburst + Databricks) pertinente — inclure David Beloso
+- Référence Geodis (Starburst + Databricks) pertinente — inclure David Pedoussaut
 
 ## Open Action Items — PA3i / Son (2026-07-20)
 - [ ] **Pascal + Thierry** — 1-pager positionnement Starburst vs Denodo / Teradata / Databricks → [[2026-07-20 - Meeting Son - Value Realization SEP.md]]
 - [ ] **Pascal + Akshat** — Template inputs ROI Teradata (analogue slide Hadoop) → [[2026-07-20 - Meeting Son - Value Realization SEP.md]]
 - [ ] **Pascal** — Clarifier roadmap AI + tarification Starburst avec Product (AI inclus ou premium ?) → [[2026-07-20 - Meeting Son - Value Realization SEP.md]]
 - [ ] **Pascal + Dominique** — Identifier contacts Cash Management pour Workload Assessment → [[2026-07-20 - Meeting Son - Value Realization SEP.md]]
-- [ ] **Thierry** — Organiser reference call CEO Geodis (inclure David Beloso) → [[2026-07-20 - Meeting Son - Value Realization SEP.md]]
+- [ ] **Thierry** — Organiser reference call CEO Geodis (inclure David Pedoussaut) → [[2026-07-20 - Meeting Son - Value Realization SEP.md]]
 
 ## Open Action Items — Cardif (2026-07-27)
 - [ ] **Pascal** — Envoyer commande `ALTER TABLE … SET PARTITIONING` Iceberg à Antoine pour repartitionner `client_aoc` → [[CARDIF/2026-07-22 - Atelier Optimisation Requêtes Starburst Insights.md]]

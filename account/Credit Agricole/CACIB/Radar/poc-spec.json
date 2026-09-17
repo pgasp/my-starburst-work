@@ -1,0 +1,270 @@
+{
+  "client": "CACIB (Credit Agricole CIB) - Project RADAR",
+  "integrator": "N/A - internal PoC, no external integrator",
+  "contacts": {
+    "starburst_se": {
+      "name": "Pascal Gasp",
+      "email": "pascal.gasp@starburstdata.com"
+    },
+    "starburst_ae": {
+      "name": "Thierry Salmon-Legagneur",
+      "email": "thierry.salmonlegagneur@starburstdata.com"
+    },
+    "integrator": [],
+    "client": [
+      {
+        "role": "Enterprise Data Architect, CACIB Paris",
+        "name": "Christophe Jourdan",
+        "email": "christophe.jourdan@ca-cib.com"
+      },
+      {
+        "role": "Tech Lead RADAR, CACIB ISAP Singapore",
+        "name": "Sivakumar Sivaprakasam",
+        "email": "Sivakumar.SIVAPRAKASAM@ca-cib.com"
+      },
+      {
+        "role": "Product Owner FLH, CAGIP",
+        "name": "Gilles Barthe",
+        "email": "gilles.barthe@ca-gip.fr"
+      },
+      {
+        "role": "Data Factory, CAGIP",
+        "name": "Jean-Philippe Dallaire",
+        "email": "jean-philippe.dallaire@ca-cib.com"
+      },
+      {
+        "role": "CACIB",
+        "name": "Mohammed Abdul Kareem Shakir",
+        "email": "MohammedAbdulKareem.SHAKIR@ca-cib.com"
+      },
+      {
+        "role": "Data Factory Manager, ISAP",
+        "name": "Yuvaraja Chennakrishnan",
+        "email": "TBD"
+      },
+      {
+        "role": "ISAP",
+        "name": "Paras Gupta",
+        "email": "TBD"
+      }
+    ]
+  },
+  "infra": {
+    "k8s_version": "TBD",
+    "namespace": "TBD - likely dedicated CACIB namespace on CAGIP FLH, or existing sandbox namespace (TBD)",
+    "registry": "TBD",
+    "object_storage": "MinIO (CAGIP Flexible Lake House)",
+    "air_gapped": "TBD"
+  },
+  "sep_version": "480-e.1 (recommended default)",
+  "sizing": {
+    "coordinator": {
+      "vcpu": 12,
+      "ram_gb": 64,
+      "count": 1
+    },
+    "workers": {
+      "vcpu": 12,
+      "ram_gb": 64,
+      "count": 3
+    },
+    "sdc": {
+      "vcpu": 2,
+      "ram_gb": 8,
+      "count": "TBD"
+    }
+  },
+  "sources": [
+    {
+      "name": "RADAR SQL Server (HOT tier)",
+      "engine": "SQL Server",
+      "version": "TBD",
+      "connector": "sqlserver",
+      "auth": "TBD - likely SQL/Windows auth, not Kerberos",
+      "port": "TBD"
+    },
+    {
+      "name": "RADAR Iceberg on MinIO (COLD/WARM tier)",
+      "engine": "Iceberg",
+      "version": "TBD",
+      "connector": "iceberg",
+      "auth": "TBD",
+      "port": "TBD - object storage endpoint TBD (MinIO on CAGIP FLH)"
+    }
+  ],
+  "security": {
+    "ldap": {
+      "enabled": "TBD - no LDAP requirement stated by CACIB as of this spec",
+      "url": "TBD",
+      "bind_dn": "TBD",
+      "user_bind_pattern": "TBD",
+      "group_base_dn": "TBD"
+    },
+    "kerberos": {
+      "enabled": "TBD - not assumed required; SQL Server source is typically SQL/Windows auth, not Kerberos to HDFS",
+      "realm": "TBD",
+      "kdc": "TBD"
+    },
+    "notes": "No explicit LDAP/Kerberos requirement provided yet by CACIB. Standard CAGIP FLH platform security assumed - to be confirmed with Christophe Jourdan."
+  },
+  "bi_clients": [
+    {
+      "name": "PRISM (ActivePivot)",
+      "protocol": "TBD/JDBC",
+      "driver": "Starburst JDBC"
+    },
+    {
+      "name": "SAP BI",
+      "protocol": "JDBC",
+      "driver": "Starburst JDBC"
+    }
+  ],
+  "tests": [
+    {
+      "ref": "T01",
+      "domain": "Installation",
+      "name": "Cluster Health Check",
+      "summary": "Verify access and connectivity to the pre-provisioned CAGIP sandbox Starburst instance.",
+      "description": "1. Confirm access credentials and network reachability to the existing CAGIP Starburst sandbox (delivered August 2026, pending written confirmation from Gilles Barthe). 2. Verify coordinator and worker nodes are healthy via the Starburst UI/CLI. 3. Run a basic SELECT 1 query to confirm the query engine responds. 4. Confirm namespace/K8s access for CACIB PoV team members.",
+      "value": "Establishes a working, accessible Starburst environment as the foundation for all subsequent tests, avoiding time lost to infrastructure setup during the PoV window.",
+      "criteria": [
+        "Starburst UI/CLI reachable by all designated CACIB/CAGIP PoV participants",
+        "Coordinator and worker nodes report healthy status",
+        "A basic query executes successfully and returns a result"
+      ]
+    },
+    {
+      "ref": "T02",
+      "domain": "Connectivity",
+      "name": "SQL Server Connectivity (RADAR HOT)",
+      "summary": "Validate the SQL Server connector against the RADAR HOT database.",
+      "description": "1. Configure the sqlserver catalog pointing to the RADAR SQL Server instance (HOT tier, hosted at CACIB DC Clichy Markosic). 2. Run SHOW SCHEMAS to confirm visibility of the RADAR database schemas. 3. Run SHOW TABLES on a representative schema. 4. Run a SELECT on a representative RADAR table subset (recent ASOF dates) and confirm row counts and sample data match the source.",
+      "value": "Confirms Starburst can transparently expose live RADAR HOT data without requiring changes to the source SQL Server system, addressing the requirement for ease of integration with existing data.",
+      "criteria": [
+        "sqlserver catalog configured and connected",
+        "SHOW SCHEMAS / SHOW TABLES return expected RADAR objects",
+        "SELECT on representative table subset returns correct row counts and data matching the source"
+      ]
+    },
+    {
+      "ref": "T03",
+      "domain": "Catalog",
+      "name": "Iceberg Catalog on MinIO (RADAR COLD)",
+      "summary": "Migrate a representative slice of cold RADAR data into Iceberg on MinIO and validate integrity.",
+      "description": "1. Configure the iceberg catalog against MinIO object storage on CAGIP FLH (S3 endpoint TBD). 2. Run CREATE TABLE AS SELECT to migrate a representative slice of cold data (e.g. ASOF < today minus 2 years) from the SQL Server source into an Iceberg table, partitioned by ASOF. 3. Verify Parquet files are visible in the underlying MinIO bucket/path. 4. Run SELECT COUNT(*) on the Iceberg table and compare against the equivalent source row count.",
+      "value": "Demonstrates that historical/cold RADAR data can be offloaded to a cost-efficient object storage tier in an open format (Iceberg/Parquet) while remaining fully queryable through Starburst, directly supporting the data tiering use case and the 'ease of adding new data' success criterion.",
+      "criteria": [
+        "iceberg catalog configured against MinIO",
+        "CTAS completes successfully and Parquet files are visible in MinIO",
+        "Row counts in Iceberg table match the source slice exactly"
+      ]
+    },
+    {
+      "ref": "T04",
+      "domain": "Federation",
+      "name": "Unified ASOF View - Hot/Cold Federation (Central Test)",
+      "summary": "Create and validate the ASOF-partitioned unified view spanning SQL Server (hot) and Iceberg (cold), transparent to consumers.",
+      "description": "1. Create a Starburst view performing a UNION ALL between the SQL Server (hot) table (ASOF >= today minus 2 years) and the Iceberg (cold) table (ASOF < today minus 2 years), using the ASOF field as the tiering boundary. 2. Run the same representative query against the unified view for date ranges that fall entirely in the hot tier, entirely in the cold tier, and spanning both tiers - confirm results are identical to querying the tiers directly and correct regardless of which tier(s) hold the data. 3. Run EXPLAIN on a query with a WHERE clause restricted to hot-tier-only ASOF dates and confirm only the SQL Server source is scanned (cold/Iceberg pruned). 4. Run EXPLAIN on a query restricted to cold-tier-only ASOF dates and confirm only Iceberg is scanned (hot/SQL Server pruned). 5. Document the view definition for reuse across other RADAR tables (RADAR_APL, PB3, MAIA).",
+      "value": "This is the core validation of the target architecture: a single unified view gives PRISM, SAP BI, APL and PB3/MAIA consumers full transparency over the hot/cold data split, directly addressing 'compliance with the functional requirement' and the requirement to provide unified view(s) over tiered data without disrupting existing consumers.",
+      "criteria": [
+        "Unified ASOF view created and queryable",
+        "Identical query results whether data resides in hot, cold, or both tiers",
+        "EXPLAIN confirms partition pruning: only the relevant tier is scanned for tier-specific WHERE clauses"
+      ]
+    },
+    {
+      "ref": "T05",
+      "domain": "Federation",
+      "name": "Cross-Tier Query Performance",
+      "summary": "Validate response time of multi-year queries spanning both hot and cold tiers is compatible with reporting/dashboard usage.",
+      "description": "1. Run a representative analytical query spanning 5 to 7 years of ASOF history through the unified view (crossing both hot and cold tiers). 2. Measure end-to-end response time. 3. Compare against a target compatible with reporting/dashboard usage (order of seconds, not sub-millisecond, per the July 29, 2026 demo benchmark). 4. Repeat with varying levels of concurrency representative of PRISM/SAP BI usage, if time and sandbox capacity allow. 5. Record results against the volume of data used to confirm the test is representative (per Christophe Jourdan's requirement on data volume sufficiency).",
+      "value": "Confirms the tiered architecture does not degrade query performance for cross-year risk reporting use cases, directly addressing the 'Performance' success criterion explicitly requested by Christophe Jourdan.",
+      "criteria": [
+        "Multi-year (5-7 year) cross-tier query completes within a reporting-compatible response time (target: seconds)",
+        "Data volume used for the test is representative of production scale",
+        "Results are reproducible across repeated runs"
+      ]
+    },
+    {
+      "ref": "T06",
+      "domain": "BI Client",
+      "name": "PRISM Connectivity via Unified View",
+      "summary": "Connect PRISM (ActivePivot) to the unified RADAR view through Starburst JDBC and validate a representative dashboard.",
+      "description": "1. Configure PRISM's ActivePivot data source to connect to Starburst via JDBC. 2. Point PRISM at the unified ASOF view created in T04. 3. Load or refresh a representative multidimensional dashboard/report in PRISM. 4. Verify data renders correctly and matches expected values from the source.",
+      "value": "Confirms the existing PRISM consumer layer requires no significant rework to consume the new tiered architecture, supporting the 'ease of integration' success criterion and protecting the 3,000+ existing RADAR users' experience.",
+      "criteria": [
+        "PRISM connects successfully to Starburst via JDBC",
+        "Representative dashboard/report renders with correct data",
+        "No functional regression versus current PRISM behavior on SQL Server directly"
+      ]
+    },
+    {
+      "ref": "T07",
+      "domain": "BI Client",
+      "name": "SAP BI Connectivity via Unified View",
+      "summary": "Connect the SAP BI universe to the unified RADAR view through Starburst JDBC and validate a representative report.",
+      "description": "1. Configure the SAP BI universe/connection to Starburst via JDBC. 2. Point the universe at the unified ASOF view created in T04. 3. Run a representative analytical report used by finance/business lines. 4. Verify data renders correctly and matches expected values from the source.",
+      "value": "Confirms SAP BI reporting continuity on top of the unified view, supporting the 'ease of integration' success criterion for the second major BI consumer of RADAR data.",
+      "criteria": [
+        "SAP BI universe connects successfully to Starburst via JDBC",
+        "Representative report renders with correct data",
+        "No functional regression versus current SAP BI behavior on SQL Server directly"
+      ]
+    }
+  ],
+  "timeline": {
+    "start_date": "2026-10-05",
+    "duration_weeks": 5,
+    "end_date": "2026-11-09",
+    "milestones": {
+      "week_0": "Kick-off; Artifactory access; confirmation of K8s namespace / existing CAGIP sandbox readiness",
+      "week_1": "POV Kick-off & Installation with Starburst SA - validate sandbox access, configure SQL Server (HOT) and Iceberg/MinIO (COLD) catalogs (T01-T03)",
+      "weeks_2_N": "Running Tests - build and validate the unified ASOF federation view, cross-tier performance test, PRISM and SAP BI connectivity (T04-T07); daily sync (no external integrator - direct CACIB/CAGIP team)",
+      "end": "Week 5 - Go/No-Go review + Phase 2 scoping (production rollout plan)"
+    }
+  },
+  "current_architecture_diagram": "CONSUMERS (direct SQL access, no abstraction layer)\n  [ETL]   [PRISM]   [SAP BI]   [APL/LIB]   [PB3]   [MAIA]\n     \\        |          |          |         |       /\n      \\_______|__________|__________|_________|______/\n                          |\n                          v\n     +--------------------------------------------------+\n     |         SQL SERVER MONOLITH (single tier)         |\n     |  RADAR DB (dbo) ~31 TB   |  ing ~13 TB             |\n     |  pb3 ~12 GB  |  esg ~1 GB  |  TEC ~5 GB             |\n     |  Total: ~44 TB, growing 2-3%/month                |\n     |  Physical server: ~1.5 TB RAM, ~100 physical cores |\n     |  Hosted at CACIB DC - Clichy Markosic (CliMar)     |\n     +--------------------------------------------------+\n\nNo tiering, no cost-efficient storage for historical data.\nEvery consumer query - regardless of data age - hits the same RDBMS tier.",
+  "future_architecture_diagram": "CONSUMERS (unchanged - same SQL interface)\n  [ETL]   [PRISM]   [SAP BI]   [APL/LIB]   [PB3]   [MAIA]\n     \\________|__________|__________|_________|______/\n                          |\n                          v  (single unified SQL view, ASOF-partitioned)\n     +--------------------------------------------------+\n     |           UNIFIED DATA ACCESS LAYER               |\n     |     STARBURST / TRINO (federated reads)           |\n     |  Data Abstraction - Data Contracts - Catalog - Gov |\n     |     (hosted on CAGIP Flexible Lake House)          |\n     +--------------------------------------------------+\n              |                          |\n              v                          v\n  +----------------------+   +--------------------------+\n  |   HOT TIER (RDBMS)    |   |  WARM/COLD TIER           |\n  |   SQL Server          |   |  Apache Iceberg on MinIO  |\n  |   ASOF >= today - 2y  |   |  (S3-compatible, CAGIP)   |\n  |   RADAR DB, APL DB,   |   |  ASOF < today - 2y        |\n  |   PB3, MAIA           |   |  ~1/10th storage cost      |\n  +----------------------+   +--------------------------+\n\nGoal: hot stays transactional on SQL Server, cold offloaded to\nIceberg/S3 at a fraction of the cost - decoupled compute/storage,\nzero impact on consumers via the ASOF-partitioned unified view.",
+  "executive_summary": "RADAR is CACIB's central credit risk platform (Risk Analytics & Data Reporting), serving 3,000+ users across risk, finance, business lines and general inspection. It runs on a monolithic SQL Server database that has grown to ~44 TB and continues to expand 2-3% per month; a recent short-term split into four databases improved recovery time but does not address the underlying structural growth (RADAR DB alone is projected to reach ~30 TB by end 2028, accelerated by CRRv4.5 and new sources such as CAESAR, FRESH and SMAC). On July 29, 2026, Starburst demonstrated a hot/cold federation pattern to CACIB ISAP architects in Singapore, which was very well received; Christophe Jourdan (Enterprise Data Architect, CACIB) subsequently requested a formal Proof of Value, targeted for Q4 2026. This PoV validates a Unified Data Access Layer in which Starburst federates hot data on the existing SQL Server (recent ASOF dates) with cold/archived data migrated to Apache Iceberg on object storage (MinIO, CAGIP FLH), exposed through a single unified view that is fully transparent to PRISM, SAP BI and other RADAR consumers. The central objective is to prove the viability, performance and transparency of this tiering pattern (Test T04) ahead of a Go/No-Go decision on broader RADAR migration.",
+  "current_state_challenges": [
+    "Monolithic SQL Server platform (~44 TB), growing 2-3% per month with no structural ceiling - ingestion (~80M records/month) already outpaces archiving (~10-20M/month)",
+    "Recovery time remains high even after the short-term database split (~19 hours for the 16 TB HOT core alone)",
+    "Storage cost scales linearly with the RDBMS as data volume grows - no cost-efficient tier for historical/cold data",
+    "Upcoming regulatory and data changes (CRRv4.5, 106 new fields, new sources CAESAR/FRESH/SMAC) will further accelerate growth on the same monolithic architecture"
+  ],
+  "future_state_value": [
+    "Hot data (recent ASOF) stays on SQL Server for transactional performance; cold/archived data moves to Iceberg on object storage at a fraction of RDBMS storage cost",
+    "A single unified ASOF-partitioned view gives PRISM, SAP BI, APL, PB3 and MAIA consumers full transparency - no application rework, no schema migration",
+    "Decoupled compute and storage - Starburst scales query capacity independently of data volume growth, addressing the structural growth problem directly",
+    "Reversible, incremental migration path - data can be moved to Iceberg partition by partition, table by table, with the view acting as a safety net if a rollback is needed"
+  ],
+  "notes": {
+    "open_items": [
+      "Sandbox already provisioned by CAGIP (August 2026) - PoV will likely run on this existing instance rather than a net-new install, but not yet confirmed in writing by Gilles Barthe",
+      "Prerequisite explicitly listed by Christophe Jourdan (Sept 1, 2026 email): opening of data flow between CliMar (CACIB DC, SQL Server source) and DiDal/Denver (CAGIP DC, Starburst target) - cross-DC latency is a known risk",
+      "Gilles Barthe (CAGIP) recommends co-locating Starburst in the CACIB DC to minimize latency - not yet decided",
+      "Security requirements (LDAP/Kerberos) not yet specified - to be confirmed with Christophe Jourdan",
+      "start_date is indicative only - Christophe stated the PoV is expected in Q4 2026 without a firm date; to be confirmed with client"
+    ],
+    "success_criteria_requested_by_client": [
+      "Compliance with the functional requirement",
+      "Performance",
+      "Ease of: integration, adding new data, analyzing the requests log"
+    ],
+    "scope_elements_requested_by_client": [
+      "Data tiering use case to be tested",
+      "Unified view(s) to be provided",
+      "Challenges with the current state/approach",
+      "Expected added value for the future state",
+      "Volume of data, sufficient to be representative",
+      "Pre-prod environments to be used",
+      "Databases, datasets and tools involved"
+    ],
+    "effort_estimation_stakeholders": [
+      "CAGIP Data IT Product team (ex DEC Data Factory)",
+      "CSI teams: RIT Paris (SAP BI, PRISM & LIB team) and ISAP",
+      "CSI/APM",
+      "Infrastructure team"
+    ]
+  }
+}

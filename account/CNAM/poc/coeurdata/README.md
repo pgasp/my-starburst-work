@@ -8,10 +8,10 @@ Valider la capacité de Starburst à croiser des données entre deux silos Oracl
 
 ## Assets reçus de Laurence Auvray (04/08/2026)
 
-| Fichier | Description |
-|---|---|
+| Fichier                                                         | Description                                                               |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `DIDD-DATA-084-NT-V0.2 - Cahier-Recette-Tech-POC Starbust.xlsx` | Cahier de recette technique (DIDD-DATA-084-NT-V0.2) — plan de test 16 cas |
-| `queries/POC 0- Croisement SNIIRAM et SIAM Erasme .sql` | 4 requêtes SQL de croisement SNIIRAM ↔ Erasme |
+| `queries/POC 0- Croisement SNIIRAM et SIAM Erasme .sql`         | 4 requêtes SQL de croisement SNIIRAM ↔ Erasme                             |
 
 ## Instances Oracle
 

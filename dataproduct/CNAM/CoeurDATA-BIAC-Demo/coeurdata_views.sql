@@ -16,6 +16,19 @@
 -- separately as a native Starburst BIAC row filter on the poc_profil_limite role,
 -- targeting the TEAL column of each view (decoupled from the view definition).
 --
+-- MULTI-SCHEMA ERASME SPLIT (added 2026-09-07, request from Kader Kassed, email
+-- 2026-09-04 "RE: POC Starburst - atelier Roles"): in reality there are 12 regional
+-- Erasme bases nationally; this demo has only 1 real Erasme source (Dijon). To
+-- simulate the national architecture, the 4 Erasme tables are now physically split
+-- across 4 schemas (erasme1..erasme4) by caisse group — see
+-- cnam-coeurdata-biac-demo-data.py for the generation/loading side. The 4 views
+-- below UNION ALL across these schemas, each branch carrying its own explicit
+-- WHERE IN (...) on the TEAL column — redundant with the physical split, but kept
+-- as an explicit logical guarantee of scope rather than an implicit one (Pascal,
+-- 2026-09-07). The views' external identity (iceberg.coeurdata.vact, etc.) is
+-- unchanged, so the BIAC column mask on benidf_act and the row filter on
+-- poc_profil_limite keep working with zero configuration change.
+--
 -- NOTE ON JAUNE COLUMNS (paimnt_act, prndsd_prn, prndsf_prn, remmnt_pij):
 --   The sensitivity grid marks these "pending MOA arbitration -> not displayed by
 --   default". However they are functionally REQUIRED by 3 of the 4 real POC queries
@@ -110,21 +123,34 @@ SELECT
 FROM postgres.sniiram_evreux.rf_psc_r;
 
 -- ============================================================
--- erasme_dijon side — classified. asscle_act/assmac_act (VACT),
+-- erasme1..erasme4 side — classified. asscle_act/assmac_act (VACT),
 -- assmac_prn/liearc_prn (VPRN_BDO), telnum_pra (VPRA), macben_pij/cleben_pij (VPIJ)
 -- are ROUGE/GRIS and are simply not selected below.
+--
+-- Each Erasme table is physically split across 4 schemas by caisse group (see
+-- MULTI-SCHEMA ERASME SPLIT note above). Every UNION ALL branch carries its own
+-- explicit WHERE IN (...) on the TEAL column.
 -- ============================================================
 
 CREATE OR REPLACE VIEW iceberg.coeurdata.vact AS
 SELECT
-    exenum_act,                                              -- BLEU: join key
-    exndrd_act,                                               -- ORANGE, but used in a WHERE filter (see note above) -> kept in clear
-    prsnat_act,                                               -- VERT
-    benidf_act,                                               -- ORANGE: exposed as-is here — masked via BIAC column mask on poc_profil_limite (see note above), not in SQL
-    paimnt_act,                                               -- JAUNE, pending MOA arbitration -> kept in clear for this demo, REVISIT
-    caiexe_act                                                -- TEAL: row-level security target (BIAC row filter)
+    exenum_act,     -- BLEU: join key
+    exndrd_act,     -- ORANGE, but used in a WHERE filter (see note above) -> kept in clear
+    prsnat_act,     -- VERT
+    benidf_act,     -- ORANGE: exposed as-is here — masked via BIAC column mask on poc_profil_limite (see note above), not in SQL
+    paimnt_act,     -- JAUNE, pending MOA arbitration -> kept in clear for this demo, REVISIT
+    caiexe_act      -- TEAL: row-level security target (BIAC row filter)
     -- assmac_act (ROUGE) and asscle_act (GRIS) intentionally excluded
-FROM postgres.erasme_dijon.vact;
+FROM postgres.erasme1.vact WHERE caiexe_act IN ('741','151')
+UNION ALL
+SELECT exenum_act, exndrd_act, prsnat_act, benidf_act, paimnt_act, caiexe_act
+FROM postgres.erasme2.vact WHERE caiexe_act IN ('011','631')
+UNION ALL
+SELECT exenum_act, exndrd_act, prsnat_act, benidf_act, paimnt_act, caiexe_act
+FROM postgres.erasme3.vact WHERE caiexe_act IN ('431','031')
+UNION ALL
+SELECT exenum_act, exndrd_act, prsnat_act, benidf_act, paimnt_act, caiexe_act
+FROM postgres.erasme4.vact WHERE caiexe_act IN ('072','422','261');
 
 CREATE OR REPLACE VIEW iceberg.coeurdata.vprn_bdo AS
 SELECT
@@ -135,7 +161,16 @@ SELECT
     prndsf_prn,     -- JAUNE, pending MOA arbitration -> kept in clear for this demo, REVISIT (used in MIN/MAX/duration)
     gescai_prn      -- TEAL: row-level security target (BIAC row filter)
     -- assmac_prn (ROUGE) and liearc_prn (ROUGE) intentionally excluded
-FROM postgres.erasme_dijon.vprn_bdo;
+FROM postgres.erasme1.vprn_bdo WHERE gescai_prn IN ('741','151')
+UNION ALL
+SELECT rpsnum_prn, prenum_prn, prnnat_prn, prndsd_prn, prndsf_prn, gescai_prn
+FROM postgres.erasme2.vprn_bdo WHERE gescai_prn IN ('011','631')
+UNION ALL
+SELECT rpsnum_prn, prenum_prn, prnnat_prn, prndsd_prn, prndsf_prn, gescai_prn
+FROM postgres.erasme3.vprn_bdo WHERE gescai_prn IN ('431','031')
+UNION ALL
+SELECT rpsnum_prn, prenum_prn, prnnat_prn, prndsd_prn, prndsf_prn, gescai_prn
+FROM postgres.erasme4.vprn_bdo WHERE gescai_prn IN ('072','422','261');
 
 CREATE OR REPLACE VIEW iceberg.coeurdata.vpra AS
 SELECT
@@ -144,7 +179,16 @@ SELECT
     agecls_pra,     -- VERT
     pracai_pra      -- TEAL: row-level security target (BIAC row filter)
     -- telnum_pra (ROUGE) intentionally excluded
-FROM postgres.erasme_dijon.vpra;
+FROM postgres.erasme1.vpra WHERE pracai_pra IN ('741','151')
+UNION ALL
+SELECT pranum_pra, cabadl_pra, agecls_pra, pracai_pra
+FROM postgres.erasme2.vpra WHERE pracai_pra IN ('011','631')
+UNION ALL
+SELECT pranum_pra, cabadl_pra, agecls_pra, pracai_pra
+FROM postgres.erasme3.vpra WHERE pracai_pra IN ('431','031')
+UNION ALL
+SELECT pranum_pra, cabadl_pra, agecls_pra, pracai_pra
+FROM postgres.erasme4.vpra WHERE pracai_pra IN ('072','422','261');
 
 CREATE OR REPLACE VIEW iceberg.coeurdata.vpij AS
 SELECT
@@ -152,4 +196,13 @@ SELECT
     remmnt_pij,     -- JAUNE, pending MOA arbitration -> kept in clear for this demo, REVISIT
     caiorg_pij      -- TEAL: row-level security target (BIAC row filter)
     -- macben_pij (ROUGE) and cleben_pij (GRIS) intentionally excluded
-FROM postgres.erasme_dijon.vpij;
+FROM postgres.erasme1.vpij WHERE caiorg_pij IN ('741','151')
+UNION ALL
+SELECT norpps_pij, remmnt_pij, caiorg_pij
+FROM postgres.erasme2.vpij WHERE caiorg_pij IN ('011','631')
+UNION ALL
+SELECT norpps_pij, remmnt_pij, caiorg_pij
+FROM postgres.erasme3.vpij WHERE caiorg_pij IN ('431','031')
+UNION ALL
+SELECT norpps_pij, remmnt_pij, caiorg_pij
+FROM postgres.erasme4.vpij WHERE caiorg_pij IN ('072','422','261');

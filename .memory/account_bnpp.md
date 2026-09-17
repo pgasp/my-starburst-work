@@ -6,6 +6,7 @@ metadata:
   type: project
   last_updated: 2026-05-18
   originSessionId: cbcf4ea3-85d2-49a5-92ac-31b42b9c3771
+  modified: 2026-08-27T08:04:32.411Z
 ---
 
 ## Vue groupe
@@ -47,6 +48,10 @@ Contacts à activer : Dominique DO + Xuan-Son NGUYEN. Thierry doit identifier Mi
 ## BCEF
 2 SOWs PS confirmés (Pierre BAJAC) : Architecture Assessment + Data Product Advisory.
 Expansion significative prévue (volumes BCEF : 8-10M clients).
+
+## Kantox
+Entité du groupe BNP Paribas. Suivi par Victor Coustenoble (Staff SA, SEMEA Team Lead) pendant les congés Pascal (10-26/08/2026) — Pascal en cc uniquement, pas de reprise de suivi assumée par défaut au retour.
+Contact côté client : Nicolas Aguilar. Sujet en cours mi-août 2026 : architecture Trino sur AWS EKS, flux de group-filtering, scénario de POC (config Kubernetes + Lakekeeper côté client-side enforcement).
 
 **Why:** Synthèse des signaux non formalisés entre sessions — complète les notes vault.
 **How to apply:** Charger avant toute interaction BNPP. Le risque Fortis/Denodo est le signal le plus urgent. La désynchronisation Laurent Poulain / Olivier Besnard (Cardif) est un piège à éviter.

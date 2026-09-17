@@ -12,7 +12,7 @@
 - [Sync repo standalone starburst-demo](project_starburst_demo_standalone_sync.md) — Tout changement sur starburst-demo-* skills → répercuter dans pgasp/starburst-agentic-demo-pipeline
 
 ## IMSA
-- [Connecteur Informix — décision no-build](project_imsa_informix_connector.md) — Pas de connecteur Trino dédié tant que POC non concluant ; wrapper v1.8.0 + IBM 4.10.13 suffit
+- [Connecteur Informix — natif trino-informix](project_imsa_informix_connector.md) — Wrapper v1.8.0 remplacé par connecteur natif (pushdown complet) ; déployé SEP IMSA, v1.4.0
 - [sep-poc-values.yaml — incohérence version initFile](project_imsa_initfile_version.md) — initFile déploie v1.2.0 mais cluster tourne en v1.4.0 ; à corriger avant tout helm upgrade
 
 ## Disponibilité
@@ -23,6 +23,7 @@
 - [CNAM Matis — Sizing atelier 2026-09-02](project_cnam_matis_sizing.md) — Concurrence réelle 50-60 (pas 300-600), sources Oracle+S3 mixte, DR non tranché
 - [France Travail — Sizing 2026-07-22](project_france_travail_sizing.md) — T-shirt L, 15 workers prod, 736 vCPUs licensed, Warp Speed BI (11 NVMe) ; hot data TBC ; artifact HTML publié
 - [Geodis — Move to Galaxy TCO](project_geodis_galaxy_tco.md) — TCO révisé : on-prem $2,387K vs Galaxy $2,034K (+$353K Galaxy) ; PPTX Delio Amato généré
+- [Wrapper JDBC SAS — Millennium PI-1668](project_sas_jdbc_wrapper.md) — Tâche pour Victor Coustenoble (pas un compte Pascal) ; repo pgasp/sas-jdbc-wrapper-starburst v0.1.0, tracer only
 
 ## Références assets
 - [Logo Starburst officiel](reference_starburst_logo.md) — `template/Starburst_Rev_Enterprise_Logo_White.png` — à intégrer en base64 dans tout artifact HTML
@@ -50,3 +51,4 @@
 - [BNPP — David Pedoussaut, pas "Beloso"](feedback_david_pedoussaut_name.md) — Erreur de nom récurrente, ne pas la reproduire même si une note historique la contient
 - [Sizing docx — style visuel CACIB](feedback_sizing_docx_visual_style.md) — Template one-pager en tables (palette navy #130B35 / violet #5B35E8), pas le Word par défaut, pour tout doc "Cluster Sizing Recommendation"
 - [AI writing tells — à éliminer](feedback_ai_writing_tells.md) — Checklist anti-tells (lexique, structure, ton lissé) pour toute prose client/interne ; portfolio 06/08 mis à jour 2026-09-15
+- [Skepticisme sur la complexité d'outillage](feedback_opencode_delegate_skepticism.md) — Pascal se méfie d'ajouter des couches d'orchestration (ex: /opencode-delegate) ; peser le coût de vérification réel avant d'étendre un skill

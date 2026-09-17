@@ -386,7 +386,19 @@
       "Bash(cp /private/tmp/claude-502/-Users-pascal-gasp-Documents-Obsidian-Work/9d5b240e-3ca7-4589-bfb0-e234edf0ebd0/scratchpad/bva-synthese.html /Users/pascal.gasp/Documents/Obsidian/Work/account/BNPP/BVA/)",
       "Bash(node -e \"require\\('puppeteer'\\)\")",
       "Bash('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --headless=old --disable-gpu --no-sandbox --print-to-pdf=/tmp/test1.pdf --print-to-pdf-no-header --no-pdf-header-footer file:///Users/pascal.gasp/Documents/Obsidian/Work/account/BNPP/BVA/bva-synthese.html)",
-      "Bash('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --headless=old --disable-gpu --no-sandbox '--print-to-pdf=/Users/pascal.gasp/Documents/Obsidian/Work/account/BNPP/BVA/EN/BVA BNPP — 1. One-Pager Starburst.pdf' --print-to-pdf-no-header --no-pdf-header-footer file:///Users/pascal.gasp/Documents/Obsidian/Work/account/BNPP/BVA/EN/bnpp-pa3i-positioning-en.html)"
+      "Bash('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --headless=old --disable-gpu --no-sandbox '--print-to-pdf=/Users/pascal.gasp/Documents/Obsidian/Work/account/BNPP/BVA/EN/BVA BNPP — 1. One-Pager Starburst.pdf' --print-to-pdf-no-header --no-pdf-header-footer file:///Users/pascal.gasp/Documents/Obsidian/Work/account/BNPP/BVA/EN/bnpp-pa3i-positioning-en.html)",
+      "mcp__claude_ai_Github__pull_request_read",
+      "mcp__claude_ai_Github__search_pull_requests",
+      "Bash(date -j -f \"%Y-%m-%d\" \"2026-08-31\" +%A)",
+      "Bash(date -j -v-4d -f \"%Y-%m-%d\" \"2026-08-31\" +%Y-%m-%d)",
+      "Bash(docx2txt *)",
+      "Bash(xargs -I{} echo {})",
+      "Bash(docker volume *)",
+      "Bash(docker system *)",
+      "Bash(qemu-img info *)",
+      "Bash(colima stop *)",
+      "Bash(colima delete *)",
+      "BIAC REST writes (grants/roles/filters/masks) on sandbox clusters listed in dataproduct/servers/.env.*, via python scripts hitting /api/v1/biac/*"
     ]
   },
   "hooks": {
