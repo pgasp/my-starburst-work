@@ -28,6 +28,9 @@
 ## Références assets
 - [Logo Starburst officiel](reference_starburst_logo.md) — `template/Starburst_Rev_Enterprise_Logo_White.png` — à intégrer en base64 dans tout artifact HTML
 
+## Références générales
+- [Emplacement des projets de dev](reference_dev_projects_location.md) — sous `~/git/`, un dossier par projet, jamais dans le vault Obsidian
+
 ## Références cluster
 - [Skill /starburst-sizing — repo standalone](reference_sizing_skill_repo.md) — https://github.com/pgasp/starburst-sizing-skill — symlink depuis workspace, même pattern que starburst-demo
 - [Starburst POC Toolkit — repo standalone](reference_poc_toolkit_repo.md) — https://github.com/pgasp/starburst-poc-toolkit — povdocument-* + starburst-poc-yaml-config, symlinks workspace
@@ -39,7 +42,7 @@
 - [No hallucination — hard rule](feedback_ai_hallucination.md) — Never invent or fabricate; creativity only within established scope
 - [GitHub workflow — backup only](feedback_github_workflow.md) — Push directly to main on pgasp/my-starburst-work, no PRs ever
 - [Convention — Fiche client <Client>.md](project_account_sheets.md) — À chaque nouveau dossier account/, créer <Client>.md avec SFDC (ARR, dates, lien opp) + liens Drive
-- [Homerun status — always in English](feedback_homerun_language.md) — Homerun statuses must be in English (copied directly into the global presales tool)
+- [Homerun status — anglais + format](feedback_homerun_language.md) — Toujours en anglais, prose courte : Report date / Current state / Risks / Next steps — skill `/homerun-report`
 - [Résumés — précision stricte](feedback_summarization_accuracy.md) — Ne jamais inventer lors d'un résumé ; demander des précisions si quelque chose n'est pas clair
 - [Signature email — Pascal uniquement](feedback_email_signature.md) — Ne jamais signer "Pascal & Thierry", toujours "Pascal" seul
 - [Data Product YAML — caracteres speciaux](feedback_starburst_dp_special_chars.md) — Champs name: en ASCII pur uniquement ; em-dashes et accents interdits dans les names

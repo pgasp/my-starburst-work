@@ -1,5 +1,6 @@
 **/.DS_Store
 **/.env.*
+**/.erasme_assmac_key
 __pycache__/
 *.pyc
 **/~$*

@@ -2,6 +2,8 @@
 
 ## 🔴 Urgent
 
+- [ ] **Credit Agricole CAGIP** — 🔴 Retravailler l'abstract événement (18 nov.) : faire apparaître "données fédérées" dans la version courte, réordonner la version longue (données fédérées avant IA) — retour attendu par Gilles avant l'invitation du 30/09 _(extrait de la note du 2026-09-21)_
+- [x] **Credit Agricole CAGIP** — Préparer un premier draft d'abstract/pitch pour l'événement Starburst CAGIP (18 nov.) — FAIT, envoyé à Gilles/Julien/Muriel/Thierry le 2026-09-21 _(extrait de la note du 2026-09-17)_
 - [ ] **BNPP PA3i** — 🔴 Accompagner Hamza/Toan sur le cadrage des scénarios de test PoC (Data Products / fédération référentiels fraude) — nécessaire pour justifier la prolongation de licence, qui expire ce soir ou demain _(extrait de la note du 2026-09-17)_
 - [ ] **Credit Agricole CAE** — 🔴 Envoyer à Thierry le questionnaire de sizing révisé (avec section TCO/DR/UAT) pour transmission à CAE — engagement pris en meeting du jour, CAE attend réception au plus tard le 07/09/2026 _(extrait de la note du 2026-08-31)_
 - [x] **CNAM** — Envoyer à Jean-Luc Cervantes les éléments de sizing Matis avant le point du 2 septembre 14h — FAIT en atelier (paramètres remplis en direct) _(extrait de la note du 2026-08-28)_
@@ -51,6 +53,11 @@
 
 ## 🟡 Normal
 
+- [ ] **CNAM** — Documenter/montrer l'approche par sidecar pour déployer le driver JDBC Oracle (alternative à la méthode directe testée en séance) _(extrait de la note du 2026-09-24)_
+- [ ] **CNAM** — Organiser une démo complète Matis avec Elodie Orsini pour valider la compréhension du design d'intégration Passeport _(extrait de la note du 2026-09-21)_
+- [ ] **CNAM** — Corriger la régression du composant de filtre transverse Matis (liste de tables à filtrer vide dans la version déployée — repérée sur le compte Kader) _(extrait de la note du 2026-09-21)_
+- [ ] **CNAM** — Clarifier avec l'équipe Passeport le format JSON exact du périmètre (une ligne par groupe/caisse vs plusieurs caisses par ligne) — demande d'exemples envoyée à Stephane Henry le 2026-09-21, en attente de retour _(extrait de la note du 2026-09-21)_
+- [ ] **Credit Agricole CAGIP** — Explorer la faisabilité d'une table ronde avec 2 clients CA (ex. CDH) plutôt qu'une présentation formelle pour l'événement Starburst CAGIP du 18 novembre _(extrait de la note du 2026-09-17)_
 - [ ] **CCF Holding** — Vérifier case support #23675 (contact Tristan Michel) — déploiement multi-clusters SEP dans le même namespace K8s _(ajouté 2026-08-27)_
   > Sans réponse depuis 7 jours
 - [ ] **CNAM** — Répondre à Claire Beaumet (Sopra Steria) — inscription atelier Starburst N°2 (vue matérialisée + Data Product + anonymisation) _(ajouté 2026-08-27)_

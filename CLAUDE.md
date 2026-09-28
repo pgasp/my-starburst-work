@@ -172,6 +172,7 @@ description: >
 | `/povdocument-audit` | Audit cohérence PPTX ↔ MD : langue, Required, dates, contacts, numérotation TC — HITL avant corrections |
 | `/povdocument-sync-word` | Régénère le `.docx` en patchant le script générateur Python depuis le MD — sans HITL |
 | `/account-context-update` | Consolide `account/<Client>/_context.md` — extraction verbatim depuis les fichiers modifiés depuis la dernière maj, skip si aucune activité git |
+| `/homerun-report` | Statut Homerun prêt à coller — anglais, prose courte : Report date / Current state / Risks / Next steps |
 
 ## Connected Tools & Integrations
 

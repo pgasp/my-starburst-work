@@ -23,6 +23,8 @@
 ## Contexte
 
 - **PA3i** : team de Xuan-Son NGUYEN en charge d'opérer Starburst pour le groupe (QaaS) — AIDA POC kick-off 11 mai 2026 (Hamza CHTIOUI PO, Toan SA). ⚠️ PA3i a réécrit les Helm charts et déploie une image light Starburst (raisons sécurité) → TCO élevé pour les entités, agilité feature réduite. Aspiration Xuan-Son : Starburst sur étagère sur IBM Private Cloud.
+  - **Sept. 2026 — technical win acquis** : PA3i valide techniquement AIDA et veut l'intégrer à son offre de service. Négociation licence engagée par Thierry (licence AI plafonnée à +10,7%, 1 500 → 2 000 vCPU, cible ELA an 3).
+  - **Business win en cours** : l'équipe métier **IT Asset Management** (ITGP STA) poursuit son implémentation → **extension de PoC d'1 mois, licence accordée par Korbi jusqu'au 23 octobre 2026**. Périmètre : connecteur OpenAPI vers ServiceNow + Jira (contournement du support TLS manquant sur le connecteur Generic JDBC), et scoping des ACL utilisateur pour l'agent externe via MCP. → [[2026-09-24 - Extension PoC Starburst AI PA3i]]
 - Double front actif : **ITG FRESH** (Power BI Gateway) + **PA3i** (AIDA POC)
 - **Migration SAS** : portée par **ITGA (IT Group Architecture)** — Dominique DO (Data Architect, org Xuan-Son) est influenceur clé sur le sujet. Opportunité +$500K ARR (€10M budget SAS groupe).
 - **Migration Teradata** : ⚠️ Accenture (financé Google) a approché Xuan-Son sur une migration Teradata → BigQuery. Situation défensive — contre-argument Starburst : fédération sur l'existant, zéro mouvement de données, pas de lock-in GCP, compatible cloud privé IBM actuel.
@@ -192,6 +194,8 @@ Entité IADS (Investment Analytics and Data Services) d'**Olivier Gadeyne** (Sol
 
 | Owner | Action | Urgence |
 |---|---|---|
+| **Pascal** | Accompagner ITGP STA / PA3i sur l'extension PoC AI — OpenAPI ServiceNow + Jira, scoping ACL utilisateur via MCP — **deadline licence 23 oct. 2026** | 🔴 |
+| **Pascal** | Vérifier le statut du support **TLS sur le connecteur Generic JDBC** (bloquant à l'origine du contournement OpenAPI) | 🟡 |
 | **Pascal** | Répondre à David Pedoussaut sur ses 4 questions SAS migration (email ~5 mai, sans réponse) | 🔴 |
 | **Pascal** | Point de sync avec Olivier Besnard (Cardif) avant CoPil — aligner sur état bugs ODBC + Laurent Poulain | 🔴 |
 | **Pascal + Thierry** | Lancer kick-off PA3i AIDA POC avec Hamza + Toan | 🔴 |

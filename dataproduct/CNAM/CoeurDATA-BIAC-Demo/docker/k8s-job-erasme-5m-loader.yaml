@@ -1,0 +1,46 @@
+# Kubernetes Job — runs cnam-erasme-5m-loader.py once as a batch pod on EKS.
+#
+# image: pgasp/cnam-erasme-5m-loader:v4 (Docker Hub, arm64 — EKS nodes are
+# arm64; ECR push was denied by IAM on the enablement-ops SSO role, switched
+# to Docker Hub per Pascal's instruction. v1->v4: fixed amd64/arm64 mismatch,
+# missing sysadmin role on the Trino connection, and missing Iceberg
+# `location` on CREATE TABLE — all found via a 2000-row test run first).
+#   - namespace: "default" — confirmed by Pascal 2026-09-18 for this demo job.
+#   - The Secret referenced below (erasme-5m-loader-secrets) must already
+#     exist in that namespace — see k8s-secret-template.yaml.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: erasme-5m-loader
+  namespace: default
+  labels:
+    app: cnam-coeurdata
+    component: erasme-5m-loader
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 21600  # 6h safety ceiling for a 5M-row generate+load job
+  template:
+    metadata:
+      labels:
+        app: cnam-coeurdata
+        component: erasme-5m-loader
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: erasme-5m-loader
+          image: "docker.io/pgasp/cnam-erasme-5m-loader:v4"
+          imagePullPolicy: Always
+          args: ["--num-vact", "5000000", "--batch-size", "5000", "--workers", "2"]
+          envFrom:
+            - secretRef:
+                name: erasme-5m-loader-secrets
+          resources:
+            requests:
+              cpu: "2"
+              memory: "4Gi"
+            limits:
+              cpu: "2"
+              memory: "6Gi"
+      # No node/toleration constraints set — schedule on the default node
+      # group. Add nodeSelector/tolerations here if the target EKS cluster
+      # requires steering batch workloads to a specific pool.

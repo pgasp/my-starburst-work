@@ -1,6 +1,15 @@
 #!/bin/bash
-SESSION_ID=$(basename "${CLAUDE_JOB_DIR:-}")
-[ -z "$SESSION_ID" ] && SESSION_ID="interactive"
+if [ -n "${CLAUDE_JOB_DIR:-}" ]; then
+    SESSION_ID=$(basename "$CLAUDE_JOB_DIR")
+else
+    # Same derivation as session-heartbeat.sh - keep in sync.
+    TTY=$(ps -o tty= -p $$ 2>/dev/null | tr -d ' ')
+    if [ -n "$TTY" ] && [ "$TTY" != "?" ] && [ "$TTY" != "??" ]; then
+        SESSION_ID="tty-$(echo "$TTY" | tr '/' '-')"
+    else
+        SESSION_ID="interactive"
+    fi
+fi
 SESSION_FILE="/Users/pascal.gasp/Documents/Obsidian/Work/.sessions/${SESSION_ID}.json"
 NOW=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 

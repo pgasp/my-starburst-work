@@ -398,7 +398,12 @@
       "Bash(qemu-img info *)",
       "Bash(colima stop *)",
       "Bash(colima delete *)",
-      "BIAC REST writes (grants/roles/filters/masks) on sandbox clusters listed in dataproduct/servers/.env.*, via python scripts hitting /api/v1/biac/*"
+      "Bash(sort -k6,7)",
+      "Bash(textutil *)",
+      "Bash(date -j -f \"%Y-%m-%d\" \"2026-09-21\" +%A)",
+      "Bash(date -j -f \"%Y-%m-%d\" \"2026-09-17\" +%A)",
+      "Bash(/Applications/Google Chrome.app/Contents/MacOS/Google Chrome *)",
+      "Bash(cd *)"
     ]
   },
   "hooks": {
