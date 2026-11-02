@@ -1,11 +1,6 @@
 # Memory Index
 
-## Comptes actifs
-- [Crédit Agricole](account_credit_agricole.md) — CAGIP + EDFG + CAE + Assurance + CACIB — last_updated: 2026-08-31
-- [BNP Paribas](account_bnpp.md) — ITG + Fresh + Cardif + PA3i + Fortis + BCEF — last_updated: 2026-05-18
-
-## User Profile
-- [Pascal — Identity & Role](user_pascal_profile.md) — Sr. SA Starburst, FSI/Gov South EMEA, 4 AEs (Thierry/Christophe/Vanessa/Vincent), manager Korbi, 16 customers
+_Behaviour rules live in `.context-portfolio/08-preferences-and-constraints.md` (imported by `CLAUDE.md`); technical rules in `.claude/commands/`. Only project state, references and one-off corrections here._
 
 ## Pipeline demo Starburst
 - [Pipeline multi-agent /starburst-demo](project_demo_pipeline.md) — Architecture 4 agents, conventions de nommage, règles SQLAlchemy/YAML, déploiement warpspeed2
@@ -33,28 +28,17 @@
 - [Emplacement des projets de dev](reference_dev_projects_location.md) — sous `~/git/`, un dossier par projet, jamais dans le vault Obsidian
 
 ## Références cluster
-- [Skill /starburst-sizing — repo standalone](reference_sizing_skill_repo.md) — https://github.com/pgasp/starburst-sizing-skill — symlink depuis workspace, même pattern que starburst-demo
 - [Starburst POC Toolkit — repo standalone](reference_poc_toolkit_repo.md) — https://github.com/pgasp/starburst-poc-toolkit — povdocument-* + starburst-poc-yaml-config, symlinks workspace
 - [Warpspeed2 — Data Domains](reference_warpspeed2_domains.md) — Liste des domaines disponibles sur warpspeed2 ; `Hôpital Universitaire` pour santé/PMSI (pas `Healthcare`)
 
 ## Feedback
 - [PPTX account plan — style visuel](feedback_pptx_visual_style.md) — Blank layout + manual shapes ; palette couleurs, helpers, hiérarchie typo, structure 18 slides
-- [Data Product YAML — champs critiques](feedback_data_product_yaml.md) — catalogName + dataDomainName doivent exister sur le cluster, ne jamais inventer
-- [No hallucination — hard rule](feedback_ai_hallucination.md) — Never invent or fabricate; creativity only within established scope
 - [GitHub workflow — backup only](feedback_github_workflow.md) — Push directly to main on pgasp/my-starburst-work, no PRs ever
 - [Convention — Fiche client <Client>.md](project_account_sheets.md) — À chaque nouveau dossier account/, créer <Client>.md avec SFDC (ARR, dates, lien opp) + liens Drive
-- [Homerun status — anglais + format](feedback_homerun_language.md) — Toujours en anglais, prose courte : Report date / Current state / Risks / Next steps — skill `/homerun-report`
-- [Résumés — précision stricte](feedback_summarization_accuracy.md) — Ne jamais inventer lors d'un résumé ; demander des précisions si quelque chose n'est pas clair
-- [Signature email — Pascal uniquement](feedback_email_signature.md) — Ne jamais signer "Pascal & Thierry", toujours "Pascal" seul
-- [Data Product YAML — caracteres speciaux](feedback_starburst_dp_special_chars.md) — Champs name: en ASCII pur uniquement ; em-dashes et accents interdits dans les names
-- [Sizing — RAM worker dérivée du workload](feedback_sizing_ram_formula.md) — Formule non-circulaire ; 64 GB valide pour BI basse concurrence ; override 128 GB pour Ad-hoc/ETL
-- [Slack — brouillon uniquement](feedback_slack_draft_only.md) — Ne jamais envoyer avec slack_send_message ; toujours draft + confirmation explicite avant envoi
 - [Artifact design — charger le skill en premier](feedback_artifact_design_first.md) — Toujours invoquer Skill("artifact-design") AVANT de coder un artifact HTML (correction Pascal 2026-07-23)
-- [Pas de co-auteur Claude dans les commits](feedback_no_coauthor.md) — Ne jamais ajouter Co-Authored-By: Claude dans les messages de commit git
 - [trino-informix — versioning strict](feedback_trino_informix_versioning.md) — Bump pom.xml AVANT chaque build+release ; ne jamais clobber un release existant
 - [BNPP — David Pedoussaut, pas "Beloso"](feedback_david_pedoussaut_name.md) — Erreur de nom récurrente, ne pas la reproduire même si une note historique la contient
 - [Sizing docx — style visuel CACIB](feedback_sizing_docx_visual_style.md) — Template one-pager en tables (palette navy #130B35 / violet #5B35E8), pas le Word par défaut, pour tout doc "Cluster Sizing Recommendation"
-- [AI writing tells — à éliminer](feedback_ai_writing_tells.md) — Checklist anti-tells (lexique, structure, ton lissé) pour toute prose client/interne ; portfolio 06/08 mis à jour 2026-09-15
 - [Skepticisme sur la complexité d'outillage](feedback_opencode_delegate_skepticism.md) — Pascal se méfie d'ajouter des couches d'orchestration (ex: /opencode-delegate) ; peser le coût de vérification réel avant d'étendre un skill
 - [Hygiène des fichiers — agents et moi](feedback_agent_file_hygiene.md) — Tout fichier créé pour une tâche : supprimé ou promu en tool documenté ; rien ne traîne à la racine d'un projet
 - [Skills génériques + plugin = release GitHub](feedback_skills_generic.md) — Un skill câblé sur un projet client n'est pas un skill ; déploiement plugin Trino = release GitHub (asset) référencée dans Helm, jamais S3/URL présignée

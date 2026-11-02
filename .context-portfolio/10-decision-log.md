@@ -12,7 +12,7 @@ Practical and qualification-driven: hard filters come before time investment. Fi
 ## Customer Strategy Decisions
 - **New/early-stage customers:** start with enterprise-level strategy — hybrid architecture, federation needs, the AI agentic journey. The pain point is almost always fragmented data. Path: data virtualization → semantic layer → data products.
 - **Existing customers:** a deliberate growth strategy rather than passive account maintenance — chase business units beyond central IT to find new use cases and grow adoption.
-- **Growth motion:** align with central IT on strategy, the AE gives the BDR a mission to chase BUs (cold outreach, central IT-provided contacts, or LinkedIn), Pascal engages once contacts are warm.
+- **Growth motion:** see [[02-role-and-responsibilities]] §Growth Motion for Existing Customers.
 
 ## Presentation Framing Decision
 A deliberate choice of content and framing by audience: C-level gets business outcomes, risk, ROI, strategic fit, no deep tech, and ends with a clear ask; technical teams get architecture, features, and implementation path, and Pascal welcomes their challenges. The same architecture concept is reframed entirely depending on who's in the room.
@@ -39,7 +39,7 @@ Pascal is researching AI vibe coding and Harness coding tools as preparation for
 The same structured thinking applied to a new domain: targeted discovery before ever showing product, tailored demos rather than generic ones, technical proof for skeptics (token optimization, model routing), and a close that translates the demo into numbers a CFO can act on.
 
 ## Alignment Meetings
-When a customer call sounds complicated based on AE qualification notes, Pascal calls an alignment meeting with the AE beforehand. The complexity of the engagement decides whether he preps solo from Obsidian notes or aligns with the AE first.
+See [[02-role-and-responsibilities]] §Call Preparation Workflow.
 
 ## Company Framework: Command of the Message
 Starburst's sales methodology. Pascal's role within it is tracking technical wins, reported in his weekly 1:1 with Korbi.

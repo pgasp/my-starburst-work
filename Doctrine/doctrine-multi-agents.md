@@ -1,6 +1,6 @@
 # Doctrine — Collaboration multi-agents / multi-sessions
 
-_Rédigé le 2026-09-28. Consolide les règles de collaboration entre sessions Claude Code observées dans ce workspace (CLAUDE.md, mémoire, usage réel). Pas une extraction d'un skill unique — à mettre à jour manuellement si les règles évoluent._
+_Résumé dérivé — régénéré le 2026-11-03 depuis `CLAUDE.md`, `.context-portfolio/08-preferences-and-constraints.md` et `.claude/commands/*.md`. Ne pas éditer à la main : en cas de désaccord, les sources font foi._
 
 ## Sessions multiples (piloter plusieurs Claude Code en parallèle)
 
@@ -17,10 +17,12 @@ _Rédigé le 2026-09-28. Consolide les règles de collaboration entre sessions C
 
 ## Règle absolue transversale — vérité terrain
 
+_Source : `08-preferences-and-constraints.md` §Rules for Claude (règle « No invention »)._
+
 - **Aucune synthèse, aucune inférence** dans les extractions de fait (ex : `_context.md`, résumés de comptes) sauf sections explicitement autorisées et marquées `_(synthèse générée — à vérifier)_`.
 - Blanc/vide préférable à une valeur inventée, dans tous les skills (sizing, BIAC, data product, account-context-update).
 - Toute config serveur (host, credentials, cluster cible, domaine de données Starburst) est un **input explicite à demander**, jamais une valeur devinée ou par défaut silencieuse.
 
 ## Détail complet
 
-Voir `CLAUDE.md` (racine du workspace) pour les règles de output accuracy, naming, et la liste des skills ; `.claude/commands/*.md` pour chaque skill individuel.
+Voir `.context-portfolio/08-preferences-and-constraints.md` pour les règles de comportement, `CLAUDE.md` pour le naming et la liste des skills ; `.claude/commands/*.md` pour chaque skill individuel.

@@ -54,7 +54,7 @@ milestone, in order of what matters most.>
 
 ## Style
 
-Apply the anti-AI-tells checklist (`.memory/feedback_ai_writing_tells.md`):
+Apply the anti-AI-tells checklist (`.context-portfolio/08-preferences-and-constraints.md` §Anti-AI-Tells Checklist):
 
 - No buzzwords: *leverage, seamless, delve, robust, comprehensive, key stakeholders, moving forward*
 - No artificial symmetrical triads

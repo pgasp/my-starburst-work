@@ -44,6 +44,9 @@ Enterprise accounts go to Thierry and Christophe, Mid-Market to Vanessa and Vinc
 ## Reporting
 Reports to Korbi (Director SA). Weekly 1:1s cover opportunities in progress, especially PoC-planned deals. From Korbi, Pascal needs support on escalations and PoC validation.
 
+## Tools
+Google Slides for customer presentations, ZoomInfo as the meeting-recording repository, Salesforce for opportunity tracking and reporting, Obsidian for notes (structure: see vault `CLAUDE.md`).
+
 ## Customer Load
 16 active customers, an open prospect pipeline, a mix of recurring bi-weekly touchpoints and ad-hoc prospect work.
 

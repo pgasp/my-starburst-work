@@ -24,6 +24,7 @@ Revenue growth through deeper account penetration rather than new logos, connect
 - **Winnable vs. obligatory:** skips RFPs where the customer already favors a competitor, to protect time for winnable deals.
 
 ## Not a Priority Right Now
+- No budget, no project — no PoC. Hard stop.
 - Small, renewal-only accounts with no growth trajectory
 - Partner-mediated accounts with no direct customer access
 - RFPs where competitor preference is already baked in

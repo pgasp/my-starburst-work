@@ -1,6 +1,6 @@
 # Doctrine — Sécurité & BIAC (RLS/CLS)
 
-_Extrait le 2026-09-28 depuis `.claude/commands/starburst-biac.md`. Source de vérité = le skill ; ce fichier est une synthèse pour injection dans le prompt système d'un nouvel agent. En cas de désaccord, le skill fait foi._
+_Résumé dérivé — régénéré le 2026-11-03 depuis `.claude/commands/starburst-biac.md` et `.context-portfolio/08-preferences-and-constraints.md`. Ne pas éditer à la main : en cas de désaccord, les sources font foi._
 
 ## Principes de sécurité — non négociables
 

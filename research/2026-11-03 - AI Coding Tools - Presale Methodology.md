@@ -1,21 +1,7 @@
-# Current Projects
+# AI Coding Tools — Presale Methodology (personal research)
 
-## Customer Revenue Expansion
-**What:** Drive roughly $500K revenue per major customer across 5 active accounts (BNPP, Credit Agricole, CNAM, Société Générale, Airbus).
-**Status:** In progress. Targets are set, tracking and opportunity identification underway.
-**Pascal's role:** Lead solution architect. Owns the technical relationship, identifies use cases, builds business cases.
-**Done looks like:** Revenue targets met, use cases and benefits tracked per customer, opportunities identified and listed.
-**Priority:** High. This is the primary commercial objective.
+_Moved on 2026-11-03 from `.context-portfolio/03-current-projects.md` (content unchanged)._
 
-## Customer Engagements (Ongoing)
-16 active customers: bi-weekly calls, presentations, follow-ups, PoC work, plus an open prospect pipeline. Two patterns:
-- **New/early-stage customers:** assess enterprise strategy, identify the fragmented-data pain, guide through virtualization, semantic layer, then data products.
-- **Existing customers:** chase business units beyond central IT to find new use cases and grow adoption.
-
-## Marketing Content
-Blog and article writing with the marketing team, about 10% of time. Ongoing.
-
-## AI Vibe Coding & Harness Coding — Personal Career Research
 **What:** A presale methodology for AI coding tools (vibe coding, Harness coding), built as preparation for a potential role at a different company. Not part of the Starburst job.
 **Status:** Early. The ideas are formed but not yet organized — Pascal has raw thinking on the phases (discovery, demo, proof, ROI) and needs to clarify and classify them.
 **Pascal's role:** Personal initiative, developing both the skill set and the go-to-market methodology.
@@ -38,5 +24,3 @@ Blog and article writing with the marketing team, about 10% of time. Ongoing.
 
 **Priority:** Personal development, run in parallel with customer work.
 **Next step:** Clarify and classify the ideas, then map them to concrete use cases.
-
-*Specific customer names and project details to be filled in by Pascal.*

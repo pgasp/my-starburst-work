@@ -10,31 +10,18 @@ This is an Obsidian workspace for a Starburst Data Solutions Engineer managing e
 
 Deep context on Pascal lives in `.context-portfolio/`. Read these files when the task requires understanding Pascal's role, communication style, domain expertise, or decision-making approach.
 
-| File                                | Content                                                                   |     |
-| ----------------------------------- | ------------------------------------------------------------------------- | --- |
-| `01-identity.md`                    | Who Pascal is — role, region, vertical specialization                     |     |
-| `02-role-and-responsibilities.md`   | Responsibilities, time allocation, engagement patterns                    |     |
-| `03-current-projects.md`            | Active projects — Starburst accounts + personal AI coding research        |     |
-| `04-team-and-relationships.md`      | AEs (Thierry, Christophe, Vanessa, Vincent), manager Kobi, peers          |     |
-| `05-tools-and-systems.md`           | Obsidian, SFDC, Glean, Google Drive, ZoomInfo, Command of the Message     |     |
-| `06-communication-style.md`         | Bilingual FR/EN, audience-tailored framing (C-level vs technical)         |     |
-| `07-goals-and-priorities.md`        | Revenue targets, qualification rules, what he's NOT investing in          |     |
-| `08-preferences-and-constraints.md` | AI output rules (no hallucination), work patterns, hard stops             |     |
-| `09-domain-knowledge.md`            | Deep Starburst expertise, competitive talk tracks, customer journey model |     |
-| `10-decision-log.md`                | Decision-making patterns, past decisions and their reasoning              |     |
-## Which Files to Add
+| File | Content |
+|---|---|
+| `01-identity.md` | Who Pascal is — role, region, vertical specialization |
+| `02-role-and-responsibilities.md` | Responsibilities, time allocation, engagement patterns, call prep, tools |
+| `04-team-and-relationships.md` | AEs (Thierry, Christophe, Vanessa, Vincent), manager Korbi, peers |
+| `06-communication-style.md` | Bilingual FR/EN, audience-tailored framing (C-level vs technical) |
+| `07-goals-and-priorities.md` | Revenue targets, account prioritization, what he's NOT investing in |
+| `08-preferences-and-constraints.md` | **Rules for Claude** (no invention, anti-AI-tells, language, commits, Slack, signature) — imported below |
+| `09-domain-knowledge.md` | Deep Starburst expertise, competitive talk tracks, customer journey model |
+| `10-decision-log.md` | Decision-making patterns, past decisions and their reasoning |
 
-You don't have to add all ten. Match the files to the project's purpose:
-
-**For a general work assistant project:** `01-identity.md`, `02-role-and-responsibilities.md`, `current-projects.md`, `03-communication-style.md`, `08-preferences-and-constraints.md`
-
-**For a meeting prep project:** `01-identity.md`, `04-team-and-relationships.md`, `03-current-projects.md`
-
-**For a writing project:** `01-identity.md`, `06-communication-style.md`, `09-domain-knowledge.md`
-
-**For a strategic planning project:** `01-identity.md`, `07-goals-and-priorities.md`, `03-current-projects.md`, `10-decision-log.md`
-
-**For a "knows everything about me" project:** All ten files.
+Current projects live in `account/<Client>/_context.md` and `.memory/project_*` — not in the portfolio.
 ## Session Task Tracking
 
 Le hook `UserPromptSubmit` met à jour `last_activity` et `task` (message brut tronqué) automatiquement à chaque prompt.
@@ -57,25 +44,20 @@ with open(f, 'w') as fp: json.dump(sess, fp, indent=2, ensure_ascii=False)
 - Ne mettre à jour que si le contexte compte est clair (pas pour les questions génériques)
 - L'`account` reste géré uniquement par `/account-switch`
 
-## Memory — Portabilité
+## Memory — single copy
 
-Les fichiers mémoire sont maintenus à **deux endroits** :
-- **Système Claude Code** : `~/.claude/projects/-Users-pascal-gasp-Documents-Obsidian-Work/memory/` (chemin système, chargé automatiquement)
-- **Workspace portable** : `.memory/` dans ce repo (versionné sous git, portable)
-
-**Règle** : à chaque écriture ou mise à jour d'un fichier mémoire, écrire dans les deux chemins. Le fichier `MEMORY.md` (index) doit être identique dans les deux.
+`.memory/` in this vault (git-versioned) is the only copy. The Claude Code system path `~/.claude/projects/-Users-pascal-gasp-Documents-Obsidian-Work/memory/` is a symlink to it (since 2026-11-03) — write once, never duplicate. `.memory/` holds project state, references and one-off corrections only; behaviour rules are in `08-preferences-and-constraints.md`, technical rules in `.claude/commands/`.
 
 ## Tone & Style
 
 - Be concise, highly technical, and direct. Skip the fluff.
 - Prioritize clear markdown formatting (tables, bullet points, code blocks).
 
-## Output Accuracy — Hard Rules
+## Rules for Claude
 
-- **Never invent content when summarizing.** Only use information explicitly present in notes, emails, or confirmed by Pascal. Blank is better than wrong.
-- **When something is unclear or missing, ask before producing output.** Do not fill gaps with plausible assumptions.
-- **When Pascal provides his own text to integrate, use it verbatim** — do not rephrase unless asked.
-- These rules apply to all outputs: Homerun statuses, email drafts, 1:1 notes, account summaries.
+Single source: `.context-portfolio/08-preferences-and-constraints.md` (section "Rules for Claude"), imported here:
+
+@.context-portfolio/08-preferences-and-constraints.md
 
 ## Directory Structure
 
@@ -94,6 +76,9 @@ template/                         # Static assets — logo PNG, PPTX brand templ
 templates/                        # Obsidian note templates
 .claude/commands/                 # Claude Code slash commands (custom skills)
 .context-portfolio/               # Pascal's personal context (role, style, domain knowledge)
+Doctrine/                         # Derived summary of rules for injecting into a new agent — regenerated, never hand-edited
+.memory/                          # Project state, references, one-off corrections (single copy, see Memory)
+**/archive/                       # Archived notes (hidden in Obsidian)
 ```
 
 The `account/` folder currently contains: ADP, BNPP, CCF, CHU Toulouse, CNAM, CNAV, CNSA, Caisse des Dépôts, Carrefour Brazil, Credit Agricole, France Travail, Geodis, Harmonie Mutuelle, IMSA, INCA, La Banque Postale, MGEN, Partner, SG, SNCF C&T, Telefonica, Thales, Unicancer, Uniko.
@@ -117,16 +102,6 @@ Each account may have a `account/<Client>/_context.md` — a compact consolidate
 - Daily briefs: `YYYY-MM-DD-brief.md` inside `daily/`
 - Weekly 1:1s: `YYYY-MM-DD - Weekly 1:1 <ManagerName>.md` inside `weekly/`
 - Sanitize titles: remove `:`, `/`, `\`, `?`, `*`, `<`, `>`, `|`, `"` — replace spaces with hyphens where appropriate.
-
-## Workflows → Skills
-
-The three main workflows are implemented as slash commands in `.claude/commands/`:
-
-| Skill                 | Trigger                                       | Description                                                                |
-| --------------------- | --------------------------------------------- | -------------------------------------------------------------------------- |
-| `/morning-brief`      | "brief du matin", "daily brief"               | Fetches GCal, surfaces open AIs, creates `daily/YYYY-MM-DD-brief.md`       |
-| `/process-transcript` | "voici le transcript", pasting raw transcript | Parses transcript → structured meeting note in `account/<Account>/`        |
-| `/new-account`        | "nouveau compte", "crée un dossier pour"      | Creates `account/<Name>/` + `<Name>.md` fiche (SFDC + contexte + contacts) |
 
 ## Meeting Note Format
 

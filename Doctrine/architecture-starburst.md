@@ -1,6 +1,6 @@
 # Doctrine — Architecture Starburst
 
-_Extrait le 2026-09-28 depuis `.claude/commands/starburst-sizing.md` et `.claude/commands/starburst-data-product.md`. Source de vérité = les skills ; ce fichier est une synthèse pour injection dans le prompt système d'un nouvel agent. En cas de désaccord, les skills font foi._
+_Résumé dérivé — régénéré le 2026-11-03 depuis `.claude/commands/starburst-sizing.md`, `.claude/commands/starburst-data-product.md` et `.context-portfolio/08-preferences-and-constraints.md`. Ne pas éditer à la main : en cas de désaccord, les sources font foi._
 
 ## Sizing — règles absolues
 
@@ -41,7 +41,7 @@ Prod = N ; UAT = ceil(N×0.30) ; DEV = max(2, ceil(N×0.10)) ; DR selon mode (Ac
 
 - Toujours vérifier que `catalogName` et `dataDomainName` existent réellement sur le cluster cible — ne jamais inventer (source d'erreur `DATA_DOMAIN_NOT_FOUND`).
 - `name:` fields en ASCII pur, max 40 caractères — jamais d'accents ni d'em-dash.
-- `description:` en Markdown 4 sections (Overview / Business context / Business use cases / Sample questions for AIDA), langue du client.
+- `description:` en Markdown 4 sections (Overview / Business context / Business use cases / Sample questions for AIDA), langue du client (français par défaut pour un client français, anglais sur demande explicite de Pascal).
 - Toujours interroger les vues du data product, jamais les tables sources, dans les sample queries.
 - Colonnes énumérées/catégorielles : toujours lister les valeurs possibles explicitement dans la description — signal le plus impactant pour AIDA.
 
