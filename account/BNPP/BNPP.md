@@ -19,6 +19,7 @@
 - [BNP Paribas Strategy](https://docs.google.com/presentation/d/1IAD44Ni2me8-qLUcDCFGyA3m5a_5EtuY9ewtiurqT4w) — Account strategy, org chart, use cases
 - [BNPP ELA Use Cases](https://docs.google.com/presentation/d/1fs0Nuv43reWKYCfH1SpIVKgQFTI31s2E) — ELA concept deck (mars 2026)
 - [[RM-995] SAS Take-out at BNPP](https://docs.google.com/document/d/1zkWeHlwRhOCun3omKxw11nrAHwFPNMxD9WLqOTYexzQ) — Product proposal SAS migration
+- [2026-06-13 - BNPP PA3i Strategic Alignment Internal](https://drive.google.com/file/d/1RzlmXe0LNxMb2HjGBlcF153eRfL7PCwZ/view) — PA3i strategic alignment, interne (Drive : secondbrain/account/BNPP)
 
 ## Contexte
 

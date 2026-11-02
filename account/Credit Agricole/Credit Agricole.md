@@ -98,3 +98,5 @@ _Mise à jour : 2026-05-20_
 - [Credit-Agricole-AO-Starburst Presentation](https://docs.google.com/presentation/d/19gBT7U3otZwzwm66ehXXNNF7RNpnZQvEOLs4GYsJ_mE) — Réponse Appel d'Offre
 - [Starburst Presentation - CA](https://docs.google.com/presentation/d/1x3iy_MumwWKM5OTd0EvstSqcjzPYdmKv2uHbgLKRJKg) — Présentation technique CA
 - [RFP Starburst Presentation](https://docs.google.com/presentation/d/1Bj9DJNQdYuiQrurF_uRNmR1JOSET2XViEgRWl7lrTWs) — Version transmise avr. 2026
+- [2026-09-02 - POC Validation CACIB RADAR](https://drive.google.com/file/d/1oxKXQsO8UJRVhboeazJqSZJKa-vT4zaR/view) — Restitution POC RADAR (Drive : Clients/Credit Agricole/CACIB/RADAR)
+- [2026-05-20 - Account Plan - Credit Agricole](https://drive.google.com/file/d/1UcdOoFHbbvklR0n-QiSFtdcqV9QoOicZ/view) — Account plan (Drive : secondbrain/account/Credit Agricole)
