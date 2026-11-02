@@ -1,5 +1,8 @@
 # France Travail — Context
-_Consolidé : 2026-07-27 — questionnaire Discovery reçu_
+_Consolidé : 2026-09-28 — 4 fichiers traités_
+
+## Résumé Exécutif
+France Travail est en pipeline ouvert (~$50,000 ARR estimé), sans abonnement actif. Le sizing Starburst est livré (T-shirt L, 15 workers, 736 vCPUs licensed) et la roadmap client vise un MVP open source fin 2026 puis potentiellement Starburst en 2027. Une action Pascal (proposer une date de présentation sizing) était en retard au dernier point. _(synthèse générée — à vérifier)_
 
 ## Pipeline
 - **Statut** : 🟡 Open Pipeline → [[France Travail.md]]
@@ -14,63 +17,49 @@ _Consolidé : 2026-07-27 — questionnaire Discovery reçu_
 ## Open Action Items
 - [x] **Guillaume** — Renvoyer questionnaire Discovery Cloudera rempli → reçu 2026-07-27
 - [x] **Pascal** — Envoyer questionnaire cartographie Cloudera → envoyé 2026-07-22
-- [ ] **Pascal** — Répondre à Guillaume : proposer date présentation sizing (pas 3–14 août) 🔴
-- [ ] **Pascal** — Présenter sizing + livrable HTML à Guillaume/Agathe/Benoit
-- [ ] **Pascal** — Envoyer slides + note technique SAS connector
-- [ ] **Pascal** — Confirmer calendrier budgétaire avec Agathe
+- [ ] **Pascal** — Répondre à Guillaume : proposer date présentation sizing (pas 3–14 août) 🔴 → [[France Travail.md]]
+- [ ] **Pascal** — Présenter sizing + livrable HTML à Guillaume/Agathe/Benoit → [[2026-07-22 - Cluster Sizing Recommendation.md]]
+- [ ] **Pascal** — Envoyer slides + note technique SAS connector → [[2026-07-22 - Call Sizing France Travail.md]]
+- [ ] **Pascal** — Confirmer calendrier budgétaire avec Agathe → [[2026-07-22 - Call Sizing France Travail.md]]
 
-## Contacts
-- **Guillaume Brisard** — interlocuteur principal, Product Manager ezTech / Architecte / DevOps, DSI/DROSD/Agence Data Service, Nantes
-- **Agathe Ravilly** — impliquée côté business/budget
-- **Benoit Wilcox** — troisième contact
-- **François Réthoré** — DGA Tech, DDIA / DIA Plateforme DATA/IA (a rempli le questionnaire)
-- **Yassin Bibi** — DDIA (cc questionnaire)
-- **Thierry Salmon-Legagneur** — AE Starburst
+## Points de blocage
+- Pas de blocage externe — action Pascal overdue → [[France Travail.md]]
+- PRA DNUM à confirmer avec la DSI — obligation réglementaire possible (opérateur de service public) pourrait imposer Active/Passive Warm (+192 vCPUs steady-state) → [[2026-07-22 - Cluster Sizing Recommendation.md]]
 
-## Contexte technique
+## Milestones
+- Fin 2026 : MVP open source (Trino open source) → [[2026-07-22 - Call Sizing France Travail.md]]
+- 2027 : potentiellement Starburst (si budget validé) → [[2026-07-22 - Call Sizing France Travail.md]]
+- Prochain rendez-vous estimé : octobre 2026 (à confirmer) → [[2026-07-22 - Call Sizing France Travail.md]]
+- Budget : calendrier incertain (n'est plus octobre), à reconfirmer avec Agathe → [[2026-07-22 - Call Sizing France Travail.md]]
 
-### Infrastructure Cloudera actuelle
-| Paramètre | Valeur |
-|---|---|
-| Workers prod | 18-20 (C Workers) |
-| RAM / worker | 512 Go |
-| vCPU / worker | 64 |
-| Composants | HDFS, YARN, Hive/HMS, Impala |
-| Workloads supplémentaires | Netezza (remplacement en cours), SAS files (potentiel) |
+## Stack Technique
+- Infrastructure Cloudera actuelle : 18-20 workers prod (C Workers), 512 Go RAM / 64 vCPU par nœud, HDFS/YARN/Hive-HMS/Impala → [[2026-07-22 - Call Sizing France Travail.md]]
+- Architecture cible Phase 1 (fin 2026) : S3 + Polaris + OPA + Keycloak + Trino (MVP open source) → [[2026-07-22 - Call Sizing France Travail.md]]
+- Architecture cible Phase 2 (2027) : éditeur commercial, Starburst comme moteur cible → [[2026-07-22 - Call Sizing France Travail.md]]
+- Data catalog : Open Metadata, synchronisé avec Starburst → [[2026-07-22 - Call Sizing France Travail.md]]
+- Metadata catalog : Polaris (catalogue Iceberg, remplace HMS) → [[2026-07-22 - Call Sizing France Travail.md]]
+- Sizing retenu : T-shirt L, 15 workers, 480 vCPUs prod, 736 vCPUs licensed (steady-state, toutes envs) → [[2026-07-22 - Cluster Sizing Recommendation.md]]
+- Nœuds : 32 vCPU / 128 Go (RAM override depuis 64 Go dérivé — présence ETL, risque spill-to-disk) → [[2026-07-22 - Cluster Sizing Recommendation.md]]
+- Option recommandée : 2 clusters séparés (ETL nuit 11 workers sans autoscaling / BI journée 10 workers avec Warp Speed) → [[2026-07-22 - Cluster Sizing Recommendation.md]]
+- DR retenu : Active/Passive Cold (+32 vCPUs) — sous réserve de confirmation PRA DNUM → [[2026-07-22 - Cluster Sizing Recommendation.md]]
+- Licences : Enterprise (WarpSpeed + Stargate inclus) vs Elite (+ AIDA/MCP/AI SQL) → [[2026-07-22 - Call Sizing France Travail.md]]
+- SAS connector : intérêt confirmé (lecture directe fichiers SAS, migration sans rupture) → [[2026-07-22 - Call Sizing France Travail.md]]
+- Netezza en cours de remplacement → workloads additionnels à intégrer au sizing (+10–20% concurrence ETL) → [[2026-07-22 - Cluster Sizing Recommendation.md]]
+- Sources JDBC : Oracle + PostgreSQL (pushdown critique) ; object storage S3/HDFS/MinIO (FlashBlade STS on-prem) → [[2026-07-22 - Cluster Sizing Recommendation.md]]
+- Sécurité : OIDC/SSO/JWT, fédération Kerberos avec Cloudera (transition), OPA pour habilitations/RGPD → [[2026-07-22 - Cluster Sizing Recommendation.md]]
+- Comparaison Cloudera : 18-20 workers/64 vCPU (1152-1280 vCPUs) vs Starburst 15 workers/32 vCPU (480 vCPUs) — réduction ~2.5× → [[2026-07-22 - Cluster Sizing Recommendation.md]]
+- Artifact sizing HTML publié : https://claude.ai/code/artifact/f62df5b6-cb09-475a-8202-509b21ebf705 → [[2026-07-22 - Cluster Sizing Recommendation.md]]
+- Gap : section 3 CPU/RAM par service (export Cloudera Manager) non remplie → [[France Travail.md]]
 
-### Architecture cible France Travail
-- **Phase 1 (fin 2026)** : MVP open source — S3 + Polaris + OPA + Keycloak + Trino
-- **Phase 2 (2027)** : Éditeur commercial — Starburst comme moteur cible
-- **Data catalog** : Open Metadata (synchronisé avec Starburst)
-- **Approche** : open source d'abord pour monter en maturité, puis commercial avec besoins validés
+## Matrice RACI locale
+- Interlocuteur principal / Product Manager ezTech, Architecte, DevOps (DSI/DROSD/Agence Data Service, Nantes) : Guillaume Brisard → [[France Travail.md]]
+- Business/budget : Agathe Ravilly → [[France Travail.md]]
+- Troisième contact : Benoit Wilcox → [[France Travail.md]]
+- DGA Tech, DDIA / DIA Plateforme DATA/IA : François Réthoré → [[France Travail.md]]
+- DDIA (cc questionnaire) : Yassin Bibi → [[France Travail.md]]
+- AE Starburst : Thierry Salmon-Legagneur → [[France Travail.md]]
+- SA Starburst : Pascal Gasp → [[France Travail.md]]
+_(synthèse générée — à vérifier)_
 
-### Sizing (questionnaire reçu 2026-07-27)
-- **Concurrence peak confirmé : 100 requêtes simultanées**
-- Requêtes Hive/jour : 10 000–15 000 (Prod) / 5 000–10 000 (Fab)
-- Pic Prod : 18h–07h (nuit) | Fab : variable
-- Requêtes longues (>5 min) : OUI, fréquentes
-- Workload : Hive-dominant — Spark <5% YARN — ~100 jobs batch Spark (IBM TWS + K8S)
-- BI client : IBM Cloud Pak for Data (ODBC)
-- Sources JDBC : Oracle + Netezza (Sqoop actif)
-- Orchestrateur : IBM TWS + K8S
-- **Résultat sizing : T-shirt L, 15 workers, 736 vCPUs licensed** — artifact : https://claude.ai/code/artifact/f62df5b6-cb09-475a-8202-509b21ebf705
-- **Gap** : section 3 CPU/RAM par service (export Cloudera Manager) non remplie
-
-### Infrastructure Cloudera (questionnaire)
-| Cluster | Workers | vCPU/nœud | RAM/nœud | Stockage/nœud |
-|---|---|---|---|---|
-| Prod (C1) | 24 | 64 | 512 Go | 87 To |
-| Fab (C2) | 22 | 64 | 512 Go | 87 To |
-Services actifs : HDFS, YARN, Hive, Spark, Ranger, Atlas, Sqoop (Netezza/Oracle) — Impala actif mais peu utilisé (1–2 CU max) — HBase actif peu utilisé
-Services inactifs : Kafka, NiFi, Kudu, Oozie
-
-### Points clés
-- Polaris choisi comme metastore (vs Starburst Catalog — optionnel, non forcé)
-- SAS connector Starburst : intérêt confirmé — lire fichiers SAS directement, chemin de migration sans rupture
-- Licence expliquée : Enterprise (WarpSpeed + Stargate inclus) vs Elite (+ AIDA/MCP)
-- Budget : timeline incertaine (n'est plus octobre) — Agathe à consulter
-
-## Timeline
-- **Fin 2026** : MVP open source (Trino open source)
-- **2027** : potentiellement Starburst (si budget validé)
-- **Budget** : calendrier incertain, à reconfirmer avec Agathe
+## Fichiers récents (30j)
+_aucune donnée trouvée_ (fichiers > 30j)

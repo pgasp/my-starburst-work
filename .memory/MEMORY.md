@@ -24,6 +24,7 @@
 - [France Travail — Sizing 2026-07-22](project_france_travail_sizing.md) — T-shirt L, 15 workers prod, 736 vCPUs licensed, Warp Speed BI (11 NVMe) ; hot data TBC ; artifact HTML publié
 - [Geodis — Move to Galaxy TCO](project_geodis_galaxy_tco.md) — TCO révisé : on-prem $2,387K vs Galaxy $2,034K (+$353K Galaxy) ; PPTX Delio Amato généré
 - [Wrapper JDBC SAS — Millennium PI-1668](project_sas_jdbc_wrapper.md) — Tâche pour Victor Coustenoble (pas un compte Pascal) ; repo pgasp/sas-jdbc-wrapper-starburst v0.1.0, tracer only
+- [Mesh agents starburst-sa-agents](project_starburst_sa_agents.md) — Pilote le lab EKS fr-ai-workshop/SEP/plugin Passeport depuis ~/git/starburst-sa-agents ; ancien repo 2025-starburts-pov archivé 2026-10-02 ; rotation secrets en attente
 
 ## Références assets
 - [Logo Starburst officiel](reference_starburst_logo.md) — `template/Starburst_Rev_Enterprise_Logo_White.png` — à intégrer en base64 dans tout artifact HTML
@@ -55,3 +56,8 @@
 - [Sizing docx — style visuel CACIB](feedback_sizing_docx_visual_style.md) — Template one-pager en tables (palette navy #130B35 / violet #5B35E8), pas le Word par défaut, pour tout doc "Cluster Sizing Recommendation"
 - [AI writing tells — à éliminer](feedback_ai_writing_tells.md) — Checklist anti-tells (lexique, structure, ton lissé) pour toute prose client/interne ; portfolio 06/08 mis à jour 2026-09-15
 - [Skepticisme sur la complexité d'outillage](feedback_opencode_delegate_skepticism.md) — Pascal se méfie d'ajouter des couches d'orchestration (ex: /opencode-delegate) ; peser le coût de vérification réel avant d'étendre un skill
+- [Hygiène des fichiers — agents et moi](feedback_agent_file_hygiene.md) — Tout fichier créé pour une tâche : supprimé ou promu en tool documenté ; rien ne traîne à la racine d'un projet
+- [Skills génériques + plugin = release GitHub](feedback_skills_generic.md) — Un skill câblé sur un projet client n'est pas un skill ; déploiement plugin Trino = release GitHub (asset) référencée dans Helm, jamais S3/URL présignée
+- [Suivi des tâches = Project GitHub](feedback_task_tracking_github.md) — Tâches/blocages en issues (proposées à Pascal), TRACKING.md = décisions et diagnostics seulement
+- [Secrets : ne jamais committer ni afficher](feedback_secrets_handling.md) — Lectures masquées, scan avant commit/push, secrets dans secrets/ ; rotation différée par Pascal (2026-10-05)
+- [Plateforme partagée vs client](feedback_customer_separation.md) — Passeport/erasme/PME = client CNAM ; le lab sert d'autres sujets ; spécifique client dans customers/<client>/, jamais dans infra/ ni les personas

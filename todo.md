@@ -2,6 +2,7 @@
 
 ## 🔴 Urgent
 
+- [ ] **CNAM** — Voir avec Cédric les ressources administrateur disponibles (Diego/Christophe sur DMEX surchargés, Joyce surchargée) pour le déploiement du POC Passeport-Starburst _(extrait de la note du 2026-09-30)_
 - [ ] **Credit Agricole CAGIP** — 🔴 Retravailler l'abstract événement (18 nov.) : faire apparaître "données fédérées" dans la version courte, réordonner la version longue (données fédérées avant IA) — retour attendu par Gilles avant l'invitation du 30/09 _(extrait de la note du 2026-09-21)_
 - [x] **Credit Agricole CAGIP** — Préparer un premier draft d'abstract/pitch pour l'événement Starburst CAGIP (18 nov.) — FAIT, envoyé à Gilles/Julien/Muriel/Thierry le 2026-09-21 _(extrait de la note du 2026-09-17)_
 - [ ] **BNPP PA3i** — 🔴 Accompagner Hamza/Toan sur le cadrage des scénarios de test PoC (Data Products / fédération référentiels fraude) — nécessaire pour justifier la prolongation de licence, qui expire ce soir ou demain _(extrait de la note du 2026-09-17)_
@@ -53,6 +54,10 @@
 
 ## 🟡 Normal
 
+- [ ] **CNAM** — Tester la conception du modèle de rôles Matis sur l'exemple combinatoire complexe à recevoir de Stephane Henry (plusieurs groupes/domaines/caisses) _(extrait de la note du 2026-10-07)_
+- [ ] **CNAM** — Avec Thierry, clarifier ce qui relève du périmètre du POC Matis (gratuit) vs. un engagement de service payant par la suite _(extrait de la note du 2026-10-07)_
+- [ ] **CNAM** — Une fois la 1ère version du fichier par vue reçue d'Elodie Orsini (qui la produit après demande du format couleur à Émilie Le Tullier), générer le script de simulation de masquage et le retourner pour test _(extrait de la note du 2026-09-30)_
+- [ ] **CNAM** — Caler avec Jean Cervantes et Cécile Favre le périmètre du prochain point (accrochage API Passeport seul vs approfondissement) une fois l'environnement de recette construit _(extrait de la note du 2026-09-30)_
 - [ ] **CNAM** — Documenter/montrer l'approche par sidecar pour déployer le driver JDBC Oracle (alternative à la méthode directe testée en séance) _(extrait de la note du 2026-09-24)_
 - [ ] **CNAM** — Organiser une démo complète Matis avec Elodie Orsini pour valider la compréhension du design d'intégration Passeport _(extrait de la note du 2026-09-21)_
 - [ ] **CNAM** — Corriger la régression du composant de filtre transverse Matis (liste de tables à filtrer vide dans la version déployée — repérée sur le compte Kader) _(extrait de la note du 2026-09-21)_

@@ -1,0 +1,490 @@
+apiVersion: v1
+kind: DataProduct
+metadata:
+  name: pmsi-activite-federee
+  catalogName: data_products
+  schemaName: pmsi_activite_federee
+  dataDomainName: Claranet_HDS
+  summary: "Pilotage d'activité hospitalière fédérant séjours (cloud public) et actes médicaux (entrepôt Claranet/OpenShift France) sans duplication."
+  description: |-
+    ## Overview
+    Ce Data Product fédère deux sources hétérogènes représentatives d'un établissement de santé : un système de gestion des séjours hébergé en cloud public, et un entrepôt d'actes médicaux et de qualité de soins hébergé en France chez Claranet (OpenShift on-prem). Starburst interroge les deux sans déplacement ni duplication des données.
+
+    ## Business context
+    Suite au partenariat officiel Claranet/Starburst annoncé le 11/09/2026 sur les plateformes data souveraines en Europe, ce demo illustre concrètement comment un hébergeur/intégrateur comme Claranet peut proposer à ses clients du secteur santé une architecture de fédération de données respectant la souveraineté (hébergement France, juridiction UE, réversibilité), tout en conservant une gouvernance centralisée via Data Product et BIAC. Les données sont entièrement synthétiques, aucune donnée patient réelle n'est utilisée.
+
+    ## Business use cases
+    - Pilotage d'activité hospitalière (volumes de séjours, DMS, valorisation T2A) sans déplacer les données sources
+    - Suivi de la qualité de soins et détection d'anomalies (réadmissions, complications) croisant deux systèmes distincts
+    - Démonstration de gouvernance centralisée (Data Product + BIAC) sur un périmètre multi-source et multi-hébergeur
+
+    ## Sample questions for AIDA
+    - Quel est le volume de séjours par établissement et par système source (Cloud Public vs Claranet OpenShift) ?
+    - Quelle est la durée moyenne de séjour (DMS) par pôle responsable ?
+    - Quel est le taux de réadmission à 30 jours par établissement ?
+    - Quelle est l'évolution mensuelle du nombre de séjours sur la période disponible ?
+    - Quels sont les GHM qui génèrent le plus de valorisation (tarif GHS) sur l'ensemble des séjours ?
+    - Quel est le taux de complication par type d'acte CCAM, et quel est le score de qualité moyen associé ?
+owners:
+  - name: "Direction des Systèmes d'Information"
+    email: "dsi@demo.starburst.io"
+tags:
+  - "claranet"
+  - "healthcare"
+  - "pmsi"
+  - "t2a"
+  - "federation-donnees"
+  - "souverainete"
+sampleQueries:
+  - name: "Volume par etablissement"
+    description: "Nombre de séjours regroupés par établissement et système source, pour illustrer la fédération multi-hébergeur."
+    query: |
+      SELECT
+        nom_etablissement,
+        source_systeme,
+        count(*) AS nombre_sejours
+      FROM data_products.pmsi_activite_federee.sejours_etablissements
+      GROUP BY nom_etablissement, source_systeme
+      ORDER BY nombre_sejours DESC
+  - name: "DMS par pole responsable"
+    description: "Durée moyenne de séjour calculée par pôle médical responsable."
+    query: |
+      SELECT
+        pole_responsable,
+        avg(duree_sejour) AS dms_jours,
+        count(*) AS nombre_sejours
+      FROM data_products.pmsi_activite_federee.sejours_hospitaliers
+      GROUP BY pole_responsable
+      ORDER BY dms_jours DESC
+  - name: "Taux readmission par etablissement"
+    description: "Pourcentage de séjours avec réadmission à 30 jours, par établissement."
+    query: |
+      SELECT
+        nom_etablissement,
+        avg(CAST(readmission_30j AS double)) * 100 AS taux_readmission_pct,
+        count(*) AS nombre_sejours
+      FROM data_products.pmsi_activite_federee.sejours_etablissements
+      GROUP BY nom_etablissement
+      ORDER BY taux_readmission_pct DESC
+  - name: "Tendance mensuelle des sejours"
+    description: "Évolution du nombre de séjours par mois."
+    query: |
+      SELECT
+        date_trunc('month', date_entree) AS mois,
+        count(*) AS nombre_sejours
+      FROM data_products.pmsi_activite_federee.sejours_hospitaliers
+      GROUP BY date_trunc('month', date_entree)
+      ORDER BY mois
+  - name: "Complications qualite acte CCAM"
+    description: "Taux de complication et score de qualité moyen, par code CCAM."
+    query: |
+      SELECT
+        code_ccam,
+        avg(CAST(complication_flag AS double)) * 100 AS taux_complication_pct,
+        avg(score_qualite_acte) AS score_qualite_moyen,
+        count(*) AS nombre_actes
+      FROM data_products.pmsi_activite_federee.actes_medicaux
+      GROUP BY code_ccam
+      ORDER BY taux_complication_pct DESC
+  - name: "Valorisation T2A par etablissement"
+    description: "Valorisation T2A totale (somme des tarifs GHS) par établissement et région."
+    query: |
+      SELECT
+        e.nom_etablissement,
+        e.region,
+        sum(v.tarif_ghs) AS valorisation_totale_euros,
+        count(*) AS nombre_sejours
+      FROM data_products.pmsi_activite_federee.valorisation_t2a v
+      JOIN data_products.pmsi_activite_federee.etablissements e ON v.etablissement_id = e.etablissement_id
+      GROUP BY e.nom_etablissement, e.region
+      ORDER BY valorisation_totale_euros DESC
+  - name: "Valorisation T2A par GHM"
+    description: "Somme des tarifs GHS par GHM, classée par valorisation décroissante."
+    query: |
+      SELECT
+        ghm_code,
+        libelle_ghm,
+        categorie_pathologie,
+        sum(tarif_ghs) AS valorisation_totale_euros,
+        count(*) AS nombre_sejours
+      FROM data_products.pmsi_activite_federee.valorisation_t2a
+      GROUP BY ghm_code, libelle_ghm, categorie_pathologie
+      ORDER BY valorisation_totale_euros DESC
+  - name: "Parcours de soins par etablissement"
+    description: "Nombre d'actes médicaux et score de qualité moyen par établissement et système source, croisant les deux sources fédérées."
+    query: |
+      SELECT
+        e.nom_etablissement,
+        e.source_systeme,
+        count(*) AS nombre_actes,
+        avg(p.score_qualite_acte) AS score_qualite_moyen
+      FROM data_products.pmsi_activite_federee.parcours_soins_federe p
+      JOIN data_products.pmsi_activite_federee.etablissements e ON p.etablissement_id = e.etablissement_id
+      GROUP BY e.nom_etablissement, e.source_systeme
+      ORDER BY nombre_actes DESC
+  - name: "Complications par categorie pathologie"
+    description: "Taux de complication et score de qualité moyen des actes, par catégorie de pathologie du GHM associé au séjour."
+    query: |
+      SELECT
+        g.categorie_pathologie,
+        avg(CAST(p.complication_flag AS double)) * 100 AS taux_complication_pct,
+        avg(p.score_qualite_acte) AS score_qualite_moyen
+      FROM data_products.pmsi_activite_federee.parcours_soins_federe p
+      JOIN data_products.pmsi_activite_federee.ghm_valorisation g ON p.ghm_code = g.ghm_code
+      GROUP BY g.categorie_pathologie
+      ORDER BY taux_complication_pct DESC
+views:
+  - name: sejours_hospitaliers
+    description: "Séjours hospitaliers, représentatifs d'une source applicative hébergée en cloud public."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        sejour_id,
+        patient_id,
+        etablissement_id,
+        ghm_code,
+        date_entree,
+        date_sortie,
+        duree_sejour,
+        pole_responsable,
+        mode_entree,
+        cout_sejour_estime,
+        readmission_30j
+      FROM postgresql.pmsi_activite_federee_raw.sejour_hospitalier
+    columns:
+      - name: sejour_id
+        type: varchar
+        description: "Identifiant unique du séjour hospitalier."
+      - name: patient_id
+        type: varchar
+        description: "Identifiant patient pseudonymisé (dataset synthétique, aucune donnée réelle)."
+      - name: etablissement_id
+        type: varchar
+        description: "Établissement de santé où le séjour a eu lieu."
+      - name: ghm_code
+        type: varchar
+        description: "Code du Groupe Homogène de Malades associé au séjour."
+      - name: date_entree
+        type: date
+        description: "Date d'entrée du patient dans l'établissement."
+      - name: date_sortie
+        type: date
+        description: "Date de sortie du patient."
+      - name: duree_sejour
+        type: integer
+        description: "Durée du séjour en nombre de jours."
+      - name: pole_responsable
+        type: varchar
+        description: "Pôle médical responsable du séjour - exemples : Cardiologie, Chirurgie, Pédiatrie."
+      - name: mode_entree
+        type: varchar
+        description: "Mode d'entrée du patient - valeurs : Urgences, Mutation, Programmé."
+      - name: cout_sejour_estime
+        type: decimal(10,2)
+        description: "Coût estimé du séjour en euros."
+      - name: readmission_30j
+        type: boolean
+        description: "Indique si le patient a été réadmis dans les 30 jours suivant sa sortie - valeurs : true (réadmis), false (non réadmis)."
+  - name: actes_medicaux
+    description: "Actes médicaux et indicateurs de qualité de soins, représentatifs de l'entrepôt de données hébergé en France chez Claranet (OpenShift)."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        acte_id,
+        sejour_id,
+        code_ccam,
+        date_acte,
+        duree_acte_minutes,
+        score_qualite_acte,
+        complication_flag
+      FROM iceberg.pmsi_activite_federee_raw.acte_medical
+    columns:
+      - name: acte_id
+        type: varchar
+        description: "Identifiant unique de l'acte médical."
+      - name: sejour_id
+        type: varchar
+        description: "Séjour hospitalier auquel l'acte est rattaché."
+      - name: code_ccam
+        type: varchar
+        description: "Code CCAM de l'acte médical réalisé."
+      - name: date_acte
+        type: date
+        description: "Date de réalisation de l'acte."
+      - name: duree_acte_minutes
+        type: integer
+        description: "Durée de l'acte en minutes."
+      - name: score_qualite_acte
+        type: integer
+        description: "Score de qualité de soins associé à l'acte, de 0 à 100."
+      - name: complication_flag
+        type: boolean
+        description: "Indique si une complication a été constatée suite à l'acte - valeurs : true (complication constatée), false (aucune complication)."
+  - name: etablissements
+    description: "Référentiel des établissements de santé, avec leur système source d'origine pour illustrer la fédération multi-hébergeur."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        etablissement_id,
+        nom_etablissement,
+        region,
+        type_etablissement,
+        capacite_lits,
+        source_systeme
+      FROM postgresql.pmsi_activite_federee_raw.etablissement
+    columns:
+      - name: etablissement_id
+        type: varchar
+        description: "Identifiant unique de l'établissement."
+      - name: nom_etablissement
+        type: varchar
+        description: "Nom de l'établissement de santé."
+      - name: region
+        type: varchar
+        description: "Région d'implantation de l'établissement."
+      - name: type_etablissement
+        type: varchar
+        description: "Type d'établissement - valeurs : CHU, Clinique privée, Centre spécialisé."
+      - name: capacite_lits
+        type: integer
+        description: "Capacité d'accueil en nombre de lits."
+      - name: source_systeme
+        type: varchar
+        description: "Système source hébergeant les données de l'établissement - valeurs : Cloud Public, Claranet OpenShift France."
+  - name: ghm_valorisation
+    description: "Référentiel de valorisation T2A des Groupes Homogènes de Malades."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        ghm_code,
+        libelle_ghm,
+        categorie_pathologie,
+        tarif_ghs
+      FROM iceberg.pmsi_activite_federee_raw.ghm_valorisation
+    columns:
+      - name: ghm_code
+        type: varchar
+        description: "Code du Groupe Homogène de Malades."
+      - name: libelle_ghm
+        type: varchar
+        description: "Libellé du GHM."
+      - name: categorie_pathologie
+        type: varchar
+        description: "Catégorie de pathologie associée au GHM."
+      - name: tarif_ghs
+        type: decimal(10,2)
+        description: "Tarif de référence du Groupe Homogène de Séjour, en euros."
+  - name: sejours_etablissements
+    description: "Séjours hospitaliers enrichis des attributs de l'établissement associé, pour illustrer la fédération multi-hébergeur sans duplication."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.sejour_id,
+        a.patient_id,
+        a.etablissement_id,
+        a.ghm_code,
+        a.date_entree,
+        a.date_sortie,
+        a.duree_sejour,
+        a.pole_responsable,
+        a.mode_entree,
+        a.cout_sejour_estime,
+        a.readmission_30j,
+        b.nom_etablissement,
+        b.region,
+        b.type_etablissement,
+        b.capacite_lits,
+        b.source_systeme
+      FROM postgresql.pmsi_activite_federee_raw.sejour_hospitalier a
+      JOIN postgresql.pmsi_activite_federee_raw.etablissement b ON a.etablissement_id = b.etablissement_id
+    columns:
+      - name: sejour_id
+        type: varchar
+        description: "Identifiant unique du séjour hospitalier."
+      - name: patient_id
+        type: varchar
+        description: "Identifiant patient pseudonymisé (dataset synthétique, aucune donnée réelle)."
+      - name: etablissement_id
+        type: varchar
+        description: "Établissement de santé où le séjour a eu lieu."
+      - name: ghm_code
+        type: varchar
+        description: "Code du Groupe Homogène de Malades associé au séjour."
+      - name: date_entree
+        type: date
+        description: "Date d'entrée du patient dans l'établissement."
+      - name: date_sortie
+        type: date
+        description: "Date de sortie du patient."
+      - name: duree_sejour
+        type: integer
+        description: "Durée du séjour en nombre de jours."
+      - name: pole_responsable
+        type: varchar
+        description: "Pôle médical responsable du séjour - exemples : Cardiologie, Chirurgie, Pédiatrie."
+      - name: mode_entree
+        type: varchar
+        description: "Mode d'entrée du patient - valeurs : Urgences, Mutation, Programmé."
+      - name: cout_sejour_estime
+        type: decimal(10,2)
+        description: "Coût estimé du séjour en euros."
+      - name: readmission_30j
+        type: boolean
+        description: "Indique si le patient a été réadmis dans les 30 jours suivant sa sortie - valeurs : true (réadmis), false (non réadmis)."
+      - name: nom_etablissement
+        type: varchar
+        description: "Nom de l'établissement de santé."
+      - name: region
+        type: varchar
+        description: "Région d'implantation de l'établissement."
+      - name: type_etablissement
+        type: varchar
+        description: "Type d'établissement - valeurs : CHU, Clinique privée, Centre spécialisé."
+      - name: capacite_lits
+        type: integer
+        description: "Capacité d'accueil en nombre de lits."
+      - name: source_systeme
+        type: varchar
+        description: "Système source hébergeant les données de l'établissement - valeurs : Cloud Public, Claranet OpenShift France."
+  - name: valorisation_t2a
+    description: "Séjours hospitaliers enrichis de la valorisation T2A du GHM associé (tarif GHS, libellé, catégorie de pathologie)."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.sejour_id,
+        a.patient_id,
+        a.etablissement_id,
+        a.ghm_code,
+        a.date_entree,
+        a.date_sortie,
+        a.duree_sejour,
+        a.pole_responsable,
+        a.mode_entree,
+        a.cout_sejour_estime,
+        a.readmission_30j,
+        b.libelle_ghm,
+        b.categorie_pathologie,
+        b.tarif_ghs
+      FROM postgresql.pmsi_activite_federee_raw.sejour_hospitalier a
+      JOIN iceberg.pmsi_activite_federee_raw.ghm_valorisation b ON a.ghm_code = b.ghm_code
+    columns:
+      - name: sejour_id
+        type: varchar
+        description: "Identifiant unique du séjour hospitalier."
+      - name: patient_id
+        type: varchar
+        description: "Identifiant patient pseudonymisé (dataset synthétique, aucune donnée réelle)."
+      - name: etablissement_id
+        type: varchar
+        description: "Établissement de santé où le séjour a eu lieu."
+      - name: ghm_code
+        type: varchar
+        description: "Code du Groupe Homogène de Malades associé au séjour."
+      - name: date_entree
+        type: date
+        description: "Date d'entrée du patient dans l'établissement."
+      - name: date_sortie
+        type: date
+        description: "Date de sortie du patient."
+      - name: duree_sejour
+        type: integer
+        description: "Durée du séjour en nombre de jours."
+      - name: pole_responsable
+        type: varchar
+        description: "Pôle médical responsable du séjour - exemples : Cardiologie, Chirurgie, Pédiatrie."
+      - name: mode_entree
+        type: varchar
+        description: "Mode d'entrée du patient - valeurs : Urgences, Mutation, Programmé."
+      - name: cout_sejour_estime
+        type: decimal(10,2)
+        description: "Coût estimé du séjour en euros."
+      - name: readmission_30j
+        type: boolean
+        description: "Indique si le patient a été réadmis dans les 30 jours suivant sa sortie - valeurs : true (réadmis), false (non réadmis)."
+      - name: libelle_ghm
+        type: varchar
+        description: "Libellé du GHM."
+      - name: categorie_pathologie
+        type: varchar
+        description: "Catégorie de pathologie associée au GHM."
+      - name: tarif_ghs
+        type: decimal(10,2)
+        description: "Tarif de référence du Groupe Homogène de Séjour, en euros."
+  - name: parcours_soins_federe
+    description: "Actes médicaux enrichis des attributs du séjour hospitalier associé, démontrant la fédération entre l'entrepôt Claranet OpenShift et le système de séjours en cloud public."
+    viewSecurityMode: DEFINER
+    definitionQuery: |
+      SELECT
+        a.acte_id,
+        a.sejour_id,
+        a.code_ccam,
+        a.date_acte,
+        a.duree_acte_minutes,
+        a.score_qualite_acte,
+        a.complication_flag,
+        b.patient_id,
+        b.etablissement_id,
+        b.ghm_code,
+        b.date_entree,
+        b.date_sortie,
+        b.duree_sejour,
+        b.pole_responsable,
+        b.mode_entree,
+        b.cout_sejour_estime,
+        b.readmission_30j
+      FROM iceberg.pmsi_activite_federee_raw.acte_medical a
+      JOIN postgresql.pmsi_activite_federee_raw.sejour_hospitalier b ON a.sejour_id = b.sejour_id
+    columns:
+      - name: acte_id
+        type: varchar
+        description: "Identifiant unique de l'acte médical."
+      - name: sejour_id
+        type: varchar
+        description: "Séjour hospitalier auquel l'acte est rattaché."
+      - name: code_ccam
+        type: varchar
+        description: "Code CCAM de l'acte médical réalisé."
+      - name: date_acte
+        type: date
+        description: "Date de réalisation de l'acte."
+      - name: duree_acte_minutes
+        type: integer
+        description: "Durée de l'acte en minutes."
+      - name: score_qualite_acte
+        type: integer
+        description: "Score de qualité de soins associé à l'acte, de 0 à 100."
+      - name: complication_flag
+        type: boolean
+        description: "Indique si une complication a été constatée suite à l'acte - valeurs : true (complication constatée), false (aucune complication)."
+      - name: patient_id
+        type: varchar
+        description: "Identifiant patient pseudonymisé (dataset synthétique, aucune donnée réelle)."
+      - name: etablissement_id
+        type: varchar
+        description: "Établissement de santé où le séjour a eu lieu."
+      - name: ghm_code
+        type: varchar
+        description: "Code du Groupe Homogène de Malades associé au séjour."
+      - name: date_entree
+        type: date
+        description: "Date d'entrée du patient dans l'établissement."
+      - name: date_sortie
+        type: date
+        description: "Date de sortie du patient."
+      - name: duree_sejour
+        type: integer
+        description: "Durée du séjour en nombre de jours."
+      - name: pole_responsable
+        type: varchar
+        description: "Pôle médical responsable du séjour - exemples : Cardiologie, Chirurgie, Pédiatrie."
+      - name: mode_entree
+        type: varchar
+        description: "Mode d'entrée du patient - valeurs : Urgences, Mutation, Programmé."
+      - name: cout_sejour_estime
+        type: decimal(10,2)
+        description: "Coût estimé du séjour en euros."
+      - name: readmission_30j
+        type: boolean
+        description: "Indique si le patient a été réadmis dans les 30 jours suivant sa sortie - valeurs : true (réadmis), false (non réadmis)."
+materializedViews: []
+exportMetadata: {}

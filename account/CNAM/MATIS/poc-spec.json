@@ -1,0 +1,174 @@
+{
+  "client": "CNAM",
+  "integrator": "TBD",
+  "contacts": {
+    "starburst_se": {
+      "name": "Pascal Gasp",
+      "email": "pascal.gasp@starburstdata.com"
+    },
+    "starburst_ae": {
+      "name": "Thierry Salmon-Legagneur",
+      "email": "thierry.salmonlegagneur@starburstdata.com"
+    },
+    "integrator": [],
+    "client": [
+      {
+        "name": "Stephane Henry",
+        "role": "Application Manager",
+        "email": "stephane.henry@assurance-maladie.fr"
+      },
+      {
+        "name": "Elodie Orsini",
+        "role": "CNAM Evreux",
+        "email": "elodie.orsini2@assurance-maladie.fr"
+      },
+      {
+        "name": "Jean-Luc Cervantes",
+        "role": "Database Architect",
+        "email": "jl.cervantes@assurance-maladie.fr"
+      },
+      {
+        "name": "Stephane Monlibert",
+        "role": "Technical Architect",
+        "email": "stephane.monlibert@assurance-maladie.fr"
+      },
+      {
+        "name": "Cecile Favre",
+        "role": "CNAM Grenoble",
+        "email": "cecile.favre@assurance-maladie.fr"
+      },
+      {
+        "name": "Geoffroy Virgili",
+        "role": "CNAM Paris",
+        "email": "geoffroy.virgili@assurance-maladie.fr"
+      },
+      {
+        "name": "Fatima El Mountasser",
+        "role": "CNAM Paris",
+        "email": "fatima.elmountasser@assurance-maladie.fr"
+      }
+    ]
+  },
+  "infra": {
+    "k8s_version": "TBD",
+    "namespace": "TBD",
+    "registry": "TBD",
+    "object_storage": "MinIO (S3-compatible)",
+    "air_gapped": "TBD",
+    "deployment_template": "Same Helm/OpenShift deployment template as the DMEX project",
+    "notes": "Shared production OpenShift (outside the existing SNDS), isolation via micro-segmentation / secured PODs"
+  },
+  "sep_version": "TBD",
+  "sizing": {
+    "coordinator": "TBD",
+    "workers": "TBD",
+    "sdc": "TBD"
+  },
+  "sources": [
+    {
+      "name": "EDSM",
+      "engine": "Oracle",
+      "version": "TBD",
+      "connector": "oracle",
+      "auth": "JDBC",
+      "port": "TBD",
+      "notes": "Secondary source, not the focus of the test"
+    },
+    {
+      "name": "Iceberg catalog",
+      "engine": "Iceberg",
+      "version": "TBD",
+      "connector": "iceberg",
+      "auth": "TBD",
+      "port": "TBD",
+      "notes": "Starburst built-in metastore, backed by MinIO object storage"
+    }
+  ],
+  "security": {
+    "passeport": {
+      "enabled": true,
+      "description": "CNAM proprietary IAM, SSO, groups mapped 1:1 to Starburst BIAC roles"
+    },
+    "ldap": {
+      "enabled": false
+    },
+    "kerberos": {
+      "enabled": false
+    }
+  },
+  "bi_clients": [],
+  "tests": [
+    {
+      "ref": "T01",
+      "domain": "Security/GroupMapping",
+      "name": "Simple Profile Assignment",
+      "summary": "Assign a user to a single Passeport group and verify exclusive access to the matching Starburst role",
+      "description": "1. Select a test user not currently mapped to any Passeport group.\n2. Assign the user to a single Passeport group known to map 1:1 to a defined Starburst BIAC role.\n3. Trigger or wait for the entitlement to propagate to Starburst.\n4. Authenticate as the test user via Passeport SSO.\n5. Query the catalog/schema/tables granted to the mapped role and confirm access succeeds.\n6. Attempt to query catalogs/schemas/tables outside the mapped role's perimeter and confirm access is denied.",
+      "value": "Confirms the baseline 1:1 mapping between a Passeport group and a Starburst role works as designed",
+      "criteria": "User sees only the catalog/schema/tables granted to the mapped role; no access to anything outside it"
+    },
+    {
+      "ref": "T02",
+      "domain": "Security/GroupMapping",
+      "name": "Representative Combinatorial Case",
+      "summary": "Validate the most complex real-world multi-group/multi-domain/multi-caisse scenario identified by CNAM business teams",
+      "description": "1. Stephane Henry to provide a concrete example of a user belonging to multiple Passeport groups spanning multiple domains and multiple caisses.\n2. Reproduce this exact multi-group assignment for a test user in Passeport.\n3. Allow propagation of the entitlement to Starburst BIAC.\n4. Authenticate as the test user and enumerate the resulting access perimeter (catalogs/schemas/tables/rows/columns).\n5. Compare the resulting perimeter against the expected perimeter defined by CNAM business teams for this combination.",
+      "value": "Validates the design holds for CNAM's actual entitlement complexity, not just the simple case",
+      "criteria": "Resulting access matches exactly the expected perimeter, no excess union of rights"
+    },
+    {
+      "ref": "T03",
+      "domain": "Security/GroupMapping",
+      "name": "1:1 Mapping Enforcement",
+      "summary": "Verify strict 1:1 correspondence between each Passeport group and its Starburst role",
+      "description": "1. Enumerate the full set of Passeport groups in scope for the POC.\n2. For each Passeport group, identify the corresponding Starburst BIAC role.\n3. Confirm each Passeport group maps to exactly one Starburst role.\n4. Confirm each Starburst role is targeted by exactly one Passeport group (no role shared by multiple groups implying hidden combinatorial logic).\n5. Document any exception found.",
+      "value": "Confirms the chosen design principle (no combinatorial logic inside Starburst/BIAC) is actually enforced",
+      "criteria": "Every Passeport group maps to exactly one Starburst role and vice versa"
+    },
+    {
+      "ref": "T04",
+      "domain": "Security/Masking",
+      "name": "Encrypted Join via Secure View",
+      "summary": "Join on a cleartext technical identifier inside a secure view, expose only the encrypted/masked result column, measure overhead",
+      "description": "1. Define a secure view that performs a join between two tables using a cleartext technical identifier internally.\n2. Expose in the view's output only the encrypted/masked version of the joined result column, not the cleartext identifier.\n3. Execute the query as an authorized user and confirm the join completes correctly with pushdown to Oracle.\n4. Capture and compare query execution time/plan against an equivalent unmasked join to measure overhead.\n5. Confirm the cleartext identifier is never exposed in the output.",
+      "value": "Confirms the pattern preserves Oracle join pushdown while masking restituted data",
+      "criteria": "Join executes with pushdown to Oracle; overhead stays in the ~10% range measured on CoeurDATA"
+    },
+    {
+      "ref": "T05",
+      "domain": "Security/Masking",
+      "name": "Restricted Decrypt Function",
+      "summary": "Verify EXECUTE on the decrypt UDF is restricted via BIAC to an authorized population only",
+      "description": "1. Identify the decrypt/re-identification UDF used to reverse the masked values.\n2. Configure a BIAC grant restricting EXECUTE on this function to a defined authorized group/role.\n3. As an unauthorized test user, attempt to call the decrypt function and confirm the call is denied.\n4. As an authorized test user (member of the permitted group/role), call the decrypt function and confirm it succeeds and returns the expected cleartext value.",
+      "value": "Confirms sensitive re-identification is controlled, not open to all users who can see the masked value",
+      "criteria": "Unauthorized user's decrypt call is denied; authorized user succeeds"
+    },
+    {
+      "ref": "T06",
+      "domain": "Security/Masking",
+      "name": "Encryption Determinism",
+      "summary": "Verify the same input always produces the same encrypted/hashed output within a given group",
+      "description": "1. Select a sample input value subject to masking/encryption.\n2. Query the masked value for this input in one session and record the result.\n3. Re-run the same query in a new session (possibly as a different user within the same authorized group).\n4. Compare the masked values returned across sessions/calls.\n5. Repeat for multiple distinct input values to confirm consistent, non-random mapping within the group.",
+      "value": "Confirms stable, reproducible masked values needed for joins/COUNT DISTINCT-type use cases",
+      "criteria": "Repeated calls across sessions return an identical encrypted value for the same input and group"
+    },
+    {
+      "ref": "T07",
+      "domain": "Operations",
+      "name": "Entitlement Cache Refresh",
+      "summary": "Verify Starburst correctly reflects a user's updated Passeport group membership after a change",
+      "description": "1. Authenticate as a test user and record their current access perimeter in Starburst.\n2. Modify the test user's Passeport group membership (add/remove a group).\n3. Trigger the entitlement cache refresh mechanism (or wait for the normal refresh interval) without restarting the Starburst cluster.\n4. Re-authenticate as the test user and query their access perimeter again.\n5. Confirm the new perimeter reflects the updated Passeport group membership.",
+      "value": "Confirms entitlement changes propagate without requiring a full cluster restart",
+      "criteria": "After cache refresh, the user's access reflects their new Passeport group(s)"
+    }
+  ],
+  "timeline": {
+    "start_date": "2026-10-21",
+    "end_date": "2026-10-30",
+    "duration_weeks": 2,
+    "milestones": {
+      "week_1": "Week of Oct 19 (Wed Oct 21 - Fri Oct 23): Kickoff, infrastructure/access validation, execution of T01-T03 (Security/GroupMapping)",
+      "week_2": "Week of Oct 26 (Mon Oct 26 - Fri Oct 30): Execution of T04-T06 (Security/Masking) early in the week, then T07 (Operations), results synthesis and final review on Oct 30"
+    }
+  }
+}

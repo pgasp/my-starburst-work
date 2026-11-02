@@ -101,14 +101,47 @@ Exclure les items déjà présents dans l'ancien `_context.md` avec `- [x]`.
 Ne garder que les items des fichiers des 90 derniers jours.
 **Maximum 10 items** — si plus de 10, garder les 10 les plus récents (par date du fichier source) et noter `_(+ N items non affichés — voir fichiers sources)_`.
 
-### Contexte technique → conserver l'existant + appender
+### Stack Technique → conserver l'existant + appender
 
-Garder le contenu existant de `## Contexte technique` du `_context.md` précédent.
-Pour chaque fichier dans `changed_files`, chercher les lignes contenant des mots-clés
-techniques : `cluster`, `catalog`, `API`, `YAML`, `SEP`, `Galaxy`, `connecteur`,
-`schema`, `SQL`, `data product`, `Trino`, `Iceberg`, `POC`, `POV`.
+(Anciennement "Contexte technique".) Garder le contenu existant de `## Stack Technique`
+du `_context.md` précédent. Pour chaque fichier dans `changed_files`, chercher les lignes
+contenant des mots-clés techniques : `cluster`, `catalog`, `API`, `YAML`, `SEP`, `Galaxy`,
+`connecteur`, `schema`, `SQL`, `data product`, `Trino`, `Iceberg`, `POC`, `POV`.
 Appender ces lignes verbatim avec `→ [[source.md]]`.
 Si la section dépasse 20 lignes → garder les 20 plus récentes (par date `→ [[]]`).
+
+### Points de blocage → grep mots-clés blocage
+
+Pour chaque fichier dans `changed_files`, chercher les lignes contenant :
+`bloqu`, `blocage`, `risque`, `escalade`, `en attente de`, `stuck`, `blocked`.
+Copier chaque ligne verbatim avec `→ [[source.md]]`. Exclure les items déjà
+résolus si l'ancien `_context.md` les marquait comme tels.
+Si la section dépasse 10 lignes → garder les 10 plus récentes.
+
+### Milestones → grep mots-clés échéance
+
+Pour chaque fichier dans `changed_files`, chercher les lignes contenant :
+`prochaine étape`, `next step`, `milestone`, `go-live`, `échéance`, `deadline`,
+`Q1`, `Q2`, `Q3`, `Q4`, ou une date future explicite (`YYYY-MM-DD` postérieure
+à aujourd'hui). Copier verbatim avec `→ [[source.md]]`.
+Si aucune trouvée → `_aucune donnée trouvée_`.
+
+### Résumé Exécutif → synthèse autorisée (exception à la règle verbatim)
+
+**Seule section du document où une reformulation est autorisée.** Rédiger 2-3 phrases
+maximum résumant l'état actuel de la relation, à partir des sections Pipeline,
+Dernière interaction et Points de blocage déjà extraites (pas de nouvelle recherche
+dans les fichiers sources). Ne pas inventer de fait absent de ces sections.
+Toujours terminer la section par la mention `_(synthèse générée — à vérifier)_`.
+
+### Matrice RACI locale → synthèse limitée aux mentions explicites de rôle
+
+Chercher dans `changed_files` les mentions explicites d'un rôle/responsabilité
+associé à une personne nommée (ex: "X est responsable de", "Y valide", "contact
+technique : Z"). Si au moins une mention explicite existe, produire une liste
+`- <Rôle> : <Nom>` et terminer par `_(synthèse générée — à vérifier)_`.
+Si aucune mention explicite n'existe → `_aucune donnée trouvée_` (ne jamais inventer
+de rôle ou de nom).
 
 ### Fichiers récents (30j) → git log
 
@@ -127,6 +160,9 @@ Sauvegarder dans `account/<Client>/_context.md` :
 # <Client> — Context
 _Consolidé : YYYY-MM-DD — <N> fichiers traités_
 
+## Résumé Exécutif
+<2-3 phrases> _(synthèse générée — à vérifier)_
+
 ## Pipeline
 - **Stage** : <verbatim> → [[<Client>.md]]
 - **ARR** : <verbatim> → [[<Client>.md]]
@@ -140,8 +176,18 @@ _Consolidé : YYYY-MM-DD — <N> fichiers traités_
 ## Open Action Items
 - [ ] <item verbatim> → [[<source.md>]]
 
-## Contexte technique
+## Points de blocage
 - <fait verbatim> → [[<source.md>]]
+
+## Milestones
+- <fait verbatim> → [[<source.md>]]
+
+## Stack Technique
+- <fait verbatim> → [[<source.md>]]
+
+## Matrice RACI locale
+- <Rôle> : <Nom> → [[<source.md>]]
+_(synthèse générée — à vérifier, si non vide)_
 
 ## Fichiers récents (30j)
 [[f1.md]], [[f2.md]], [[f3.md]]
@@ -149,7 +195,8 @@ _Consolidé : YYYY-MM-DD — <N> fichiers traités_
 
 **Règles de format :**
 - Si une section est vide → écrire `_aucune donnée trouvée_`, ne jamais inventer
-- **Maximum 80 lignes par fichier** — si dépassé, tronquer `## Contexte technique` en premier (garder les 20 plus récentes), puis `## Open Action Items` (garder les 10 plus récents)
+- Seules les sections **Résumé Exécutif** et **Matrice RACI locale** peuvent contenir de la synthèse (reformulation) — toutes les autres restent strictement verbatim avec `→ [[source]]`
+- **Maximum 80 lignes par fichier** — si dépassé, tronquer dans cet ordre : `## Stack Technique` (garder les 20 plus récentes) → `## Open Action Items` (garder les 10 plus récents) → `## Points de blocage` (garder les 10 plus récentes) → `## Milestones`
 - Listes simples uniquement — pas de tableaux, pas de headers imbriqués
 - Liens au format `[[nom-du-fichier.md]]` (Obsidian-compatible)
 

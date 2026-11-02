@@ -1,0 +1,154 @@
+{
+  "dp_name": "pmsi-activite-federee",
+  "domain": "Pilotage de l'activité hospitalière (PMSI) en architecture fédérée multi-source",
+  "vertical": "Healthcare",
+  "data_domain_name": "Healthcare",
+  "client": "Claranet - Session practice Data & AI (partenariat Claranet/Starburst, 11/09/2026)",
+  "audience": "Mixed",
+  "summary": "Pilotage d'activité hospitalière fédérant séjours (cloud public) et actes médicaux (entrepôt Claranet/OpenShift France) sans duplication.",
+  "description": {
+    "overview": "Ce Data Product fédère deux sources hétérogènes représentatives d'un établissement de santé : un système de gestion des séjours hébergé en cloud public, et un entrepôt d'actes médicaux et de qualité de soins hébergé en France chez Claranet (OpenShift on-prem). Starburst interroge les deux sans déplacement ni duplication des données.",
+    "business_context": "Suite au partenariat officiel Claranet/Starburst annoncé le 11/09/2026 sur les plateformes data souveraines en Europe, ce demo illustre concrètement comment un hébergeur/intégrateur comme Claranet peut proposer à ses clients du secteur santé une architecture de fédération de données respectant la souveraineté (hébergement France, juridiction UE, réversibilité), tout en conservant une gouvernance centralisée via Data Product et BIAC. Les données sont entièrement synthétiques, aucune donnée patient réelle n'est utilisée.",
+    "business_use_cases": [
+      "Pilotage d'activité hospitalière (volumes de séjours, DMS, valorisation T2A) sans déplacer les données sources",
+      "Suivi de la qualité de soins et détection d'anomalies (réadmissions, complications) croisant deux systèmes distincts",
+      "Démonstration de gouvernance centralisée (Data Product + BIAC) sur un périmètre multi-source et multi-hébergeur"
+    ]
+  },
+  "tables": [
+    {
+      "name": "sejour_hospitalier",
+      "type": "fact",
+      "volume": 3000,
+      "description": "Séjours hospitaliers, représentatifs d'une source applicative hébergée en cloud public.",
+      "columns": [
+        { "name": "sejour_id", "trino_type": "VARCHAR", "description": "Identifiant unique du séjour hospitalier.", "is_pk": true, "is_fk": false, "fk_ref": null },
+        { "name": "patient_id", "trino_type": "VARCHAR", "description": "Identifiant patient pseudonymisé (dataset synthétique, aucune donnée réelle).", "is_pk": false, "is_fk": false, "fk_ref": null },
+        { "name": "etablissement_id", "trino_type": "VARCHAR", "description": "Établissement de santé où le séjour a eu lieu.", "is_pk": false, "is_fk": true, "fk_ref": "etablissement.etablissement_id" },
+        { "name": "ghm_code", "trino_type": "VARCHAR", "description": "Code du Groupe Homogène de Malades associé au séjour.", "is_pk": false, "is_fk": true, "fk_ref": "ghm_valorisation.ghm_code" },
+        { "name": "date_entree", "trino_type": "DATE", "description": "Date d'entrée du patient dans l'établissement.", "is_pk": false, "is_fk": false, "fk_ref": null },
+        { "name": "date_sortie", "trino_type": "DATE", "description": "Date de sortie du patient.", "is_pk": false, "is_fk": false, "fk_ref": null },
+        { "name": "duree_sejour", "trino_type": "INTEGER", "description": "Durée du séjour en nombre de jours.", "is_pk": false, "is_fk": false, "fk_ref": null },
+        { "name": "pole_responsable", "trino_type": "VARCHAR", "description": "Pôle médical responsable du séjour (ex: Cardiologie, Chirurgie, Pédiatrie).", "is_pk": false, "is_fk": false, "fk_ref": null },
+        { "name": "mode_entree", "trino_type": "VARCHAR", "description": "Mode d'entrée du patient (Urgences, Mutation, Programmé).", "is_pk": false, "is_fk": false, "fk_ref": null },
+        { "name": "cout_sejour_estime", "trino_type": "DECIMAL(10,2)", "description": "Coût estimé du séjour en euros.", "is_pk": false, "is_fk": false, "fk_ref": null },
+        { "name": "readmission_30j", "trino_type": "BOOLEAN", "description": "Indique si le patient a été réadmis dans les 30 jours suivant sa sortie.", "is_pk": false, "is_fk": false, "fk_ref": null }
+      ],
+      "anomalies": [
+        "readmission_30j à 5% des séjours — signale un taux de réadmission anormalement élevé sur certains établissements/pôles"
+      ]
+    },
+    {
+      "name": "acte_medical",
+      "type": "fact",
+      "volume": 4000,
+      "description": "Actes médicaux et indicateurs de qualité de soins, représentatifs de l'entrepôt de données hébergé en France chez Claranet (OpenShift).",
+      "columns": [
+        { "name": "acte_id", "trino_type": "VARCHAR", "description": "Identifiant unique de l'acte médical.", "is_pk": true, "is_fk": false, "fk_ref": null },
+        { "name": "sejour_id", "trino_type": "VARCHAR", "description": "Séjour hospitalier auquel l'acte est rattaché.", "is_pk": false, "is_fk": true, "fk_ref": "sejour_hospitalier.sejour_id" },
+        { "name": "code_ccam", "trino_type": "VARCHAR", "description": "Code CCAM de l'acte médical réalisé.", "is_pk": false, "is_fk": false, "fk_ref": null },
+        { "name": "date_acte", "trino_type": "DATE", "description": "Date de réalisation de l'acte.", "is_pk": false, "is_fk": false, "fk_ref": null },
+        { "name": "duree_acte_minutes", "trino_type": "INTEGER", "description": "Durée de l'acte en minutes.", "is_pk": false, "is_fk": false, "fk_ref": null },
+        { "name": "score_qualite_acte", "trino_type": "INTEGER", "description": "Score de qualité de soins associé à l'acte (0-100).", "is_pk": false, "is_fk": false, "fk_ref": null },
+        { "name": "complication_flag", "trino_type": "BOOLEAN", "description": "Indique si une complication a été constatée suite à l'acte.", "is_pk": false, "is_fk": false, "fk_ref": null }
+      ],
+      "anomalies": [
+        "complication_flag à 3% des actes — anomalie qualité de soins à corréler avec le score_qualite_acte"
+      ]
+    },
+    {
+      "name": "etablissement",
+      "type": "dim",
+      "volume": 25,
+      "description": "Référentiel des établissements de santé, avec leur système source d'origine pour illustrer la fédération multi-hébergeur.",
+      "columns": [
+        { "name": "etablissement_id", "trino_type": "VARCHAR", "description": "Identifiant unique de l'établissement.", "is_pk": true, "is_fk": false, "fk_ref": null },
+        { "name": "nom_etablissement", "trino_type": "VARCHAR", "description": "Nom de l'établissement de santé.", "is_pk": false, "is_fk": false, "fk_ref": null },
+        { "name": "region", "trino_type": "VARCHAR", "description": "Région d'implantation de l'établissement.", "is_pk": false, "is_fk": false, "fk_ref": null },
+        { "name": "type_etablissement", "trino_type": "VARCHAR", "description": "Type d'établissement (CHU, Clinique privée, Centre spécialisé).", "is_pk": false, "is_fk": false, "fk_ref": null },
+        { "name": "capacite_lits", "trino_type": "INTEGER", "description": "Capacité d'accueil en nombre de lits.", "is_pk": false, "is_fk": false, "fk_ref": null },
+        { "name": "source_systeme", "trino_type": "VARCHAR", "description": "Système source hébergeant les données de l'établissement (Cloud Public ou Claranet OpenShift France).", "is_pk": false, "is_fk": false, "fk_ref": null }
+      ],
+      "anomalies": []
+    },
+    {
+      "name": "ghm_valorisation",
+      "type": "ref",
+      "volume": 80,
+      "description": "Référentiel de valorisation T2A des Groupes Homogènes de Malades.",
+      "columns": [
+        { "name": "ghm_code", "trino_type": "VARCHAR", "description": "Code du Groupe Homogène de Malades.", "is_pk": true, "is_fk": false, "fk_ref": null },
+        { "name": "libelle_ghm", "trino_type": "VARCHAR", "description": "Libellé du GHM.", "is_pk": false, "is_fk": false, "fk_ref": null },
+        { "name": "categorie_pathologie", "trino_type": "VARCHAR", "description": "Catégorie de pathologie associée au GHM.", "is_pk": false, "is_fk": false, "fk_ref": null },
+        { "name": "tarif_ghs", "trino_type": "DECIMAL(10,2)", "description": "Tarif de référence du Groupe Homogène de Séjour, en euros.", "is_pk": false, "is_fk": false, "fk_ref": null }
+      ],
+      "anomalies": []
+    }
+  ],
+  "relationships": [
+    "sejour_hospitalier.etablissement_id → etablissement.etablissement_id",
+    "sejour_hospitalier.ghm_code → ghm_valorisation.ghm_code",
+    "acte_medical.sejour_id → sejour_hospitalier.sejour_id"
+  ],
+  "aida_questions": [
+    "Quel est le volume de séjours par établissement et par système source (Cloud Public vs Claranet OpenShift) ?",
+    "Quelle est la durée moyenne de séjour (DMS) par pôle responsable ?",
+    "Quel est le taux de réadmission à 30 jours par établissement ?",
+    "Quelle est l'évolution mensuelle du nombre de séjours sur la période disponible ?",
+    "Quels sont les GHM qui génèrent le plus de valorisation (tarif GHS) sur l'ensemble des séjours ?",
+    "Quel est le taux de complication par type d'acte CCAM, et quel est le score de qualité moyen associé ?"
+  ],
+  "sample_queries": [
+    {
+      "name": "Volume de séjours par établissement et source",
+      "description": "Nombre de séjours regroupés par établissement et système source, pour illustrer la fédération multi-hébergeur.",
+      "tables_used": ["sejour_hospitalier", "etablissement"]
+    },
+    {
+      "name": "DMS par pôle responsable",
+      "description": "Durée moyenne de séjour calculée par pôle médical responsable.",
+      "tables_used": ["sejour_hospitalier"]
+    },
+    {
+      "name": "Taux de réadmission par établissement",
+      "description": "Pourcentage de séjours avec réadmission à 30 jours, par établissement.",
+      "tables_used": ["sejour_hospitalier", "etablissement"]
+    },
+    {
+      "name": "Tendance mensuelle des séjours",
+      "description": "Évolution du nombre de séjours par mois.",
+      "tables_used": ["sejour_hospitalier"]
+    },
+    {
+      "name": "Valorisation T2A par GHM",
+      "description": "Somme des tarifs GHS par GHM, classée par valorisation décroissante.",
+      "tables_used": ["sejour_hospitalier", "ghm_valorisation"]
+    },
+    {
+      "name": "Complications et qualité par acte CCAM",
+      "description": "Taux de complication et score de qualité moyen, par code CCAM.",
+      "tables_used": ["acte_medical"]
+    }
+  ],
+  "rls_column": "pole_responsable",
+  "sensitive_columns": [
+    {
+      "name": "cout_sejour_estime",
+      "type": "amount",
+      "mask": "range",
+      "trino_type": "DECIMAL(10,2)"
+    },
+    {
+      "name": "tarif_ghs",
+      "type": "amount",
+      "mask": "range",
+      "trino_type": "DECIMAL(10,2)"
+    },
+    {
+      "name": "score_qualite_acte",
+      "type": "score",
+      "mask": "round",
+      "trino_type": "INTEGER"
+    }
+  ]
+}

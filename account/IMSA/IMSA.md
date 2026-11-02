@@ -4,13 +4,14 @@
 
 | Champ | Valeur |
 |---|---|
-| **Statut** | 🟡 POC en cours (installation 4-22 mai 2026) |
+| **Statut** | 🟡 POC Starburst terminé — décision attendue fin 2026 (vs Denodo) |
 | **Abonnement actif** | Non |
 | **Probabilité** | ~67% de sélection |
 
 ## Contexte
 
-- POC : **Starburst vs Denodo vs Trino** (Trino testé en interne par MSA)
+- POC : **Starburst vs Denodo** (mise à jour 2026-10-15) — Denodo en POC en cours ; Dremio sorti (acquisition SAP) ; Trino n'apparaît plus dans les échanges (initialement testé en interne par MSA)
+- Décision éditeur + contractualisation prévues **d'ici fin 2026** ; souveraineté = critère potentiellement bloquant → [[2026-10-15 - Point Licence Starburst - Souveraineté et Conditions Tarifaires.md]]
 - Denodo avancé sur couche sémantique ; Starburst différencié sur connecteurs + AI
 - Testing prévu juillet 2026
 - Accès via partenaire **Sopra Steria**
