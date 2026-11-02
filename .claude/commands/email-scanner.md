@@ -12,6 +12,8 @@ Scan Gmail for customer emails awaiting a response from Pascal, and add
 unhandled items to `todo.md`. Read-only on all account files — never modify
 fiches or meeting notes.
 
+**Output language: French by default (customer files); write in English only if Pascal explicitly asks for an English version.**
+
 ---
 
 ## Step 1 — Search Gmail
@@ -68,7 +70,7 @@ For each kept thread, infer the account from the sender domain or subject:
 | `@adp.com` | ADP |
 | `pole-emploi.fr`, `francetravail` | France Travail |
 | `@uniko` | Uniko |
-| Unknown external domain | General |
+| Unknown external domain | Général |
 
 ---
 
@@ -82,8 +84,8 @@ For each unhandled thread, append an item to the correct section of
 
 Item format:
 ```
-- [ ] **{Account}** — Reply to {Sender Name} _(added {YYYY-MM-DD})_
-  > Subject: "{Subject}" — unanswered for {N} days
+- [ ] **{Account}** — Répondre à {Sender Name} _(ajouté {YYYY-MM-DD})_
+  > Sujet : "{Subject}" — sans réponse depuis {N} jours
 ```
 
 Insert at the **top** of the relevant section (most recent first).
@@ -97,7 +99,7 @@ Output a short summary:
 - Number of items added to todo.md (with account and subject)
 - Number skipped (already in todo or already replied)
 
-If nothing new was found: "No customer email awaiting a reply."
+If nothing new was found: "Aucun email client en attente de réponse."
 
 ---
 

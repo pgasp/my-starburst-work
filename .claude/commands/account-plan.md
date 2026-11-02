@@ -14,6 +14,8 @@ a project vision (current delivery state, roadmap, milestones), and Command of t
 Sourced from the Obsidian vault, Glean, and web research.
 Output: a Markdown note + a Starburst-branded PPTX saved in `account/<Account>/`.
 
+**Output language: French by default (customer files); write in English only if Pascal explicitly asks for an English version.** The template's section headings are kept as-is.
+
 ---
 
 ## Step 1 — Identify the account
@@ -210,7 +212,7 @@ account/<Account>/YYYY-MM-DD - Account Plan.md
 Use this structure:
 ```markdown
 # Account Plan — <Account>
-_Generated on YYYY-MM-DD | AE: <AE> | SA: Pascal Gasp_
+_Généré le YYYY-MM-DD | AE: <AE> | SA: Pascal Gasp_
 
 ## Company Context
 <Strategic priorities from web research — with source URLs>
@@ -465,7 +467,7 @@ Report:
 | Account folder not found | Ask before creating |
 | No meeting notes in last 90 days | Use all available notes + flag staleness |
 | Glean returns no results | Proceed with vault + web; note gap |
-| Web research returns no strategy info | Mark Company Overview as "To be completed" |
+| Web research returns no strategy info | Mark Company Overview as "À compléter" |
 | python-pptx not installed | Run `pip3 install python-pptx` first |
 | PPTX placeholder index mismatch | Catch KeyError silently; skip that placeholder |
 | Economic Buyer not identified | Flag as ⚠️ gap — do not invent a name |

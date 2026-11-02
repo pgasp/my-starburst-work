@@ -17,8 +17,9 @@ verbatim facts to update one `_context.md` file per customer account.
 verbatim from its source file, with a `→ [[file.md]]` reference.
 If you cannot find the exact source, the field stays empty — never invented.**
 
-**Output language: English.** All headings, labels and placeholders you write are in English.
-Verbatim facts are copied as-is, in their original language.
+**Output language: French by default (customer files); write in English only if Pascal explicitly asks for an English version.**
+The headings, marker, labels and placeholders you write are the French ones shown below. Verbatim facts are copied as-is, in their original language.
+When reading an existing `_context.md`, accept both the French and the English forms (files written in English during a short window use English headings and markers).
 
 ---
 
@@ -53,11 +54,11 @@ If `changed_files` is already provided (invoked from morning brief) → **go dir
 
 Read `account/<Client>/_context.md` and extract the date from the line:
 ```
-_Consolidated: YYYY-MM-DD_
-```
-Also accept the legacy French marker written by earlier versions of this command:
-```
 _Consolidé : YYYY-MM-DD_
+```
+Also accept the English marker (files written in English):
+```
+_Consolidated: YYYY-MM-DD_
 ```
 
 If the file does not exist → `last_date = "1970-01-01"` (process all files).
@@ -68,7 +69,7 @@ If the file does not exist → `last_date = "1970-01-01"` (process all files).
 git log --since="<last_date>" --name-only --pretty=format: -- "account/<Client>/" | grep "\.md$" | grep -v "_context"
 ```
 
-If the list is empty → **skip this account**, note in the log "no activity since <last_date>".
+If the list is empty → **skip this account**, note in the log "aucune activité depuis <last_date>".
 If files are listed → continue with this list (`changed_files`).
 
 ---
@@ -91,7 +92,7 @@ all modified `.md` files in the folder and its subfolders.
 Look for the fields: ARR, SFDC stage, close date, opportunity link.
 Copy verbatim. If absent → empty field, do not infer.
 
-### Last Interaction → most recent file by date in the name
+### Last Interaction (`## Dernière interaction`) → most recent file by date in the name
 
 Identify the `changed_files` file whose name starts with the most recent date.
 Extract: file title + date + first bullet under `## Action Items` or
@@ -106,19 +107,18 @@ grep -n "- \[ \]" "account/<Client>/<file>.md"
 Copy each line verbatim. Add `→ [[file.md]]`.
 Exclude items already present in the previous `_context.md` with `- [x]`.
 Only keep items from files from the last 90 days.
-**Maximum 10 items** — if more than 10, keep the 10 most recent (by source file date) and note `_(+ N items not shown — see source files)_`.
+**Maximum 10 items** — if more than 10, keep the 10 most recent (by source file date) and note `_(+ N items non affichés — voir fichiers sources)_`.
 
-### Tech Stack → keep the existing content + append
+### Tech Stack (`## Stack Technique`) → keep the existing content + append
 
-(Formerly "Contexte technique", then "Stack Technique".) Keep the existing content of `## Tech Stack`
-from the previous `_context.md` — or of the legacy French heading `## Stack Technique` if the previous
-file predates the English format. For each file in `changed_files`, look for lines
+(Formerly "Contexte technique".) Keep the existing content of `## Stack Technique`
+from the previous `_context.md` — or of `## Tech Stack` if the previous file was written in English. For each file in `changed_files`, look for lines
 containing technical keywords: `cluster`, `catalog`, `API`, `YAML`, `SEP`, `Galaxy`,
 `connecteur`, `schema`, `SQL`, `data product`, `Trino`, `Iceberg`, `POC`, `POV`.
 Append these lines verbatim with `→ [[source.md]]`.
 If the section exceeds 20 lines → keep the 20 most recent (by `→ [[]]` date).
 
-### Blockers → grep blocker keywords
+### Blockers (`## Points de blocage`) → grep blocker keywords
 
 For each file in `changed_files`, look for lines containing:
 `bloqu`, `blocage`, `risque`, `escalade`, `en attente de`, `stuck`, `blocked`.
@@ -132,26 +132,26 @@ For each file in `changed_files`, look for lines containing:
 `prochaine étape`, `next step`, `milestone`, `go-live`, `échéance`, `deadline`,
 `Q1`, `Q2`, `Q3`, `Q4`, or an explicit future date (`YYYY-MM-DD` later
 than today). Copy verbatim with `→ [[source.md]]`.
-If none found → `_no data found_`.
+If none found → `_aucune donnée trouvée_`.
 
-### Executive Summary → synthesis allowed (exception to the verbatim rule)
+### Executive Summary (`## Résumé Exécutif`) → synthesis allowed (exception to the verbatim rule)
 
 **Only section of the document where rephrasing is allowed.** Write 2-3 sentences
 maximum summarizing the current state of the relationship, based on the Pipeline,
 Last Interaction and Blockers sections already extracted (no new search
 in the source files). Do not invent any fact absent from these sections.
-Always end the section with the mention `_(generated synthesis — to be verified)_`.
+Always end the section with the mention `_(synthèse générée — à vérifier)_`.
 
-### Local RACI Matrix → synthesis limited to explicit role mentions
+### Local RACI Matrix (`## Matrice RACI locale`) → synthesis limited to explicit role mentions
 
 Look in `changed_files` for explicit mentions of a role/responsibility
 associated with a named person (e.g. "X is responsible for", "Y validates", "technical
 contact: Z"). If at least one explicit mention exists, produce a list
-`- <Role>: <Name>` and end with `_(generated synthesis — to be verified)_`.
-If no explicit mention exists → `_no data found_` (never invent
+`- <Rôle> : <Nom>` and end with `_(synthèse générée — à vérifier)_`.
+If no explicit mention exists → `_aucune donnée trouvée_` (never invent
 a role or a name).
 
-### Recent Files (30d) → git log
+### Recent Files (`## Fichiers récents (30j)`) → git log
 
 ```bash
 git log --since="30 days ago" --name-only --pretty=format: -- "account/<Client>/" \
@@ -166,50 +166,50 @@ Save to `account/<Client>/_context.md`:
 
 ```markdown
 # <Client> — Context
-_Consolidated: YYYY-MM-DD — <N> files processed_
+_Consolidé : YYYY-MM-DD — <N> fichiers traités_
 
-## Executive Summary
-<2-3 sentences> _(generated synthesis — to be verified)_
+## Résumé Exécutif
+<2-3 phrases> _(synthèse générée — à vérifier)_
 
 ## Pipeline
-- **Stage**: <verbatim> → [[<Client>.md]]
-- **ARR**: <verbatim> → [[<Client>.md]]
-- **Close date**: <verbatim> → [[<Client>.md]]
-- **Opportunity**: <verbatim SFDC link> → [[<Client>.md]]
+- **Stage** : <verbatim> → [[<Client>.md]]
+- **ARR** : <verbatim> → [[<Client>.md]]
+- **Close date** : <verbatim> → [[<Client>.md]]
+- **Opportunité** : <lien SFDC verbatim> → [[<Client>.md]]
 
-## Last Interaction
-- <YYYY-MM-DD> — [[<file.md>]]
-- "<first bullet verbatim>"
+## Dernière interaction
+- <YYYY-MM-DD> — [[<fichier.md>]]
+- "<premier bullet verbatim>"
 
 ## Open Action Items
 - [ ] <item verbatim> → [[<source.md>]]
 
-## Blockers
-- <fact verbatim> → [[<source.md>]]
+## Points de blocage
+- <fait verbatim> → [[<source.md>]]
 
 ## Milestones
-- <fact verbatim> → [[<source.md>]]
+- <fait verbatim> → [[<source.md>]]
 
-## Tech Stack
-- <fact verbatim> → [[<source.md>]]
+## Stack Technique
+- <fait verbatim> → [[<source.md>]]
 
-## Local RACI Matrix
-- <Role>: <Name> → [[<source.md>]]
-_(generated synthesis — to be verified, if not empty)_
+## Matrice RACI locale
+- <Rôle> : <Nom> → [[<source.md>]]
+_(synthèse générée — à vérifier, si non vide)_
 
-## Recent Files (30d)
+## Fichiers récents (30j)
 [[f1.md]], [[f2.md]], [[f3.md]]
 ```
 
-Always write the English headings and marker above, even when the previous `_context.md` used the
-legacy French ones (`_Consolidé : …_`, `## Résumé Exécutif`, `## Dernière interaction`,
-`## Points de blocage`, `## Stack Technique`, `## Matrice RACI locale`, `## Fichiers récents (30j)`) —
-a file with the legacy headings is not malformed; it is migrated on rewrite.
+Write the French headings and marker above by default. If the previous `_context.md` was written in English
+(`_Consolidated: …_`, `## Executive Summary`, `## Last Interaction`, `## Blockers`, `## Tech Stack`,
+`## Local RACI Matrix`, `## Recent Files (30d)`), it is not malformed: read it and rewrite it with the French headings
+(unless Pascal explicitly asked for an English version).
 
 **Format rules:**
-- If a section is empty → write `_no data found_`, never invent
-- Only the **Executive Summary** and **Local RACI Matrix** sections may contain synthesis (rephrasing) — all the others remain strictly verbatim with `→ [[source]]`
-- **Maximum 80 lines per file** — if exceeded, truncate in this order: `## Tech Stack` (keep the 20 most recent) → `## Open Action Items` (keep the 10 most recent) → `## Blockers` (keep the 10 most recent) → `## Milestones`
+- If a section is empty → write `_aucune donnée trouvée_`, never invent
+- Only the **Résumé Exécutif** and **Matrice RACI locale** sections may contain synthesis (rephrasing) — all the others remain strictly verbatim with `→ [[source]]`
+- **Maximum 80 lines per file** — if exceeded, truncate in this order: `## Stack Technique` (keep the 20 most recent) → `## Open Action Items` (keep the 10 most recent) → `## Points de blocage` (keep the 10 most recent) → `## Milestones`
 - Simple lists only — no tables, no nested headers
 - Links in the `[[file-name.md]]` format (Obsidian-compatible)
 
@@ -223,11 +223,11 @@ Append to `daily/<YYYY-MM-DD>-context-refresh.md`
 ```markdown
 # Context Refresh — <YYYY-MM-DD>
 
-## Accounts updated (<N>)
-- <Client> — <N> files processed — <N> AIs extracted
+## Comptes mis à jour (<N>)
+- <Client> — <N> fichiers traités — <N> AIs extraits
 
-## Accounts skipped (<N>)
-- <Client> — no activity since <last_date>
+## Comptes skippés (<N>)
+- <Client> — aucune activité depuis <last_date>
 ```
 
 ---
@@ -236,9 +236,9 @@ Append to `daily/<YYYY-MM-DD>-context-refresh.md`
 
 | Situation | Behavior |
 |---|---|
-| `<Client>.md` missing | Pipeline section: `_customer file missing_` |
-| No YYYY-MM-DD file in the folder | Last Interaction: `_no data found_` |
+| `<Client>.md` missing | Pipeline section: `_fiche client absente_` |
+| No YYYY-MM-DD file in the folder | Dernière interaction: `_aucune donnée trouvée_` |
 | `- [ ]` in file > 90d | Ignore |
 | Existing `_context.md` malformed | Ignore the existing one, rebuild from scratch |
 | Account with subfolders | Process all `.md` files recursively |
-| File without a date in the name | Include but do not use for "Last Interaction" |
+| File without a date in the name | Include but do not use for "Dernière interaction" |

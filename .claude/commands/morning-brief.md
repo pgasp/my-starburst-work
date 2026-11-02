@@ -10,6 +10,8 @@ description: >
 
 Generate today's daily brief and save it to `daily/YYYY-MM-DD-brief.md`.
 
+**Output language: French by default (customer files); write in English only if Pascal explicitly asks for an English version.** The section titles and labels of the template below are kept as-is.
+
 ## Steps
 
 1. Fetch today's Google Calendar events (`mcp__claude_ai_Google_Calendar__list_events`, full day, `Europe/Paris` timezone, `orderBy: startTime`). Run in parallel with step 2.
@@ -17,7 +19,7 @@ Generate today's daily brief and save it to `daily/YYYY-MM-DD-brief.md`.
 3. For each customer account with a meeting today, apply this context logic:
 
    **a. Read the last consolidation date**
-   Read `account/<Client>/_context.md` and extract `_Consolidated: YYYY-MM-DD_` (also accept the legacy French marker `_Consolidé : YYYY-MM-DD_`).
+   Read `account/<Client>/_context.md` and extract `_Consolidé : YYYY-MM-DD_` (also accept the English marker `_Consolidated: YYYY-MM-DD_`).
    If the file does not exist → `last_date = "1970-01-01"`.
 
    **b. Detect git activity since that date (metadata operation, no file reading)**
@@ -40,9 +42,9 @@ Generate today's daily brief and save it to `daily/YYYY-MM-DD-brief.md`.
 
 ## Today's Agenda
 
-| Time | Meeting | Account |
+| Heure | Réunion | Compte |
 |---|---|---|
-| HH:MM–HH:MM | <Meeting title> | <Account or Internal> |
+| HH:MM–HH:MM | <Meeting title> | <Account or Interne> |
 
 > ⚠️ <Any OOO / focus blocks worth noting>
 
@@ -57,9 +59,9 @@ Generate today's daily brief and save it to `daily/YYYY-MM-DD-brief.md`.
 
 ---
 
-## Open Action Items
+## Action Items ouverts
 
-### 🔴 Top priority
+### 🔴 Priorité max
 - [ ] **<Owner>** — <action> **<deadline if any>**
 
 ### <Account>
@@ -67,12 +69,12 @@ Generate today's daily brief and save it to `daily/YYYY-MM-DD-brief.md`.
 
 ---
 
-## Personal Todo
+## Todo personnelle
 
 ### 🔴 Urgent
 - [ ] <item from todo.md>
 
-### 🗓️ This week
+### 🗓️ Cette semaine
 - [ ] <item from todo.md>
 
 ---
@@ -91,5 +93,5 @@ Generate today's daily brief and save it to `daily/YYYY-MM-DD-brief.md`.
 | Several duplicated events (same slot, same attendees) | Deduplicate — keep only one event in the table |
 | OOO or Focus Time in the calendar | Mention as a note under the Agenda table |
 | Brief already exists for today | Overwrite without asking for confirmation |
-| `todo.md` empty or missing | Omit the "Personal Todo" section from the brief |
+| `todo.md` empty or missing | Omit the "Todo personnelle" section from the brief |
 | `_context.md` missing for an account with a meeting | Fall back to `<Client>.md` + 5-day notes — do not block |

@@ -10,6 +10,8 @@ description: >
 
 Create the account folder and its `<Client>.md` fiche.
 
+**Output language: French by default (customer files); write in English only if Pascal explicitly asks for an English version.**
+
 ## Steps
 
 1. **Confirm the account name** — use the exact legal/commercial name as it appears in Salesforce (e.g. "BNP Paribas", "Crédit Agricole", "France Travail").
@@ -24,31 +26,31 @@ Create the account folder and its `<Client>.md` fiche.
 ```markdown
 # <Account Name>
 
-## SFDC Status
+## Statut SFDC
 
-| Field | Value |
+| Champ | Valeur |
 |---|---|
-| **Status** | <pipeline stage, e.g. "🟡 Open Pipeline — S1 Discovery" or "✅ Active subscription"> |
-| **Opportunity** | <opportunity name> |
+| **Statut** | <pipeline stage, e.g. "🟡 Open Pipeline — S1 Discovery" ou "✅ Abonnement actif"> |
+| **Opportunité** | <opportunity name> |
 | **ARR** | ~$X |
-| **Active subscription** | Yes / No |
-| **Product evaluated** | <SEP / Galaxy / ...> |
-| **Renewal** | <date or —> |
-| **AE** | <First Last> |
+| **Abonnement actif** | Oui / Non |
+| **Produit évalué** | <SEP / Galaxy / ...> |
+| **Renouvellement** | <date ou —> |
+| **AE** | <Prénom Nom> |
 | **SFDC** | [<Opportunity Name>](<sfdc url>) |
 
-## Context
+## Contexte
 
 - <Company profile — sector, size, architecture>
 - <Main use case / project>
 - <Key technical context or blockers>
 - <Competition if known>
 
-## Key Contacts
+## Contacts clés
 
-| Name | Role | Notes |
+| Nom | Rôle | Notes |
 |---|---|---|
-| <Name> | <Title / Company> | <email or context> |
+| <Name> | <Title / Company> | <email ou context> |
 | <AE Name> | AE Starburst | <email> |
 | Pascal Gasp | SA Starburst | — |
 ```
@@ -58,6 +60,6 @@ Create the account folder and its `<Client>.md` fiche.
 | Situation | Behavior |
 |---|---|
 | Folder already exists | Do not overwrite — open the existing fiche and offer an update |
-| No SFDC info available | Create the fiche with the known fields, leave the others as `<to be completed>` |
+| No SFDC info available | Create the fiche with the known fields, leave the others as `<à compléter>` |
 | Account with multiple entities (e.g. BNPP/BCEF) | Create a parent folder + subfolders for the entities |
 | Ambiguous account name | Ask for confirmation before creating |

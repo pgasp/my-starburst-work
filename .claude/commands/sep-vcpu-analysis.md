@@ -14,6 +14,10 @@ description: >
 Analyzes a SEP/Galaxy telemetry CSV export (daily granular aggregates) and produces
 a per-environment report, a comparison against the contract, and a commercial summary.
 
+**Output language: French by default (customer files); write in English only if Pascal explicitly asks for an English version.**
+The output templates and the saved filename below are in French; translate them only on such a request
+(English filename then: `YYYY-MM-DD - vCPU Consumption Analysis.md`).
+
 ---
 
 ## Phase 1 — Inputs
@@ -224,23 +228,23 @@ If P95 ≥ contract before P50 → state "conservative risk at M+X".
 ### Projection output
 
 ```
-STOCHASTIC PROJECTION (<model: Bootstrap | Monte Carlo>)
+PROJECTION STOCHASTIQUE (<modèle: Bootstrap | Monte Carlo>)
 ─────────────────────────────────────────────────────────────
-Horizon: <N> months  |  Simulations: 10,000  |  Base: <N> historical months
+Horizon : <N> mois  |  Simulations : 10 000  |  Base : <N> mois historiques
 
-Month   P25     P50     P75     P95     P(>contract)
+Mois    P25     P50     P75     P95     P(>contrat)
 +1      ...     ...     ...     ...     ...%
 +3      ...     ...     ...     ...     ...%
 +6      ...     ...     ...     ...     ...%
 +12     ...     ...     ...     ...     ...%
-[if renewal provided] → +<N> months (renewal date): P50=..., P(>contract)=...%
+[si renouvellement fourni] → +<N> mois (date renouvellement) : P50=..., P(>contrat)=...%
 
-Contract saturation (<N> vCPU):
-  P50 exceeds contract at: M+<N>  (or "not reached within the horizon")
-  P95 exceeds contract at: M+<N>  (or "not reached within the horizon")
+Saturation contrat (<N> vCPU) :
+  P50 dépasse contrat à : M+<N>  (ou "non atteint sur l'horizon")
+  P95 dépasse contrat à : M+<N>  (ou "non atteint sur l'horizon")
 
-Recommendation:
-  <action based on the probability of overage at the renewal horizon>
+Recommandation :
+  <action basée sur la probabilité de dépassement à l'horizon de renouvellement>
 ```
 
 **Recommendation table by probability of overage at renewal:**
@@ -260,41 +264,41 @@ Recommendation:
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-SEP vCPU ANALYSIS — <CUSTOMER>
-Period: <start month> → <end month>  (<N> days)
+SEP vCPU ANALYSIS — <CLIENT>
+Période : <mois début> → <mois fin>  (<N> jours)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-PER ENVIRONMENT
+PAR ENVIRONNEMENT
 ─────────────────────────────────────────────────
-Env    Role            Min/d  Max/d  Avg/d
+Env    Rôle            Min/j  Max/j  Moy/j
 prd    Production       ...    ...    ...
-int    Integration      ...    ...    ...
+int    Intégration      ...    ...    ...
 hpd    Homologation     ...    ...    ...
-rec    Acceptance       ...    ...    ...
+rec    Recette          ...    ...    ...
 ─────────────────────────────────────────────────
 Total                   ...    ...    ...
 
-MONTHLY
+MENSUEL
 ─────────────────────────────────────────────────
-Month         Days   vCPU-days  Avg/d  Max/d
+Mois          Jours  vCPU-days  Moy/j  Max/j
 ...            ...     ...       ...    ...
 ─────────────────────────────────────────────────
-Trend: <stable / +X% / -X%>
-Estimated vCPU-hours (24/7): ~<N>/month
+Tendance : <stable / +X% / -X%>
+vCPU-hours estimés (24/7) : ~<N>/mois
 
-VS CONTRACT (<N> vCPU)            ← omit if absent
+VS CONTRAT (<N> vCPU)            ← omettre si absent
 ─────────────────────────────────────────────────
-Steady-state usage       : <N> vCPU (<N>%)
-Days over contract       : <N>/<total> (<N>%)
-Max overage              : +<N> vCPU (<total> total)
-Pattern                  : <restart artifact | real usage | mixed>
-Recurring days           : <list if restart>
+Utilisation steady-state : <N> vCPU (<N>%)
+Jours en dépassement     : <N>/<total> (<N>%)
+Dépassement max          : +<N> vCPU (<total> total)
+Pattern                  : <artefact restart | usage réel | mixte>
+Jours récurrents         : <liste si restart>
 
-COMMERCIAL SUMMARY
+SYNTHÈSE COMMERCIALE
 ─────────────────────────────────────────────────
-Profile  : <see table below>
-Signal   : <1-2 sentences>
-Action   : <recommended next step>
+Profil   : <voir table ci-dessous>
+Signal   : <1-2 phrases>
+Action   : <next step recommandé>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
@@ -302,24 +306,24 @@ Action   : <recommended next step>
 
 | Profile | Criterion | Signal | Recommended action |
 |--------|---------|--------|--------------------|
-| **Saturated** | Avg ≥ 95% of contract, stable | Fixed base, little headroom | Look for new use cases — expansion opportunity |
-| **Growth** | Avg increases > +5%/month | Expanding usage | Anticipate renewal, propose upsell |
-| **Under-utilized** | Avg < 70% of contract | Churn risk | Strengthen engagement, ROI review |
-| **Usage overage** | Random spikes > contract | Unplanned growth | Propose a contract adjustment |
-| **Restart overage** | Fixed recurring spikes | Technical artifact | Reassure — no real billing impact |
+| **Saturé** (saturated) | Avg ≥ 95% of contract, stable | Fixed base, little headroom | Look for new use cases — expansion opportunity |
+| **Croissance** (growth) | Avg increases > +5%/month | Expanding usage | Anticipate renewal, propose upsell |
+| **Sous-utilisé** (under-utilized) | Avg < 70% of contract | Churn risk | Strengthen engagement, ROI review |
+| **Dépassement usage** (usage overage) | Random spikes > contract | Unplanned growth | Propose a contract adjustment |
+| **Dépassement restart** (restart overage) | Fixed recurring spikes | Technical artifact | Reassure — no real billing impact |
 
 ### Save
 
-`account/<Client>/YYYY-MM-DD - vCPU Consumption Analysis.md`
+`account/<Client>/YYYY-MM-DD - Analyse Consommation vCPU.md`
 
 Confirm:
 ```
-✅ account/<Client>/YYYY-MM-DD - vCPU Consumption Analysis.md
-   Period       : <start month> → <end month> (<N> days)
-   Environments : <list>
-   Avg/d        : <N> vCPU  [<N>% of the <N> vCPU contract]
-   Trend        : <stable / +X% / -X%>
-   Profile      : <Saturated / Growth / Under-utilized / ...>
+✅ account/<Client>/YYYY-MM-DD - Analyse Consommation vCPU.md
+   Période      : <mois début> → <mois fin> (<N> jours)
+   Environnements : <liste>
+   Moy/j        : <N> vCPU  [<N>% du contrat <N> vCPU]
+   Tendance     : <stable / +X% / -X%>
+   Profil       : <Saturé / Croissance / Sous-utilisé / ...>
 ```
 
 ---
@@ -329,7 +333,7 @@ Confirm:
 | Situation | Behavior |
 |-----------|-------------|
 | Non-UTF-16 encoding | Try UTF-8, then latin-1 — report if all fail |
-| Contract not provided | Omit Phase 3 + the "VS CONTRACT" block |
+| Contract not provided | Omit Phase 3 + the "VS CONTRAT" block |
 | Data < 2 complete months | Warn: projection unreliable — too few points for bootstrap/MC |
 | Data < 1 complete month | Warn: trend not significant |
 | Static cluster (constant value) | State explicitly: no autoscaling |

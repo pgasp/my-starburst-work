@@ -12,13 +12,15 @@ description: >
 
 Scan **every subfolder** in `account/`, read each fiche, and write a consolidated `dashboard.md` at the vault root. This is the single source of truth for account status — rebuild it entirely on each run.
 
+**Output language: French by default (customer files); write in English only if Pascal explicitly asks for an English version.**
+
 ## Steps
 
 1. List all subdirectories in `account/` — process every one, no exceptions.
 2. For each account folder:
-   - Find the fiche file: the `.md` file whose name does **not** start with a 4-digit year (e.g. `INCA.md`, `Credit Agricole.md`). If none exists, flag the account as `⚠️ No fiche`.
+   - Find the fiche file: the `.md` file whose name does **not** start with a 4-digit year (e.g. `INCA.md`, `Credit Agricole.md`). If none exists, flag the account as `⚠️ Pas de fiche`.
    - Find the most recent meeting note: the `.md` file with the latest `YYYY-MM-DD` prefix.
-   - From the fiche, extract using the exact field names from the fiche template. Fiches created before the English template use French field names — accept both (English / legacy French):
+   - From the fiche, extract using the exact field names from the fiche template. Fiches use French field names; a few written in English use English ones — accept both (English / French):
      - **Status** (look for `✅`, `🟡`, `🔴`, `❌` in the `Status` / `Statut` row of the SFDC table)
      - **ARR** (field `ARR`)
      - **Renewal** (field `Renewal` / `Renouvellement`)
@@ -26,41 +28,41 @@ Scan **every subfolder** in `account/`, read each fiche, and write a consolidate
      - **Product evaluated** (field `Product evaluated` / `Produit évalué`)
    - From the most recent meeting note filename, extract the date (`YYYY-MM-DD` prefix).
 3. Categorize accounts into tiers based on status signals:
-   - **Active contracts** (`✅ Active subscription`, or legacy `✅ Abonnement actif`)
+   - **Active contracts** (`✅ Abonnement actif`, or English `✅ Active subscription`)
    - **Hot pipeline** (`🟡` + last meeting within the last 30 days)
    - **Open pipeline** (`🟡` + no recent meeting, or low ARR)
-   - **Dormant / Lost** (`❌ Lost` / legacy `❌ Perdu`, or `🔴 No active subscription` / legacy `🔴 Pas d'abonnement actif`, with no recent meeting)
+   - **Dormant / Lost** (`❌ Perdu` / English `❌ Lost`, or `🔴 Pas d'abonnement actif` / English `🔴 No active subscription`, with no recent meeting)
 4. Overwrite `dashboard.md` at the vault root (`~/Documents/Obsidian/Work/dashboard.md`) using the template below.
-5. Confirm to the user: "Dashboard updated → `dashboard.md`" with a one-line count: e.g. "5 active contracts · 6 hot pipeline · 3 open · 2 dormant".
+5. Confirm to the user: "Dashboard mis à jour → `dashboard.md`" with a one-line count: e.g. "5 contrats actifs · 6 pipeline chaud · 3 ouverts · 2 dormants".
 
 ## Output Template
 
 ```markdown
-# Accounts Dashboard
-_Updated: YYYY-MM-DD_
+# Dashboard Comptes
+_Mis à jour : YYYY-MM-DD_
 
-## ✅ Active contracts
-| Account | Product | ARR | Renewal | AE | Last meeting |
+## ✅ Contrats actifs
+| Compte | Produit | ARR | Renouvellement | AE | Dernière réunion |
 |---|---|---|---|---|---|
-| Account | SEP / Galaxy | $X | MMM YYYY | First name | YYYY-MM-DD |
+| Compte | SEP / Galaxy | $X | MMM YYYY | Prénom | YYYY-MM-DD |
 
-## 🟡 Hot pipeline
-| Account | Product evaluated | AE | Last meeting | Key signal |
+## 🟡 Pipeline chaud
+| Compte | Produit évalué | AE | Dernière réunion | Signal clé |
 |---|---|---|---|---|
-| Account | SEP / Galaxy | First name | YYYY-MM-DD | One-line context |
+| Compte | SEP / Galaxy | Prénom | YYYY-MM-DD | Contexte en une ligne |
 
-## 🟡 Open pipeline
-| Account | AE | Last meeting | Notes |
+## 🟡 Pipeline ouvert
+| Compte | AE | Dernière réunion | Notes |
 |---|---|---|---|
-| Account | First name | YYYY-MM-DD | Short note |
+| Compte | Prénom | YYYY-MM-DD | Note courte |
 
-## 🔴 Dormant / Lost
-| Account | Last meeting | Notes |
+## 🔴 Dormant / Perdu
+| Compte | Dernière réunion | Notes |
 |---|---|---|
-| Account | YYYY-MM-DD | Short note |
+| Compte | YYYY-MM-DD | Note courte |
 
 ---
-_For a detailed brief on an account: `/account-research <Account>`_
+_Pour un brief détaillé sur un compte : `/account-research <Compte>`_
 ```
 
 ## Rules

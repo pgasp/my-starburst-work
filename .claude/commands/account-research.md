@@ -11,6 +11,8 @@ description: >
 
 Build a complete picture of an account by combining local vault notes, Glean (Chorus + SFDC), and optional web search.
 
+**Output language: French by default (customer files); write in English only if Pascal explicitly asks for an English version.**
+
 ## Steps
 
 Run steps 1–3 in parallel, then synthesize.
@@ -41,61 +43,61 @@ Combine all sources into a research brief and save it to `account/<Account>/<YYY
 
 ```markdown
 # Research Brief — <Account>
-_Generated on: YYYY-MM-DD_
+_Généré le : YYYY-MM-DD_
 
-## Quick Summary
-[2–3 sentences: where the account stands, main opportunity or risk, recommended next action]
+## Synthèse rapide
+[2–3 phrases : où en est le compte, opportunité ou risque principal, prochaine action recommandée]
 
-## SFDC Status
-| Field | Value |
+## Statut SFDC
+| Champ | Valeur |
 |---|---|
-| **Status** | ✅/🟡/🔴 |
-| **ARR** | $X or — |
-| **Renewal** | MMM YYYY or — |
-| **Product evaluated** | SEP / Galaxy / — |
-| **Last meeting** | YYYY-MM-DD |
-| **AE** | First Last |
+| **Statut** | ✅/🟡/🔴 |
+| **ARR** | $X ou — |
+| **Renouvellement** | MMM YYYY ou — |
+| **Produit évalué** | SEP / Galaxy / — |
+| **Dernière réunion** | YYYY-MM-DD |
+| **AE** | Prénom Nom |
 
-## Key Contacts
-| Name | Role | Notes |
+## Contacts clés
+| Nom | Rôle | Notes |
 |---|---|---|
-| Name | Title | e.g. main technical sponsor |
+| Nom | Titre | ex. sponsor technique principal |
 
-## What We Know (internal)
-### Recent Calls (Chorus)
-- [Date] — [Key point from the call summary]
+## Ce qu'on sait (interne)
+### Appels récents (Chorus)
+- [Date] — [Point clé du résumé d'appel]
 
-### CRM Activity (SFDC via Glean)
-- [Logged task or activity]
+### Activité CRM (SFDC via Glean)
+- [Tâche ou activité loggée]
 
-### Open Actions
-- [ ] [Owner] — [Action]
+### Actions ouvertes
+- [ ] [Responsable] — [Action]
 
-## External Intel (Web)
-### Market Signals
-- [Signal and relevance for the Starburst pitch]
+## Intel externe (Web)
+### Signaux marché
+- [Signal et pertinence pour le pitch Starburst]
 
-### Hiring
-- [Relevant open positions]
+### Recrutement
+- [Postes ouverts pertinents]
 
-## Qualification Signals
-| Signal | Status |
+## Signaux de qualification
+| Signal | Statut |
 |---|---|
-| Budget identified | ✅ / ❓ / ❌ |
-| Technical champion | ✅ / ❓ / ❌ |
-| Use case defined | ✅ / ❓ / ❌ |
+| Budget identifié | ✅ / ❓ / ❌ |
+| Champion technique | ✅ / ❓ / ❌ |
+| Cas d'usage défini | ✅ / ❓ / ❌ |
 | Timeline | ✅ / ❓ / ❌ |
-| Competition | [Names or unknown] |
+| Compétition | [Noms ou inconnu] |
 
-## Recommended Next Action
-**Action:** [Concrete next step]
-**With:** [Person]
-**Hook:** [Entry angle]
+## Prochaine action recommandée
+**Action :** [Prochaine étape concrète]
+**Avec :** [Personne]
+**Accroche :** [Angle d'entrée]
 
 ## Sources
-- Local fiche + meeting notes
-- Glean: [queries used]
-- Web: [if applicable]
+- Fiche locale + notes de réunion
+- Glean : [requêtes utilisées]
+- Web : [si applicable]
 ```
 
 ## Rules
@@ -103,4 +105,4 @@ _Generated on: YYYY-MM-DD_
 - If Glean returns nothing for an account, say so explicitly rather than skipping the section.
 - If no account folder exists, say so and offer to run `/new-account` first.
 - Web search is optional — skip for public sector accounts with minimal web presence (CNAM, CNSA, France Travail) unless the user explicitly asks for it.
-- After writing the brief, confirm in chat: "Brief saved → `account/<Account>/YYYY-MM-DD - Research Brief.md`" and show the Quick Summary inline.
+- After writing the brief, confirm in chat: "Brief sauvegardé → `account/<Account>/YYYY-MM-DD - Research Brief.md`" and show the Synthèse rapide inline.

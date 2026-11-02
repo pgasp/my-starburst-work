@@ -10,6 +10,8 @@ description: >
 
 Convert a raw meeting transcript into a structured note and save it to the correct account folder.
 
+**Output language: French by default (customer files); write in English only if Pascal explicitly asks for an English version.** This applies to the note body, title and todo lines; the template's structural labels (`Attendees`, `Action Items`, `Meeting Summary`) are kept as-is.
+
 ## Steps
 
 1. **Identify the account** — infer from participant email domains, company names mentioned, or explicit context in the transcript. If ambiguous, ask before proceeding.
@@ -23,13 +25,13 @@ Convert a raw meeting transcript into a structured note and save it to the corre
 ### Todo format for extracted action items
 
 ```
-- [ ] **{Account}** — {Action} _(extracted from the {YYYY-MM-DD} note)_
+- [ ] **{Account}** — {Action} _(extrait de la note du {YYYY-MM-DD})_
 ```
 
 - Urgency: 🔴 if the action has a deadline within 7 days or is marked as blocking — otherwise 🟡 Normal.
 - Insert at the TOP of the correct section.
 - If `todo.md` does not exist, create it with the standard structure (`# Todo / ## 🔴 Urgent / ## 🟡 Normal`).
-- After updating `todo.md`, confirm to the user: "X todo(s) added to `todo.md`" — or "No Pascal todo detected" if none found.
+- After updating `todo.md`, confirm to the user: "X todo(s) ajouté(s) dans `todo.md`" — or "Aucun todo Pascal détecté" if none found.
 
 ## Output Template
 
@@ -70,6 +72,6 @@ Convert a raw meeting transcript into a structured note and save it to the corre
 | Several accounts mentioned | Identify the *customer* account (ignore Starburst as an account) |
 | Chorus transcript with auto-summary | Use the auto-summary as the base for Meeting Summary, enrich with the detail |
 | A file with this name already exists | Warn and ask for confirmation before overwriting |
-| Transcript in French (or any language other than English), French account | Write the note in English anyway — all notes are written in English |
-| No Pascal action item in the transcript | Say "No Pascal todo detected" — do not modify `todo.md` |
+| Transcript in English, French account | Write the note in French (consistency with the account's other notes), unless Pascal explicitly asks for an English version |
+| No Pascal action item in the transcript | Say "Aucun todo Pascal détecté" — do not modify `todo.md` |
 | Action item already present in `todo.md` | Skip — do not duplicate |
