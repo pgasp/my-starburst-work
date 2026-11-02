@@ -2,10 +2,10 @@
 name: account-dashboard
 description: >
   Scan all account folders and generate a full account status report saved as dashboard.md
-  at the Obsidian vault root. Triggers on: "mise à jour de mes comptes", "update my accounts",
-  "génère le dashboard", "rafraîchis le dashboard", "donne-moi une vue de tous mes comptes",
-  "active accounts", "mes comptes", "dashboard", "liste des comptes",
-  "quels sont mes comptes", "show accounts", "refresh dashboard".
+  at the Obsidian vault root. Triggers on: "update of my accounts", "update my accounts",
+  "generate the dashboard", "refresh the dashboard", "give me a view of all my accounts",
+  "active accounts", "my accounts", "dashboard", "list of accounts",
+  "what are my accounts", "show accounts", "refresh dashboard".
 ---
 
 # Account Dashboard
@@ -16,58 +16,58 @@ Scan **every subfolder** in `account/`, read each fiche, and write a consolidate
 
 1. List all subdirectories in `account/` — process every one, no exceptions.
 2. For each account folder:
-   - Find the fiche file: the `.md` file whose name does **not** start with a 4-digit year (e.g. `INCA.md`, `Credit Agricole.md`). If none exists, flag the account as `⚠️ Pas de fiche`.
+   - Find the fiche file: the `.md` file whose name does **not** start with a 4-digit year (e.g. `INCA.md`, `Credit Agricole.md`). If none exists, flag the account as `⚠️ No fiche`.
    - Find the most recent meeting note: the `.md` file with the latest `YYYY-MM-DD` prefix.
-   - From the fiche, extract using the exact field names from the fiche template:
-     - **Statut** (look for `✅`, `🟡`, `🔴`, `❌` in the `Statut` row of the SFDC table)
+   - From the fiche, extract using the exact field names from the fiche template. Fiches created before the English template use French field names — accept both (English / legacy French):
+     - **Status** (look for `✅`, `🟡`, `🔴`, `❌` in the `Status` / `Statut` row of the SFDC table)
      - **ARR** (field `ARR`)
-     - **Renouvellement** (field `Renouvellement`)
+     - **Renewal** (field `Renewal` / `Renouvellement`)
      - **AE** (field `AE`)
-     - **Produit évalué** (field `Produit évalué`)
+     - **Product evaluated** (field `Product evaluated` / `Produit évalué`)
    - From the most recent meeting note filename, extract the date (`YYYY-MM-DD` prefix).
 3. Categorize accounts into tiers based on status signals:
-   - **Contrats actifs** (`✅ Abonnement actif`)
-   - **Pipeline chaud** (`🟡` + dernière réunion dans les 30 derniers jours)
-   - **Pipeline ouvert** (`🟡` + pas de réunion récente, ou ARR faible)
-   - **Dormant / Perdu** (`❌ Perdu` ou `🔴 Pas d'abonnement actif` sans réunion récente)
+   - **Active contracts** (`✅ Active subscription`, or legacy `✅ Abonnement actif`)
+   - **Hot pipeline** (`🟡` + last meeting within the last 30 days)
+   - **Open pipeline** (`🟡` + no recent meeting, or low ARR)
+   - **Dormant / Lost** (`❌ Lost` / legacy `❌ Perdu`, or `🔴 No active subscription` / legacy `🔴 Pas d'abonnement actif`, with no recent meeting)
 4. Overwrite `dashboard.md` at the vault root (`~/Documents/Obsidian/Work/dashboard.md`) using the template below.
-5. Confirm to the user: "Dashboard mis à jour → `dashboard.md`" with a one-line count: e.g. "5 contrats actifs · 6 pipeline chaud · 3 ouverts · 2 dormants".
+5. Confirm to the user: "Dashboard updated → `dashboard.md`" with a one-line count: e.g. "5 active contracts · 6 hot pipeline · 3 open · 2 dormant".
 
 ## Output Template
 
 ```markdown
-# Dashboard Comptes
-_Mis à jour : YYYY-MM-DD_
+# Accounts Dashboard
+_Updated: YYYY-MM-DD_
 
-## ✅ Contrats actifs
-| Compte | Produit | ARR | Renouvellement | AE | Dernière réunion |
+## ✅ Active contracts
+| Account | Product | ARR | Renewal | AE | Last meeting |
 |---|---|---|---|---|---|
-| Compte | SEP / Galaxy | $X | MMM YYYY | Prénom | YYYY-MM-DD |
+| Account | SEP / Galaxy | $X | MMM YYYY | First name | YYYY-MM-DD |
 
-## 🟡 Pipeline chaud
-| Compte | Produit évalué | AE | Dernière réunion | Signal clé |
+## 🟡 Hot pipeline
+| Account | Product evaluated | AE | Last meeting | Key signal |
 |---|---|---|---|---|
-| Compte | SEP / Galaxy | Prénom | YYYY-MM-DD | Contexte en une ligne |
+| Account | SEP / Galaxy | First name | YYYY-MM-DD | One-line context |
 
-## 🟡 Pipeline ouvert
-| Compte | AE | Dernière réunion | Notes |
+## 🟡 Open pipeline
+| Account | AE | Last meeting | Notes |
 |---|---|---|---|
-| Compte | Prénom | YYYY-MM-DD | Note courte |
+| Account | First name | YYYY-MM-DD | Short note |
 
-## 🔴 Dormant / Perdu
-| Compte | Dernière réunion | Notes |
+## 🔴 Dormant / Lost
+| Account | Last meeting | Notes |
 |---|---|---|
-| Compte | YYYY-MM-DD | Note courte |
+| Account | YYYY-MM-DD | Short note |
 
 ---
-_Pour un brief détaillé sur un compte : `/account-research <Compte>`_
+_For a detailed brief on an account: `/account-research <Account>`_
 ```
 
 ## Rules
 
-- Lire les fiches entièrement pour extraire le statut — ne pas deviner depuis le nom du dossier.
-- Si une fiche n'a pas de champ `Statut` explicite, inférer depuis les mots-clés SFDC (`Perdu`, `Disqualifié`, `Open`, `Closed Won`).
-- Ne pas inclure le dossier `Partner` comme compte client — le mentionner en note de bas de page si activité récente.
-- Ne pas modifier les fiches ou notes de réunion après écriture du dashboard.
-- Les dates doivent être extraites des noms de fichiers — ne jamais les inventer.
-- Si un champ (`AE`, `Renouvellement`, etc.) est absent de la fiche, afficher `—`.
+- Read the fiches in full to extract the status — do not guess from the folder name.
+- If a fiche has no explicit `Status` / `Statut` field, infer from the SFDC keywords (`Lost`, `Perdu`, `Disqualified`, `Disqualifié`, `Open`, `Closed Won`).
+- Do not include the `Partner` folder as a customer account — mention it in a footnote if there is recent activity.
+- Do not modify the fiches or meeting notes after writing the dashboard.
+- Dates must be extracted from file names — never invent them.
+- If a field (`AE`, `Renewal`, etc.) is absent from the fiche, display `—`.

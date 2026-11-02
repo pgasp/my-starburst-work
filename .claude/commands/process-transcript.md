@@ -2,8 +2,8 @@
 name: process-transcript
 description: >
   Process a meeting transcript (Zoom, Chorus, Teams) into a structured meeting note.
-  Triggers on: "process this transcript", "traite ce transcript", "voici le transcript",
-  "transforme ce transcript", "crée une note pour cette réunion", pasting raw transcript text.
+  Triggers on: "process this transcript", "handle this transcript", "here is the transcript",
+  "turn this transcript into a note", "create a note for this meeting", pasting raw transcript text.
 ---
 
 # Process Transcript
@@ -23,13 +23,13 @@ Convert a raw meeting transcript into a structured note and save it to the corre
 ### Todo format for extracted action items
 
 ```
-- [ ] **{Account}** — {Action} _(extrait de la note du {YYYY-MM-DD})_
+- [ ] **{Account}** — {Action} _(extracted from the {YYYY-MM-DD} note)_
 ```
 
 - Urgency: 🔴 if the action has a deadline within 7 days or is marked as blocking — otherwise 🟡 Normal.
 - Insert at the TOP of the correct section.
 - If `todo.md` does not exist, create it with the standard structure (`# Todo / ## 🔴 Urgent / ## 🟡 Normal`).
-- After updating `todo.md`, confirm to the user: "X todo(s) ajouté(s) dans `todo.md`" — or "Aucun todo Pascal détecté" if none found.
+- After updating `todo.md`, confirm to the user: "X todo(s) added to `todo.md`" — or "No Pascal todo detected" if none found.
 
 ## Output Template
 
@@ -63,13 +63,13 @@ Convert a raw meeting transcript into a structured note and save it to the corre
 
 ## Edge Cases
 
-| Situation | Comportement |
+| Situation | Behavior |
 |---|---|
-| Account introuvable dans `account/` | Demander confirmation avant de créer le dossier |
-| Date absente du transcript | Demander explicitement avant de créer le fichier |
-| Plusieurs comptes mentionnés | Identifier le compte *client* (ignorer Starburst comme compte) |
-| Transcript Chorus avec résumé auto | Utiliser le résumé auto comme base Meeting Summary, enrichir avec le détail |
-| Fichier avec ce nom existe déjà | Avertir et demander confirmation avant d'écraser |
-| Transcript en anglais, compte français | Rédiger la note en français (cohérence avec les autres notes du compte) |
-| Aucun action item Pascal dans le transcript | Indiquer "Aucun todo Pascal détecté" — ne pas modifier `todo.md` |
-| Action item déjà présent dans `todo.md` | Sauter — ne pas dupliquer |
+| Account not found in `account/` | Ask for confirmation before creating the folder |
+| Date missing from the transcript | Ask explicitly before creating the file |
+| Several accounts mentioned | Identify the *customer* account (ignore Starburst as an account) |
+| Chorus transcript with auto-summary | Use the auto-summary as the base for Meeting Summary, enrich with the detail |
+| A file with this name already exists | Warn and ask for confirmation before overwriting |
+| Transcript in French (or any language other than English), French account | Write the note in English anyway — all notes are written in English |
+| No Pascal action item in the transcript | Say "No Pascal todo detected" — do not modify `todo.md` |
+| Action item already present in `todo.md` | Skip — do not duplicate |

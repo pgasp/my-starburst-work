@@ -2,8 +2,8 @@
 name: new-account
 description: >
   Create a new account folder with its client fiche. Triggers on: "new account",
-  "nouveau compte", "crée un dossier pour", "ajoute le compte", "onboard a new account",
-  "nouveau client", any request to set up a folder for a company not yet in account/.
+  "create a folder for", "add the account", "onboard a new account",
+  "new customer", any request to set up a folder for a company not yet in account/.
 ---
 
 # New Account
@@ -24,40 +24,40 @@ Create the account folder and its `<Client>.md` fiche.
 ```markdown
 # <Account Name>
 
-## Statut SFDC
+## SFDC Status
 
-| Champ | Valeur |
+| Field | Value |
 |---|---|
-| **Statut** | <pipeline stage, e.g. "🟡 Open Pipeline — S1 Discovery" ou "✅ Abonnement actif"> |
-| **Opportunité** | <opportunity name> |
+| **Status** | <pipeline stage, e.g. "🟡 Open Pipeline — S1 Discovery" or "✅ Active subscription"> |
+| **Opportunity** | <opportunity name> |
 | **ARR** | ~$X |
-| **Abonnement actif** | Oui / Non |
-| **Produit évalué** | <SEP / Galaxy / ...> |
-| **Renouvellement** | <date ou —> |
-| **AE** | <Prénom Nom> |
+| **Active subscription** | Yes / No |
+| **Product evaluated** | <SEP / Galaxy / ...> |
+| **Renewal** | <date or —> |
+| **AE** | <First Last> |
 | **SFDC** | [<Opportunity Name>](<sfdc url>) |
 
-## Contexte
+## Context
 
 - <Company profile — sector, size, architecture>
 - <Main use case / project>
 - <Key technical context or blockers>
 - <Competition if known>
 
-## Contacts clés
+## Key Contacts
 
-| Nom | Rôle | Notes |
+| Name | Role | Notes |
 |---|---|---|
-| <Name> | <Title / Company> | <email ou context> |
+| <Name> | <Title / Company> | <email or context> |
 | <AE Name> | AE Starburst | <email> |
 | Pascal Gasp | SA Starburst | — |
 ```
 
 ## Edge Cases
 
-| Situation | Comportement |
+| Situation | Behavior |
 |---|---|
-| Dossier déjà existant | Ne pas écraser — ouvrir la fiche existante et proposer une mise à jour |
-| Pas d'info SFDC disponible | Créer la fiche avec les champs connus, laisser les autres en `<à compléter>` |
-| Compte avec entités multiples (ex. BNPP/BCEF) | Créer un dossier parent + sous-dossiers pour les entités |
-| Nom du compte ambigu | Demander confirmation avant de créer |
+| Folder already exists | Do not overwrite — open the existing fiche and offer an update |
+| No SFDC info available | Create the fiche with the known fields, leave the others as `<to be completed>` |
+| Account with multiple entities (e.g. BNPP/BCEF) | Create a parent folder + subfolders for the entities |
+| Ambiguous account name | Ask for confirmation before creating |

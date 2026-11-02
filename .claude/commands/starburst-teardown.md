@@ -2,9 +2,9 @@
 name: starburst-teardown
 description: >
   Drop demo schemas from a Starburst cluster to clean up after a demo.
-  Triggers on: "nettoie le cluster", "supprime les données demo", "teardown starburst",
-  "clean up cluster", "drop schema", "efface les tables demo", "supprime le dataset",
-  "clean demo data", "vide le cluster".
+  Triggers on: "clean the cluster", "delete the demo data", "teardown starburst",
+  "clean up cluster", "drop schema", "erase the demo tables", "delete the dataset",
+  "clean demo data", "empty the cluster".
 ---
 
 # Starburst Teardown
@@ -21,7 +21,7 @@ Check the conversation context for a data script or data product YAML that was r
 If the schema(s) to drop are clear from context, proceed directly.
 If not, ask once:
 
-> "Quel catalog/schema dois-je supprimer ? (ex: `iceberg.pmsi_raw`)"
+> "Which catalog/schema should I drop? (e.g. `iceberg.pmsi_raw`)"
 
 ---
 
@@ -121,11 +121,11 @@ Before running, collect any missing params in a **single message**:
 
 | Param | Ask if missing |
 |---|---|
-| `--host` | "Hostname du cluster Starburst ?" |
-| `--user` | "Nom d'utilisateur ?" |
-| `--password` | "Mot de passe ?" |
-| `--catalog` | "Catalog ? (défaut : `iceberg`)" |
-| `--schema` | "Schema à supprimer ?" |
+| `--host` | "Starburst cluster hostname?" |
+| `--user` | "Username?" |
+| `--password` | "Password?" |
+| `--catalog` | "Catalog? (default: `iceberg`)" |
+| `--schema` | "Schema to drop?" |
 
 Once collected, run directly — the script prompts for confirmation (`yes`) before dropping.
 

@@ -3,8 +3,8 @@ name: account-plan
 description: >
   Generate a full account plan combining stakeholder & deal qualification, project vision, and
   Command of the Message framing — with a Starburst-branded PowerPoint presentation.
-  Triggers on: "crée un account plan", "génère un account plan", "account plan pour X",
-  "prépare le plan de compte", "fais un account plan pour", "build an account plan".
+  Triggers on: "create an account plan", "generate an account plan", "account plan for X",
+  "prepare the account plan", "make an account plan for", "build an account plan".
 ---
 
 # Account Plan Generator
@@ -99,7 +99,7 @@ If no ARR estimate is available, write "To qualify" — do not invent numbers.
 ## Step 4 — Project Vision
 
 Synthesize the technical delivery picture — separate from MEDDPICC qualification. This is
-the "où en est-on concrètement" section that grounds the account plan in reality.
+the "where do we actually stand" section that grounds the account plan in reality.
 
 ### 4a — Customer Journey Position
 Place the account on the Starburst maturity journey:
@@ -210,7 +210,7 @@ account/<Account>/YYYY-MM-DD - Account Plan.md
 Use this structure:
 ```markdown
 # Account Plan — <Account>
-_Généré le YYYY-MM-DD | AE: <AE> | SA: Pascal Gasp_
+_Generated on YYYY-MM-DD | AE: <AE> | SA: Pascal Gasp_
 
 ## Company Context
 <Strategic priorities from web research — with source URLs>
@@ -465,7 +465,7 @@ Report:
 | Account folder not found | Ask before creating |
 | No meeting notes in last 90 days | Use all available notes + flag staleness |
 | Glean returns no results | Proceed with vault + web; note gap |
-| Web research returns no strategy info | Mark Company Overview as "À compléter" |
+| Web research returns no strategy info | Mark Company Overview as "To be completed" |
 | python-pptx not installed | Run `pip3 install python-pptx` first |
 | PPTX placeholder index mismatch | Catch KeyError silently; skip that placeholder |
 | Economic Buyer not identified | Flag as ⚠️ gap — do not invent a name |

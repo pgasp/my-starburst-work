@@ -1,36 +1,36 @@
 ---
 name: homerun-report
 description: >
-  Produit un statut Homerun prêt à coller dans l'outil presales global — quelques
-  lignes en anglais, structurées en Report date / Current state / Risks / Next steps.
-  Triggers: "homerun", "homerun report", "homerun status", "fais-moi un homerun",
-  "statut homerun sur le POC X", "je dois remplir homerun".
+  Produces a Homerun status ready to paste into the global presales tool — a few
+  lines in English, structured as Report date / Current state / Risks / Next steps.
+  Triggers: "homerun", "homerun report", "homerun status", "do me a homerun",
+  "homerun status on POC X", "I need to fill in homerun".
 ---
 
 # Homerun Report
 
-Génère un statut Homerun court pour un compte ou un projet donné.
+Generates a short Homerun status for a given account or project.
 
-## Règles absolues
+## Absolute rules
 
-- **Toujours en anglais.** Le texte est copié tel quel dans l'outil presales global, qui est anglophone. Jamais de français, même si la demande et les notes sources sont en français.
-- **Ne jamais inventer.** Uniquement ce qui est présent dans les notes, documents ou messages fournis par Pascal. Si un chiffre, une date ou un nom est incertain, l'omettre — pas de valeur plausible inventée. Si une information structurante manque, la demander avant de produire le statut.
-- **Sortie dans le chat, pas dans un fichier** — sauf demande explicite de Pascal. C'est du copier-coller.
-- **Prose courte, pas de bullets.** Un paragraphe dense par section. Les bullets ne survivent pas au champ texte de l'outil.
+- **Always in English.** The text is copied as-is into the global presales tool, which is English-language. Never French, even if the request and the source notes are in French.
+- **Never invent.** Only what is present in the notes, documents or messages provided by Pascal. If a number, a date or a name is uncertain, omit it — no invented plausible value. If a key piece of information is missing, ask for it before producing the status.
+- **Output in the chat, not in a file** — unless Pascal explicitly asks. It is for copy-paste.
+- **Short prose, no bullets.** One dense paragraph per section. Bullets do not survive the tool's text field.
 
-## Étapes
+## Steps
 
-1. **Identifier le périmètre** — quel compte, quelle entité, quel projet/POC. Si ambigu, demander avant d'écrire.
-2. **Charger les sources** dans cet ordre :
-   - `account/<Client>/_context.md` si présent et < 7 jours
-   - sinon `account/<Client>/<Client>.md` + les notes de réunion des 30 derniers jours du périmètre concerné
-   - tout document ou mail fourni directement par Pascal dans la conversation (prioritaire sur les notes)
-   - un éventuel Homerun précédent sur le même sujet (`grep -ril homerun account/<Client>/`) — pour garder la continuité de narration et ne pas se contredire
-3. **Rédiger les quatre blocs** selon le template ci-dessous.
-4. **Afficher le résultat dans le chat**, prêt à coller.
-5. **Signaler séparément** (hors du bloc à coller) toute incertitude, contradiction entre sources, ou information manquante que Pascal devrait trancher.
+1. **Identify the scope** — which account, which entity, which project/POC. If ambiguous, ask before writing.
+2. **Load the sources** in this order:
+   - `account/<Client>/_context.md` if present and < 7 days old
+   - otherwise `account/<Client>/<Client>.md` + the meeting notes from the last 30 days for the relevant scope
+   - any document or email provided directly by Pascal in the conversation (takes priority over the notes)
+   - any previous Homerun on the same topic (`grep -ril homerun account/<Client>/`) — to keep narrative continuity and avoid contradicting it
+3. **Write the four blocks** following the template below.
+4. **Display the result in the chat**, ready to paste.
+5. **Flag separately** (outside the block to paste) any uncertainty, contradiction between sources, or missing information that Pascal should decide on.
 
-## Format de sortie
+## Output format
 
 ```
 **Report date: <Month DD, YYYY>**
@@ -54,22 +54,22 @@ milestone, in order of what matters most.>
 
 ## Style
 
-Appliquer la checklist anti-AI-tells (`.memory/feedback_ai_writing_tells.md`) :
+Apply the anti-AI-tells checklist (`.memory/feedback_ai_writing_tells.md`):
 
-- Pas de buzzwords : *leverage, seamless, delve, robust, comprehensive, key stakeholders, moving forward*
-- Pas de triades symétriques artificielles
-- Pas de phrases creuses ("this positions us well for future growth")
-- Préférer le concret : dates réelles, chiffres réels, noms réels
-- Le ton est celui d'un SA qui rapporte à son management, pas d'un communiqué
+- No buzzwords: *leverage, seamless, delve, robust, comprehensive, key stakeholders, moving forward*
+- No artificial symmetrical triads
+- No hollow sentences ("this positions us well for future growth")
+- Prefer the concrete: real dates, real numbers, real names
+- The tone is that of an SA reporting to their management, not a press release
 
 ## Edge Cases
 
-| Situation | Comportement |
+| Situation | Behavior |
 |---|---|
-| Périmètre ambigu (plusieurs POC / entités sur le compte) | Demander lequel avant d'écrire |
-| Aucune note récente sur le sujet | Le dire à Pascal et demander les éléments, ne pas produire un statut vide ou extrapolé |
-| Sources contradictoires (ex. deux orthographes d'un nom, deux chiffres) | Utiliser l'information la mieux sourcée, et signaler la contradiction à Pascal hors du bloc à coller |
-| Un Homerun précédent existe | S'appuyer dessus pour le fil narratif ; mentionner ce qui a changé depuis |
-| Pascal fournit son propre texte à intégrer | L'utiliser verbatim, ne pas reformuler |
-| Pascal demande explicitement de sauvegarder | `account/<Client>/YYYY-MM-DD - Homerun Update <Sujet>.md` |
-| Le statut couvre un risque de churn ou une mauvaise nouvelle | Ne pas l'adoucir — le management a besoin du signal brut |
+| Ambiguous scope (several POCs / entities on the account) | Ask which one before writing |
+| No recent note on the topic | Tell Pascal and ask for the details; do not produce an empty or extrapolated status |
+| Contradictory sources (e.g. two spellings of a name, two numbers) | Use the best-sourced information, and flag the contradiction to Pascal outside the block to paste |
+| A previous Homerun exists | Build on it for the narrative thread; mention what has changed since |
+| Pascal provides his own text to include | Use it verbatim, do not rephrase |
+| Pascal explicitly asks to save | `account/<Client>/YYYY-MM-DD - Homerun Update <Topic>.md` |
+| The status covers a churn risk or bad news | Do not soften it — management needs the raw signal |

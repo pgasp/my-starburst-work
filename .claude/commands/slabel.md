@@ -1,45 +1,45 @@
 ---
 name: slabel
 description: >
-  Attache un label personnalisé à une session (champ `name` dans .sessions/) et renomme l'onglet iTerm2.
-  Différent du /slabel natif Claude Code (status bar TUI) — /slabel gère le JSON + iTerm2.
-  Syntaxe : /slabel <label> (session courante) ou /slabel <session_id> <label> (session cible).
+  Attaches a custom label to a session (`name` field in .sessions/) and renames the iTerm2 tab.
+  Different from the native Claude Code /slabel (TUI status bar) — /slabel handles the JSON + iTerm2.
+  Syntax: /slabel <label> (current session) or /slabel <session_id> <label> (target session).
   Triggers: "/slabel", "label session", "session label", "tag session iTerm2"
 ---
 
-## Objectif
+## Goal
 
-Mettre à jour le champ `name` d'un fichier session dans `.sessions/`.
-- `/slabel <label>` → session courante
-- `/slabel <session_id> <label>` → session identifiée par son ID
+Update the `name` field of a session file in `.sessions/`.
+- `/slabel <label>` → current session
+- `/slabel <session_id> <label>` → session identified by its ID
 
-## Règles
+## Rules
 
-- Ne jamais toucher au champ `account` — il est géré exclusivement par `/account-switch`
-- Ne jamais toucher au champ `task` — il est mis à jour automatiquement par le hook `UserPromptSubmit`
-- Seul le champ `name` est modifié
+- Never touch the `account` field — it is managed exclusively by `/account-switch`
+- Never touch the `task` field — it is updated automatically by the `UserPromptSubmit` hook
+- Only the `name` field is modified
 
-## Étapes
+## Steps
 
-### 1. Parser les arguments
+### 1. Parse the arguments
 
-Extraire `<session_id>` et `<label>` depuis le message utilisateur :
-- 1 argument → session courante (`interactive` ou valeur de `CLAUDE_JOB_DIR`)
-- 2 arguments → premier = session_id cible, second = label
+Extract `<session_id>` and `<label>` from the user message:
+- 1 argument → current session (`interactive` or the value of `CLAUDE_JOB_DIR`)
+- 2 arguments → first = target session_id, second = label
 
-### 2. Localiser le fichier session
+### 2. Locate the session file
 
 ```
 /Users/pascal.gasp/Documents/Obsidian/Work/.sessions/<session_id>.json
 ```
 
-Si le fichier n'existe pas → afficher une erreur avec la liste des sessions disponibles.
+If the file does not exist → display an error with the list of available sessions.
 
-### 3. Mettre à jour le champ `name` et renommer l'onglet iTerm2
+### 3. Update the `name` field and rename the iTerm2 tab
 
-Exécuter en deux appels Bash séquentiels :
+Run in two sequential Bash calls:
 
-**3a. Mettre à jour le JSON :**
+**3a. Update the JSON:**
 ```bash
 python3 -c "
 import json, os
@@ -58,18 +58,18 @@ with open(path, 'w') as f:
 "
 ```
 
-**3b. Renommer l'onglet iTerm2 via osascript :**
+**3b. Rename the iTerm2 tab via osascript:**
 ```bash
 osascript -e 'tell application "iTerm2" to tell current session of current window to set name to "<label>"'
 ```
 
-Remplacer `<label>` par la valeur réelle dans les deux commandes.
+Replace `<label>` with the actual value in both commands.
 
-### 4. Confirmer
+### 4. Confirm
 
-Afficher une ligne de confirmation :
+Display a confirmation line:
 ```
-Session 'interactive' renommée → 'supervision'
+Session 'interactive' renamed → 'supervision'
 ```
 
-Ne pas afficher le tableau complet — l'utilisateur peut lancer `/sessions` s'il veut vérifier.
+Do not display the full table — the user can run `/sessions` if they want to check.

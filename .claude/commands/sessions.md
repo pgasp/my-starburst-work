@@ -1,29 +1,29 @@
 ---
 name: sessions
 description: >
-  Affiche toutes les sessions Claude Code actives (ce workspace + machine), en direct.
-  Triggers: "/sessions", "show sessions", "liste des sessions", "quelles sessions sont ouvertes",
-  "sessions actives", "what sessions are open", "où j'en suis sur mes autres sessions"
+  Displays all active Claude Code sessions (this workspace + machine), live.
+  Triggers: "/sessions", "show sessions", "list of sessions", "which sessions are open",
+  "active sessions", "what sessions are open", "where am I on my other sessions"
 ---
 
-## Objectif
+## Goal
 
-Donner une vue à jour de toutes les sessions Claude Code connues, en combinant :
-- le **registre local** `.sessions/` (compte, dernière tâche connue — peut être périmé ou pollué)
-- l'**état live** obtenu via `ListAgents` (source de vérité : qui est réellement joignable, idle/busy)
-- un **rafraîchissement demandé** aux sessions vivantes via `SendMessage`, pour obtenir leur statut réel au lieu de deviner depuis un timestamp.
+Give an up-to-date view of all known Claude Code sessions, by combining:
+- the **local registry** `.sessions/` (account, last known task — may be stale or polluted)
+- the **live state** obtained via `ListAgents` (source of truth: who is actually reachable, idle/busy)
+- a **refresh requested** from the live sessions via `SendMessage`, to get their real status instead of guessing from a timestamp.
 
-Le registre seul ne suffit pas : son champ `task` est écrit par un hook sur chaque prompt reçu, y compris un message cross-session — ce qui peut le polluer avec le texte brut du wrapper (`<cross-session-message from=...>`) au lieu d'une vraie description. `ListAgents`/`SendMessage` donnent l'état réel, indépendamment de ce bug.
+The registry alone is not enough: its `task` field is written by a hook on every prompt received, including a cross-session message — which can pollute it with the raw wrapper text (`<cross-session-message from=...>`) instead of a real description. `ListAgents`/`SendMessage` give the real state, regardless of this bug.
 
-## Étapes
+## Steps
 
-### 1. Interroger les sessions en direct
+### 1. Query the sessions live
 
-Appeler l'outil `ListAgents` (pas de paramètre). Il retourne, pour chaque session atteignable sur cette machine (et les sessions cloud/autre machine si connecté à Remote Control) : nom, statut (idle/busy/offline), ancienneté. C'est la source de vérité pour "est-ce que cette session est encore vivante" — ne pas se fier uniquement à la colonne `status`/`last_activity` du registre.
+Call the `ListAgents` tool (no parameter). It returns, for each reachable session on this machine (and cloud/other-machine sessions if connected to Remote Control): name, status (idle/busy/offline), age. It is the source of truth for "is this session still alive" — do not rely only on the registry's `status`/`last_activity` column.
 
-### 2. Lire le registre local pour l'enrichissement (compte, dernière tâche connue)
+### 2. Read the local registry for enrichment (account, last known task)
 
-Exécuter ce script via Bash :
+Run this script via Bash:
 
 ```bash
 python3 -c "
@@ -34,7 +34,7 @@ sessions_dir = '/Users/pascal.gasp/Documents/Obsidian/Work/.sessions'
 files = glob.glob(os.path.join(sessions_dir, '*.json'))
 
 if not files:
-    print('Aucune session enregistree.')
+    print('No session recorded.')
     exit()
 
 sessions = []
@@ -91,36 +91,36 @@ print()
 "
 ```
 
-### 3. Fusionner et afficher le tableau
+### 3. Merge and display the table
 
-Combiner les deux sources (par nom de session, sinon par correspondance approximative — les identifiants `session_id` du registre et les refs `ListAgents` ne sont pas le même format) :
+Combine the two sources (by session name, otherwise by approximate match — the registry's `session_id` identifiers and the `ListAgents` refs are not the same format):
 
-- **STATUS** vient de `ListAgents` (idle/busy/offline) quand la session y apparaît — c'est la valeur affichée, pas celle du registre.
-- **ACCOUNT** et **LAST TASK** viennent du registre `.sessions/` quand disponible, sinon `-`.
-- Une session listée par `ListAgents` mais absente du registre : l'ajouter quand même (ACCOUNT/TASK = `-`).
-- Une session du registre marquée `ended` (>4h d'inactivité) et absente de `ListAgents` : la garder telle quelle, elle est bien terminée.
-- Ne jamais reformater ou tronquer la table brute produite par le script Python (étape 2) autrement qu'en la présentant directement — mais la table finale affichée à l'utilisateur est la version fusionnée de cette étape, pas le brut de l'étape 2.
+- **STATUS** comes from `ListAgents` (idle/busy/offline) when the session appears there — that is the displayed value, not the registry's.
+- **ACCOUNT** and **LAST TASK** come from the `.sessions/` registry when available, otherwise `-`.
+- A session listed by `ListAgents` but absent from the registry: add it anyway (ACCOUNT/TASK = `-`).
+- A registry session marked `ended` (>4h of inactivity) and absent from `ListAgents`: keep it as-is, it really has ended.
+- Never reformat or truncate the raw table produced by the Python script (step 2) other than by presenting it directly — but the final table displayed to the user is the merged version from this step, not the raw output of step 2.
 
-### 4. Rafraîchir le statut des sessions vivantes
+### 4. Refresh the status of the live sessions
 
-Pour chaque session listée par `ListAgents` avec un statut `idle` ou `busy` (hors soi-même, qui n'apparaît pas dans la liste), envoyer via `SendMessage` un message court, par exemple :
+For each session listed by `ListAgents` with an `idle` or `busy` status (excluding yourself, which does not appear in the list), send a short message via `SendMessage`, for example:
 
-> "Donne-moi en une ligne ton compte/sujet en cours et ton statut (bloqué, en attente de X, terminé, rien en cours)."
+> "Give me in one line your current account/topic and your status (blocked, waiting for X, done, nothing in progress)."
 
-Envoyer ces demandes en parallèle (un seul message par session, pas de relance). Informer ensuite l'utilisateur, en clair, à qui la demande a été envoyée — les réponses arrivent de façon asynchrone (nouveaux tours de conversation) et ne peuvent pas être attendues dans cet appel : ne jamais fabriquer ou deviner leur contenu.
+Send these requests in parallel (a single message per session, no follow-up). Then tell the user, plainly, who the request was sent to — the replies arrive asynchronously (new conversation turns) and cannot be awaited in this call: never fabricate or guess their content.
 
-### 5. Restituer
+### 5. Report back
 
-- Afficher la table fusionnée (étape 3).
-- Lister les demandes de statut envoyées (étape 4) et préciser qu'elles arriveront en asynchrone.
+- Display the merged table (step 3).
+- List the status requests sent (step 4) and state that the replies will arrive asynchronously.
 
-## Cas particuliers
+## Special cases
 
-| Cas | Comportement |
+| Case | Behavior |
 |---|---|
-| `ListAgents` échoue ou ne retourne rien | Afficher uniquement le registre (étape 2 brute), avertir que le statut live n'a pas pu être vérifié — ne pas envoyer de `SendMessage` |
-| Session dans `ListAgents` absente du registre | L'inclure avec ACCOUNT/TASK = `-` |
-| Session du registre marquée `active`/`idle` mais absente de `ListAgents` | La marquer `offline`/injoignable dans la table fusionnée — le registre ment sur ce point |
-| `task` du registre commence par `<cross-session-message` | Ignorer cette valeur (bug connu du hook), afficher `-` à la place |
-| Session cloud / autre machine visible via `ListAgents` | L'inclure dans la table et dans les demandes de rafraîchissement comme une session locale |
-| Beaucoup de sessions vivantes (>5) | Envoyer quand même une demande à chacune, mais prévenir l'utilisateur que plusieurs réponses vont arriver successivement |
+| `ListAgents` fails or returns nothing | Display only the registry (raw step 2), warn that the live status could not be verified — do not send any `SendMessage` |
+| Session in `ListAgents` absent from the registry | Include it with ACCOUNT/TASK = `-` |
+| Registry session marked `active`/`idle` but absent from `ListAgents` | Mark it `offline`/unreachable in the merged table — the registry is wrong on this point |
+| Registry `task` starts with `<cross-session-message` | Ignore this value (known hook bug), display `-` instead |
+| Cloud / other-machine session visible via `ListAgents` | Include it in the table and in the refresh requests like a local session |
+| Many live sessions (>5) | Still send a request to each one, but warn the user that several replies will arrive one after another |

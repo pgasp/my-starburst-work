@@ -5,8 +5,8 @@ description: >
   Top-down approach: given a vertical, domain, or company, design raw tables,
   generate a Python data script, and load data into a Starburst cluster.
   Does NOT generate the Data Product YAML — use /starburst-data-product for that.
-  Triggers on: "génère un dataset pour", "crée les données pour", "prépare un dataset demo",
-  "dataset PMSI", "données synthétiques pour", "charge les données", "populate les tables",
+  Triggers on: "generate a dataset for", "create the data for", "prepare a demo dataset",
+  "PMSI dataset", "synthetic data for", "load the data", "populate the tables",
   "generate demo data", "create dataset for".
 ---
 
@@ -34,7 +34,7 @@ Every generated script is **fully standalone**. No external project required to 
 
 If the user has not provided a domain, vertical, or company, ask once:
 
-> "Pour quel domaine / secteur / entreprise dois-je générer les données ?"
+> "For which domain / industry / company should I generate the data?"
 
 Once clear, proceed directly to Step 2.
 
@@ -44,7 +44,7 @@ Once clear, proceed directly to Step 2.
 
 Reason about the domain and propose:
 - **2–4 fact tables** (transactions, events, measures)
-- **1–3 dimension/reference tables** (référentiels, lookup)
+- **1–3 dimension/reference tables** (reference data, lookup)
 - **All columns** per table: name, Trino type, business meaning
 - **Foreign key relationships**
 - **At least one anomaly pattern** (fraud signal, mismatch, outlier) to make AIDA queries interesting
@@ -52,22 +52,22 @@ Reason about the domain and propose:
 Present as a compact confirmation block:
 
 ```
-Domaine : <domain>
+Domain  : <domain>
 Prefix  : <PREFIX>
 
-| Table              | Type | Volume | Colonnes clés                              |
+| Table              | Type | Volume | Key columns                                |
 |--------------------|------|--------|--------------------------------------------|
 | dim_patients       | Dim  | 500    | patient_id VARCHAR, age INT, sexe VARCHAR  |
 | ref_ghm            | Ref  | 40     | code_ghm VARCHAR, tarif_ghs DOUBLE, ...    |
 | fact_sejours       | Fact | 2000   | sejour_id, patient_id FK, code_ghm FK, ... |
 | fact_actes_ccam    | Fact | 3000   | acte_id, sejour_id FK, code_acte VARCHAR   |
 
-Relations :
+Relationships:
 - fact_sejours.patient_id → dim_patients.patient_id
 - fact_sejours.code_ghm  → ref_ghm.code_ghm
 - fact_actes_ccam.sejour_id → fact_sejours.sejour_id
 
-Anomalies : readmission_30j flag (5%), duree_sejour > 60j (1%)
+Anomalies: readmission_30j flag (5%), duree_sejour > 60j (1%)
 ```
 
 **Wait for user confirmation.** Adjust on request, then re-confirm.
@@ -394,11 +394,11 @@ Before running, you need 5 values. Collect any that are missing:
 
 | Param | Ask if missing |
 |---|---|
-| `--host` | "Hostname du cluster Starburst ?" |
-| `--user` | "Nom d'utilisateur Starburst ?" |
-| `--password` | "Mot de passe ? (ne sera pas affiché dans les logs)" |
-| `--catalog` | "Nom du catalog cible ? (défaut : `iceberg`)" |
-| `--location` | "Chemin S3/GCS/ADLS pour le schema raw ? (ex: `s3://bucket/path/`)" |
+| `--host` | "Starburst cluster hostname?" |
+| `--user` | "Starburst username?" |
+| `--password` | "Password? (will not be shown in the logs)" |
+| `--catalog` | "Target catalog name? (default: `iceberg`)" |
+| `--location` | "S3/GCS/ADLS path for the raw schema? (e.g. `s3://bucket/path/`)" |
 
 `--schema` defaults to `<domain>_raw` — confirm or adjust.
 
@@ -420,8 +420,8 @@ python <path>/<domain>-data.py \
 **Never echo the password back** in any output or log summary.
 
 If the pipeline succeeds:
-> "✓ Tables chargées dans `<catalog>.<schema>`.
-> Prochaine étape : déployer `<dp-name>.yaml` sur le cluster."
+> "✓ Tables loaded into `<catalog>.<schema>`.
+> Next step: deploy `<dp-name>.yaml` to the cluster."
 
 If it fails, diagnose and fix.
 
@@ -429,23 +429,23 @@ If it fails, diagnose and fix.
 
 ## Domain-specific hints
 
-### Santé — PMSI / Hôpital
+### Healthcare — PMSI / Hospital
 GHM codes: `05K02Z`, `05M02Z`, `05K04Z`, `08C04Z`, `10M02Z`, `11K02Z`
 CIM-10: `I21.0`, `I63.9`, `J18.9`, `S72.0`, `K35.8`, `E11.9`, `C50.9`
-Pôles: `Cardiologie`, `Neurologie`, `Orthopédie`, `Oncologie`, `Urgences`, `Pédiatrie`
+Clinical departments (pôles): `Cardiologie`, `Neurologie`, `Orthopédie`, `Oncologie`, `Urgences`, `Pédiatrie`
 T2A tariff range: 800–12 000 €. Anomalies: `readmission_30j` (5%), `duree_sejour > 60j` (1%)
 
-### Finance — Banque Retail
+### Finance — Retail Banking
 Tables: `dim_client`, `dim_agence`, `fact_transactions`, `fact_credits`, `fact_incidents`
-Anomalies: transactions nocturnes (3%), dépassement découvert (8%), crédit sans revenu (2%)
+Anomalies: night-time transactions (3%), overdraft limit exceeded (8%), loan without income (2%)
 
-### Assurance
+### Insurance
 Tables: `dim_assure`, `dim_contrat`, `fact_sinistres`, `fact_primes`, `fact_expertises`
-Anomalies: sinistres répétés même assuré (5%), délai expertise > 90j (3%)
+Anomalies: repeated claims by the same policyholder (5%), assessment delay > 90 days (3%)
 
-### Logistique
+### Logistics
 Tables: `dim_entrepot`, `dim_transporteur`, `fact_commandes`, `fact_expeditions`, `fact_retours`
-Anomalies: livraison > délai contractuel (8%), retour sans motif (4%)
+Anomalies: delivery beyond contractual lead time (8%), return without reason (4%)
 
 ---
 

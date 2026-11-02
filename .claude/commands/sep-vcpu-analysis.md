@@ -1,44 +1,44 @@
 ---
 name: sep-vcpu-analysis
 description: >
-  Analyse la consommation vCPU d'un client SEP/Galaxy depuis un export CSV de télémétrie.
-  Compare vs contrat, identifie les dépassements, détecte les artefacts de restart,
-  et produit une projection stochastique (bootstrap / Monte Carlo) avec intervalles de confiance.
-  Triggers: "analyse la conso vCPU", "voici la consommation de", "analyse le fichier de conso",
-  "vCPU consumption", "télémétrie SEP", "SEP telemetry", "galaxy telemetry", "analyse vCPU",
-  "consommation vCPU de", "export Galaxy", "export SEP", "projection vCPU", "forecast vCPU".
+  Analyze the vCPU consumption of a SEP/Galaxy customer from a telemetry CSV export.
+  Compares against the contract, identifies overages, detects restart artifacts,
+  and produces a stochastic projection (bootstrap / Monte Carlo) with confidence intervals.
+  Triggers: "analyze the vCPU consumption", "here is the consumption of", "analyze the consumption file",
+  "vCPU consumption", "SEP telemetry", "galaxy telemetry", "vCPU analysis", "analyze vCPU",
+  "vCPU consumption of", "Galaxy export", "SEP export", "vCPU projection", "forecast vCPU".
 ---
 
-# SEP/Galaxy — Analyse Consommation vCPU
+# SEP/Galaxy — vCPU Consumption Analysis
 
-Analyse un export CSV de télémétrie SEP/Galaxy (daily granular aggregates) et produit
-un rapport par environnement, une comparaison vs contrat, et une synthèse commerciale.
+Analyzes a SEP/Galaxy telemetry CSV export (daily granular aggregates) and produces
+a per-environment report, a comparison against the contract, and a commercial summary.
 
 ---
 
 ## Phase 1 — Inputs
 
-Si non fournis, demander en un seul bloc :
+If not provided, ask in a single block:
 
-> "Pour analyser la consommation vCPU, dis-moi :
+> "To analyze vCPU consumption, tell me:
 >
-> - **Fichier CSV** : chemin vers l'export (`event - daily view of granular aggregates`)
-> - **Client** : nom du compte
-> - **Contrat vCPU** : total vCPU contractuels (optionnel)
-> - **Date de renouvellement** : (optionnel — pour contextualiser l'analyse)"
+> - **CSV file**: path to the export (`event - daily view of granular aggregates`)
+> - **Customer**: account name
+> - **vCPU contract**: total contracted vCPUs (optional)
+> - **Renewal date**: (optional — to put the analysis in context)"
 
-Inférence :
-- Client → inférable du contexte de la conversation
-- Contrat manquant → produire l'analyse sans section "vs contrat"
-- Renouvellement manquant → omettre la mention
+Inference:
+- Customer → can be inferred from the conversation context
+- Contract missing → produce the analysis without the "vs contract" section
+- Renewal missing → omit the mention
 
 ---
 
-## Phase 2 — Parser et calculer
+## Phase 2 — Parse and compute
 
 ### Parsing
 
-Fichier UTF-16, séparateur tabulation. Colonnes : `Day | Month | Node Environment | Selected Aggregation Values`
+UTF-16 file, tab separator. Columns: `Day | Month | Node Environment | Selected Aggregation Values`
 
 ```python
 from collections import defaultdict
@@ -63,80 +63,80 @@ def parse_sep_csv(path):
     return data
 ```
 
-### Métriques à calculer
+### Metrics to compute
 
-**Par environnement** (toute la période) : min, max, moyenne journalière, nb jours.
+**Per environment** (whole period): min, max, daily average, number of days.
 
-**Par mois** : nb jours, total vCPU-days (somme toutes envs), moy/j, max/j.
+**Per month**: number of days, total vCPU-days (sum of all envs), avg/day, max/day.
 
-**Total journalier** (somme toutes envs par jour) : min, max, moyenne.
+**Daily total** (sum of all envs per day): min, max, average.
 
-**Tendance** : comparer moyenne mensuelle du premier au dernier mois complet.
-- Δ > +5% → croissance
-- Δ entre -5% et +5% → stable
-- Δ < -5% → décroissance
+**Trend**: compare the monthly average of the first vs. the last complete month.
+- Δ > +5% → growth
+- Δ between -5% and +5% → stable
+- Δ < -5% → decline
 
-**Estimation vCPU-hours/mois** (si cluster 24/7) : `moy_journalière × 24 × nb_jours_mois`
+**Estimated vCPU-hours/month** (if cluster runs 24/7): `daily_avg × 24 × days_in_month`
 
-### Codes environnement
+### Environment codes
 
-| Code | Rôle |
+| Code | Role |
 |------|------|
 | `prd` | Production |
-| `rec` | Recette / Staging |
-| `int` | Intégration |
+| `rec` | Acceptance / Staging |
+| `int` | Integration |
 | `hpd` | Homologation / Preprod |
-| autre | Garder le code tel quel |
+| other | Keep the code as is |
 
 ---
 
-## Phase 3 — Analyse vs contrat
+## Phase 3 — Analysis vs contract
 
-> Sauter cette phase si le contrat n'est pas fourni.
+> Skip this phase if the contract is not provided.
 
 ```python
 over_days = {k: v for k, v in day_totals.items() if v > CONTRACT}
 ```
 
-Calculer :
-- Jours en dépassement : nombre et % du total
-- Dépassement max, moyen, cumulé (vCPU-days)
-- Jours du mois récurrents : compter sur combien de mois chaque jour_du_mois apparaît
+Compute:
+- Days over contract: count and % of total
+- Overage max, average, cumulative (vCPU-days)
+- Recurring days of the month: count in how many months each day_of_month appears
 
-### Détection artefact restart
+### Restart artifact detection
 
-**Seuil** : si un jour du mois apparaît en dépassement dans ≥ 80% des mois observés → classer comme **artefact restart**.
+**Threshold**: if a day of the month appears as an overage in ≥ 80% of the observed months → classify as a **restart artifact**.
 
-> **Note technique :** La télémétrie SEP/Galaxy comptabilise les nœuds actifs au snapshot polling (worker uptime, pas le workload réel). En rolling restart ou node replacement, anciens et nouveaux workers peuvent être simultanément visibles sur la fenêtre de mesure — créant un pic apparent non représentatif de la consommation utilisateur. (Source : Confluence "Single Source of Truth - Usage Metrics" + Galaxy Telemetry docs)
+> **Technical note:** SEP/Galaxy telemetry counts the nodes active at polling snapshot (worker uptime, not actual workload). During a rolling restart or node replacement, old and new workers can be visible simultaneously within the measurement window — creating an apparent spike that does not reflect user consumption. (Source: Confluence "Single Source of Truth - Usage Metrics" + Galaxy Telemetry docs)
 
-**Classification des dépassements :**
+**Overage classification:**
 
-| Pattern | Critère | Interprétation |
+| Pattern | Criterion | Interpretation |
 |---------|---------|----------------|
-| Artefact restart | Mêmes jours (≥80% des mois) | Maintenance planifiée — pas de consommation réelle |
-| Usage réel | Jours aléatoires | Croissance d'usage — signal d'expansion |
-| Mixte | Les deux | Restarts + usage croissant |
+| Restart artifact | Same days (≥80% of months) | Planned maintenance — no real consumption |
+| Real usage | Random days | Usage growth — expansion signal |
+| Mixed | Both | Restarts + growing usage |
 
 ---
 
-## Phase 4 — Projection stochastique
+## Phase 4 — Stochastic projection
 
-> Toujours exécuter cette phase. Horizon par défaut : **12 mois**. Ajuster si une date de renouvellement est fournie (projeter jusqu'à cette date).
+> Always run this phase. Default horizon: **12 months**. Adjust if a renewal date is provided (project up to that date).
 
-### Sélection automatique du modèle
+### Automatic model selection
 
-| Tendance détectée (Phase 2) | Modèle utilisé |
+| Trend detected (Phase 2) | Model used |
 |-----------------------------|----------------|
-| Stable (Δ ±5%) | **Bootstrap resampling** — resample depuis l'historique, sans hypothèse de tendance |
-| Croissance ou décroissance (Δ > ±5%) | **Monte Carlo avec tendance** — régression linéaire + bruit résiduel |
+| Stable (Δ ±5%) | **Bootstrap resampling** — resample from history, no trend assumption |
+| Growth or decline (Δ > ±5%) | **Monte Carlo with trend** — linear regression + residual noise |
 
-Les deux modèles produisent des intervalles de confiance P25 / P50 / P75 / P95.
+Both models produce P25 / P50 / P75 / P95 confidence intervals.
 
 ---
 
-### Modèle A — Bootstrap resampling (données stables)
+### Model A — Bootstrap resampling (stable data)
 
-Entrée : liste des moyennes journalières mensuelles (`monthly_avgs`).
+Input: list of monthly daily averages (`monthly_avgs`).
 
 ```python
 import random
@@ -156,16 +156,16 @@ def bootstrap_projection(monthly_avgs, months_ahead=12, n=10_000):
             'p50': vals[int(0.50 * n)],
             'p75': vals[int(0.75 * n)],
             'p95': vals[int(0.95 * n)],
-            'prob_exceed': None,  # calculé séparément si contrat fourni
+            'prob_exceed': None,  # computed separately if contract provided
         })
     return projections, results
 ```
 
-**Principe :** à chaque mois simulé, on tire aléatoirement un mois historique. Sur 10 000 simulations, la distribution des valeurs converge vers les percentiles observés. Adapté quand il n'y a pas de tendance claire.
+**Principle:** for each simulated month, a historical month is drawn at random. Over 10,000 simulations, the distribution of values converges to the observed percentiles. Suited when there is no clear trend.
 
 ---
 
-### Modèle B — Monte Carlo avec tendance (données en croissance/décroissance)
+### Model B — Monte Carlo with trend (growing/declining data)
 
 ```python
 def monte_carlo_trend(monthly_avgs, months_ahead=12, n=10_000):
@@ -198,11 +198,11 @@ def monte_carlo_trend(monthly_avgs, months_ahead=12, n=10_000):
     return projections, results
 ```
 
-**Principe :** régression linéaire sur les moyennes mensuelles → tendance estimée. Bruit = résidus rééchantillonnés (bootstrap des erreurs). Capture la trajectoire sans supposer une distribution normale.
+**Principle:** linear regression on the monthly averages → estimated trend. Noise = resampled residuals (bootstrap of errors). Captures the trajectory without assuming a normal distribution.
 
 ---
 
-### Probabilité de dépassement contrat (si contrat fourni)
+### Probability of exceeding the contract (if contract provided)
 
 ```python
 def prob_exceed(raw_results, contract, n=10_000):
@@ -210,128 +210,128 @@ def prob_exceed(raw_results, contract, n=10_000):
             for month_vals in raw_results]
 ```
 
-Pour chaque mois projeté : P(consommation > contrat).
+For each projected month: P(consumption > contract).
 
-**Seuil d'alerte :** P(dépassement) ≥ 50% → ⚠️ risque élevé.
+**Alert threshold:** P(overage) ≥ 50% → ⚠️ high risk.
 
-### "Mois avant saturation" (si contrat fourni)
+### "Months before saturation" (if contract provided)
 
-Premier mois où P50 ≥ contrat → horizon de saturation attendu.
-Si P95 ≥ contrat avant P50 → préciser "risque conservateur à M+X".
+First month where P50 ≥ contract → expected saturation horizon.
+If P95 ≥ contract before P50 → state "conservative risk at M+X".
 
 ---
 
-### Output projection
+### Projection output
 
 ```
-PROJECTION STOCHASTIQUE (<modèle: Bootstrap | Monte Carlo>)
+STOCHASTIC PROJECTION (<model: Bootstrap | Monte Carlo>)
 ─────────────────────────────────────────────────────────────
-Horizon : <N> mois  |  Simulations : 10 000  |  Base : <N> mois historiques
+Horizon: <N> months  |  Simulations: 10,000  |  Base: <N> historical months
 
-Mois    P25     P50     P75     P95     P(>contrat)
+Month   P25     P50     P75     P95     P(>contract)
 +1      ...     ...     ...     ...     ...%
 +3      ...     ...     ...     ...     ...%
 +6      ...     ...     ...     ...     ...%
 +12     ...     ...     ...     ...     ...%
-[si renouvellement fourni] → +<N> mois (date renouvellement) : P50=..., P(>contrat)=...%
+[if renewal provided] → +<N> months (renewal date): P50=..., P(>contract)=...%
 
-Saturation contrat (<N> vCPU) :
-  P50 dépasse contrat à : M+<N>  (ou "non atteint sur l'horizon")
-  P95 dépasse contrat à : M+<N>  (ou "non atteint sur l'horizon")
+Contract saturation (<N> vCPU):
+  P50 exceeds contract at: M+<N>  (or "not reached within the horizon")
+  P95 exceeds contract at: M+<N>  (or "not reached within the horizon")
 
-Recommandation :
-  <action basée sur la probabilité de dépassement à l'horizon de renouvellement>
+Recommendation:
+  <action based on the probability of overage at the renewal horizon>
 ```
 
-**Table de recommandation par probabilité de dépassement au renouvellement :**
+**Recommendation table by probability of overage at renewal:**
 
-| P(dépassement) | Recommandation |
+| P(overage) | Recommendation |
 |----------------|----------------|
-| < 10% | Contrat confortable — renouveler à l'identique |
-| 10–40% | Surveiller — proposer option d'extension à la hausse |
-| 40–70% | Risque élevé — engager la conversation d'upsell maintenant |
-| > 70% | Saturation quasi-certaine — ajuster le contrat avant renouvellement |
+| < 10% | Comfortable contract — renew as is |
+| 10–40% | Monitor — offer an upward extension option |
+| 40–70% | High risk — start the upsell conversation now |
+| > 70% | Near-certain saturation — adjust the contract before renewal |
 
 ---
 
-## Phase 5 — Output et sauvegarde
+## Phase 5 — Output and save
 
-### Format de sortie
+### Output format
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-SEP vCPU ANALYSIS — <CLIENT>
-Période : <mois début> → <mois fin>  (<N> jours)
+SEP vCPU ANALYSIS — <CUSTOMER>
+Period: <start month> → <end month>  (<N> days)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-PAR ENVIRONNEMENT
+PER ENVIRONMENT
 ─────────────────────────────────────────────────
-Env    Rôle            Min/j  Max/j  Moy/j
+Env    Role            Min/d  Max/d  Avg/d
 prd    Production       ...    ...    ...
-int    Intégration      ...    ...    ...
+int    Integration      ...    ...    ...
 hpd    Homologation     ...    ...    ...
-rec    Recette          ...    ...    ...
+rec    Acceptance       ...    ...    ...
 ─────────────────────────────────────────────────
 Total                   ...    ...    ...
 
-MENSUEL
+MONTHLY
 ─────────────────────────────────────────────────
-Mois          Jours  vCPU-days  Moy/j  Max/j
+Month         Days   vCPU-days  Avg/d  Max/d
 ...            ...     ...       ...    ...
 ─────────────────────────────────────────────────
-Tendance : <stable / +X% / -X%>
-vCPU-hours estimés (24/7) : ~<N>/mois
+Trend: <stable / +X% / -X%>
+Estimated vCPU-hours (24/7): ~<N>/month
 
-VS CONTRAT (<N> vCPU)            ← omettre si absent
+VS CONTRACT (<N> vCPU)            ← omit if absent
 ─────────────────────────────────────────────────
-Utilisation steady-state : <N> vCPU (<N>%)
-Jours en dépassement     : <N>/<total> (<N>%)
-Dépassement max          : +<N> vCPU (<total> total)
-Pattern                  : <artefact restart | usage réel | mixte>
-Jours récurrents         : <liste si restart>
+Steady-state usage       : <N> vCPU (<N>%)
+Days over contract       : <N>/<total> (<N>%)
+Max overage              : +<N> vCPU (<total> total)
+Pattern                  : <restart artifact | real usage | mixed>
+Recurring days           : <list if restart>
 
-SYNTHÈSE COMMERCIALE
+COMMERCIAL SUMMARY
 ─────────────────────────────────────────────────
-Profil   : <voir table ci-dessous>
-Signal   : <1-2 phrases>
-Action   : <next step recommandé>
+Profile  : <see table below>
+Signal   : <1-2 sentences>
+Action   : <recommended next step>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-### Profils commerciaux
+### Commercial profiles
 
-| Profil | Critère | Signal | Action recommandée |
+| Profile | Criterion | Signal | Recommended action |
 |--------|---------|--------|--------------------|
-| **Saturé** | Moy ≥ 95% contrat, stable | Base figée, peu de marge | Chercher nouveaux cas d'usage — opportunité expansion |
-| **Croissance** | Moy augmente > +5%/mois | Usage en expansion | Anticiper renouvellement, proposer upsell |
-| **Sous-utilisé** | Moy < 70% contrat | Risque churn | Renforcer l'engagement, ROI review |
-| **Dépassement usage** | Pics aléatoires > contrat | Croissance non planifiée | Proposer ajustement contrat |
-| **Dépassement restart** | Pics récurrents fixes | Artefact technique | Rassurer — pas d'impact facturation réel |
+| **Saturated** | Avg ≥ 95% of contract, stable | Fixed base, little headroom | Look for new use cases — expansion opportunity |
+| **Growth** | Avg increases > +5%/month | Expanding usage | Anticipate renewal, propose upsell |
+| **Under-utilized** | Avg < 70% of contract | Churn risk | Strengthen engagement, ROI review |
+| **Usage overage** | Random spikes > contract | Unplanned growth | Propose a contract adjustment |
+| **Restart overage** | Fixed recurring spikes | Technical artifact | Reassure — no real billing impact |
 
-### Sauvegarde
+### Save
 
-`account/<Client>/YYYY-MM-DD - Analyse Consommation vCPU.md`
+`account/<Client>/YYYY-MM-DD - vCPU Consumption Analysis.md`
 
-Confirmer :
+Confirm:
 ```
-✅ account/<Client>/YYYY-MM-DD - Analyse Consommation vCPU.md
-   Période      : <mois début> → <mois fin> (<N> jours)
-   Environnements : <liste>
-   Moy/j        : <N> vCPU  [<N>% du contrat <N> vCPU]
-   Tendance     : <stable / +X% / -X%>
-   Profil       : <Saturé / Croissance / Sous-utilisé / ...>
+✅ account/<Client>/YYYY-MM-DD - vCPU Consumption Analysis.md
+   Period       : <start month> → <end month> (<N> days)
+   Environments : <list>
+   Avg/d        : <N> vCPU  [<N>% of the <N> vCPU contract]
+   Trend        : <stable / +X% / -X%>
+   Profile      : <Saturated / Growth / Under-utilized / ...>
 ```
 
 ---
 
 ## Edge cases
 
-| Situation | Comportement |
+| Situation | Behavior |
 |-----------|-------------|
-| Encodage non UTF-16 | Tenter UTF-8, puis latin-1 — signaler si tous échouent |
-| Contrat non fourni | Omettre Phase 3 + bloc "VS CONTRAT" |
-| Données < 2 mois complets | Avertir : projection non fiable — trop peu de points pour bootstrap/MC |
-| Données < 1 mois complet | Avertir : tendance non significative |
-| Cluster statique (valeur constante) | Mentionner explicitement : pas d'autoscaling |
-| Plusieurs contrats (prd séparé du non-prod) | Demander la répartition avant d'analyser |
-| Dossier account inexistant | Demander confirmation avant création |
+| Non-UTF-16 encoding | Try UTF-8, then latin-1 — report if all fail |
+| Contract not provided | Omit Phase 3 + the "VS CONTRACT" block |
+| Data < 2 complete months | Warn: projection unreliable — too few points for bootstrap/MC |
+| Data < 1 complete month | Warn: trend not significant |
+| Static cluster (constant value) | State explicitly: no autoscaling |
+| Several contracts (prd separate from non-prod) | Ask for the split before analyzing |
+| Account folder does not exist | Ask for confirmation before creating it |

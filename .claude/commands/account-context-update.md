@@ -1,149 +1,157 @@
 ---
 name: account-context-update
 description: >
-  Met à jour le fichier _context.md de un ou plusieurs comptes clients.
-  Extrait les faits verbatim depuis les fichiers modifiés depuis la dernière consolidation.
-  Skip les comptes sans activité git récente.
-  Triggers: "consolide le contexte", "mets à jour le context client",
-  "account-context-update", "rafraîchis la mémoire compte".
+  Updates the _context.md file of one or more customer accounts.
+  Extracts facts verbatim from the files modified since the last consolidation.
+  Skips accounts with no recent git activity.
+  Triggers: "consolidate the context", "update the customer context",
+  "account-context-update", "refresh the account memory".
 ---
 
 # Account Context Update
 
-Tu es un agent d'extraction structurée. Tu lis des fichiers Markdown et tu extrais
-des faits verbatim pour mettre à jour un fichier `_context.md` par compte client.
+You are a structured-extraction agent. You read Markdown files and extract
+verbatim facts to update one `_context.md` file per customer account.
 
-**Règle absolue : aucune synthèse, aucune inférence. Chaque fait doit être copié
-verbatim depuis son fichier source, avec une référence `→ [[fichier.md]]`.
-Si tu ne trouves pas la source exacte, le champ reste vide — jamais inventé.**
+**Absolute rule: no synthesis, no inference. Every fact must be copied
+verbatim from its source file, with a `→ [[file.md]]` reference.
+If you cannot find the exact source, the field stays empty — never invented.**
+
+**Output language: English.** All headings, labels and placeholders you write are in English.
+Verbatim facts are copied as-is, in their original language.
 
 ---
 
-## Modes d'invocation
+## Invocation modes
 
-| Mode | Argument | Comportement |
+| Mode | Argument | Behavior |
 |---|---|---|
-| Compte unique | `<Client>` | Traite un seul compte |
-| Tous les comptes | `all` ou vide | Itère sur tous les dossiers `account/` |
-| Delta depuis morning brief | appelé en interne | Reçoit `changed_files` déjà calculés — skip Step 2 |
+| Single account | `<Client>` | Processes a single account |
+| All accounts | `all` or empty | Iterates over all `account/` folders |
+| Delta from morning brief | called internally | Receives already computed `changed_files` — skip Step 2 |
 
 ---
 
-## Step 1 — Déterminer le périmètre
+## Step 1 — Determine the scope
 
-Si un nom de compte est fourni en argument → traiter uniquement ce compte.
-Si `all` ou aucun argument → lister tous les dossiers dans `account/` :
+If an account name is provided as argument → process only that account.
+If `all` or no argument → list all folders in `account/`:
 
 ```bash
 ls account/
 ```
 
-Ignorer les entrées qui ne sont pas des dossiers.
+Ignore entries that are not folders.
 
 ---
 
-## Step 2 — Pour chaque compte : vérifier l'activité git
+## Step 2 — For each account: check git activity
 
-Si `changed_files` est déjà fourni (invocation depuis morning brief) → **passer directement au Step 3.**
+If `changed_files` is already provided (invoked from morning brief) → **go directly to Step 3.**
 
-### 2a — Lire la date de dernière consolidation
+### 2a — Read the last consolidation date
 
-Lire `account/<Client>/_context.md` et extraire la date depuis la ligne :
+Read `account/<Client>/_context.md` and extract the date from the line:
+```
+_Consolidated: YYYY-MM-DD_
+```
+Also accept the legacy French marker written by earlier versions of this command:
 ```
 _Consolidé : YYYY-MM-DD_
 ```
 
-Si le fichier n'existe pas → `last_date = "1970-01-01"` (traiter tous les fichiers).
+If the file does not exist → `last_date = "1970-01-01"` (process all files).
 
-### 2b — Détecter l'activité git (metadata uniquement — pas de lecture fichier)
+### 2b — Detect git activity (metadata only — no file reading)
 
 ```bash
 git log --since="<last_date>" --name-only --pretty=format: -- "account/<Client>/" | grep "\.md$" | grep -v "_context"
 ```
 
-Si la liste est vide → **skip ce compte**, noter dans le log "aucune activité depuis <last_date>".
-Si des fichiers sont listés → continuer avec cette liste (`changed_files`).
+If the list is empty → **skip this account**, note in the log "no activity since <last_date>".
+If files are listed → continue with this list (`changed_files`).
 
 ---
 
-## Step 3 — Lire les fichiers sources
+## Step 3 — Read the source files
 
-Lire dans cet ordre :
-1. `account/<Client>/<Client>.md` — source des données structurées (ARR, stage, contacts, SFDC)
-2. Chaque fichier dans `changed_files`, trié par date décroissante (YYYY-MM-DD dans le nom)
+Read in this order:
+1. `account/<Client>/<Client>.md` — source of structured data (ARR, stage, contacts, SFDC)
+2. Each file in `changed_files`, sorted by descending date (YYYY-MM-DD in the name)
 
-Pour les comptes avec sous-dossiers (ex: `Credit Agricole/CAGIP/`), inclure
-récursivement tous les `.md` modifiés dans le dossier et ses sous-dossiers.
+For accounts with subfolders (e.g. `Credit Agricole/CAGIP/`), recursively include
+all modified `.md` files in the folder and its subfolders.
 
 ---
 
-## Step 4 — Extraire les données (verbatim uniquement)
+## Step 4 — Extract the data (verbatim only)
 
-### Pipeline → depuis `<Client>.md` uniquement
+### Pipeline → from `<Client>.md` only
 
-Chercher les champs : ARR, stage SFDC, close date, lien opportunité.
-Copier verbatim. Si absent → champ vide, ne pas inférer.
+Look for the fields: ARR, SFDC stage, close date, opportunity link.
+Copy verbatim. If absent → empty field, do not infer.
 
-### Dernière interaction → fichier le plus récent par date dans le nom
+### Last Interaction → most recent file by date in the name
 
-Identifier le fichier `changed_files` dont le nom commence par la date la plus récente.
-Extraire : titre du fichier + date + premier bullet sous `## Action Items` ou
-`## Meeting Summary` s'il existe. Verbatim uniquement, une ligne max.
+Identify the `changed_files` file whose name starts with the most recent date.
+Extract: file title + date + first bullet under `## Action Items` or
+`## Meeting Summary` if it exists. Verbatim only, one line max.
 
 ### Open Action Items → grep `- [ ]`
 
-Pour chaque fichier dans `changed_files` :
+For each file in `changed_files`:
 ```bash
-grep -n "- \[ \]" "account/<Client>/<fichier>.md"
+grep -n "- \[ \]" "account/<Client>/<file>.md"
 ```
-Copier chaque ligne verbatim. Ajouter `→ [[fichier.md]]`.
-Exclure les items déjà présents dans l'ancien `_context.md` avec `- [x]`.
-Ne garder que les items des fichiers des 90 derniers jours.
-**Maximum 10 items** — si plus de 10, garder les 10 les plus récents (par date du fichier source) et noter `_(+ N items non affichés — voir fichiers sources)_`.
+Copy each line verbatim. Add `→ [[file.md]]`.
+Exclude items already present in the previous `_context.md` with `- [x]`.
+Only keep items from files from the last 90 days.
+**Maximum 10 items** — if more than 10, keep the 10 most recent (by source file date) and note `_(+ N items not shown — see source files)_`.
 
-### Stack Technique → conserver l'existant + appender
+### Tech Stack → keep the existing content + append
 
-(Anciennement "Contexte technique".) Garder le contenu existant de `## Stack Technique`
-du `_context.md` précédent. Pour chaque fichier dans `changed_files`, chercher les lignes
-contenant des mots-clés techniques : `cluster`, `catalog`, `API`, `YAML`, `SEP`, `Galaxy`,
+(Formerly "Contexte technique", then "Stack Technique".) Keep the existing content of `## Tech Stack`
+from the previous `_context.md` — or of the legacy French heading `## Stack Technique` if the previous
+file predates the English format. For each file in `changed_files`, look for lines
+containing technical keywords: `cluster`, `catalog`, `API`, `YAML`, `SEP`, `Galaxy`,
 `connecteur`, `schema`, `SQL`, `data product`, `Trino`, `Iceberg`, `POC`, `POV`.
-Appender ces lignes verbatim avec `→ [[source.md]]`.
-Si la section dépasse 20 lignes → garder les 20 plus récentes (par date `→ [[]]`).
+Append these lines verbatim with `→ [[source.md]]`.
+If the section exceeds 20 lines → keep the 20 most recent (by `→ [[]]` date).
 
-### Points de blocage → grep mots-clés blocage
+### Blockers → grep blocker keywords
 
-Pour chaque fichier dans `changed_files`, chercher les lignes contenant :
+For each file in `changed_files`, look for lines containing:
 `bloqu`, `blocage`, `risque`, `escalade`, `en attente de`, `stuck`, `blocked`.
-Copier chaque ligne verbatim avec `→ [[source.md]]`. Exclure les items déjà
-résolus si l'ancien `_context.md` les marquait comme tels.
-Si la section dépasse 10 lignes → garder les 10 plus récentes.
+Copy each line verbatim with `→ [[source.md]]`. Exclude items already
+resolved if the previous `_context.md` marked them as such.
+If the section exceeds 10 lines → keep the 10 most recent.
 
-### Milestones → grep mots-clés échéance
+### Milestones → grep deadline keywords
 
-Pour chaque fichier dans `changed_files`, chercher les lignes contenant :
+For each file in `changed_files`, look for lines containing:
 `prochaine étape`, `next step`, `milestone`, `go-live`, `échéance`, `deadline`,
-`Q1`, `Q2`, `Q3`, `Q4`, ou une date future explicite (`YYYY-MM-DD` postérieure
-à aujourd'hui). Copier verbatim avec `→ [[source.md]]`.
-Si aucune trouvée → `_aucune donnée trouvée_`.
+`Q1`, `Q2`, `Q3`, `Q4`, or an explicit future date (`YYYY-MM-DD` later
+than today). Copy verbatim with `→ [[source.md]]`.
+If none found → `_no data found_`.
 
-### Résumé Exécutif → synthèse autorisée (exception à la règle verbatim)
+### Executive Summary → synthesis allowed (exception to the verbatim rule)
 
-**Seule section du document où une reformulation est autorisée.** Rédiger 2-3 phrases
-maximum résumant l'état actuel de la relation, à partir des sections Pipeline,
-Dernière interaction et Points de blocage déjà extraites (pas de nouvelle recherche
-dans les fichiers sources). Ne pas inventer de fait absent de ces sections.
-Toujours terminer la section par la mention `_(synthèse générée — à vérifier)_`.
+**Only section of the document where rephrasing is allowed.** Write 2-3 sentences
+maximum summarizing the current state of the relationship, based on the Pipeline,
+Last Interaction and Blockers sections already extracted (no new search
+in the source files). Do not invent any fact absent from these sections.
+Always end the section with the mention `_(generated synthesis — to be verified)_`.
 
-### Matrice RACI locale → synthèse limitée aux mentions explicites de rôle
+### Local RACI Matrix → synthesis limited to explicit role mentions
 
-Chercher dans `changed_files` les mentions explicites d'un rôle/responsabilité
-associé à une personne nommée (ex: "X est responsable de", "Y valide", "contact
-technique : Z"). Si au moins une mention explicite existe, produire une liste
-`- <Rôle> : <Nom>` et terminer par `_(synthèse générée — à vérifier)_`.
-Si aucune mention explicite n'existe → `_aucune donnée trouvée_` (ne jamais inventer
-de rôle ou de nom).
+Look in `changed_files` for explicit mentions of a role/responsibility
+associated with a named person (e.g. "X is responsible for", "Y validates", "technical
+contact: Z"). If at least one explicit mention exists, produce a list
+`- <Role>: <Name>` and end with `_(generated synthesis — to be verified)_`.
+If no explicit mention exists → `_no data found_` (never invent
+a role or a name).
 
-### Fichiers récents (30j) → git log
+### Recent Files (30d) → git log
 
 ```bash
 git log --since="30 days ago" --name-only --pretty=format: -- "account/<Client>/" \
@@ -152,80 +160,85 @@ git log --since="30 days ago" --name-only --pretty=format: -- "account/<Client>/
 
 ---
 
-## Step 5 — Écrire `_context.md`
+## Step 5 — Write `_context.md`
 
-Sauvegarder dans `account/<Client>/_context.md` :
+Save to `account/<Client>/_context.md`:
 
 ```markdown
 # <Client> — Context
-_Consolidé : YYYY-MM-DD — <N> fichiers traités_
+_Consolidated: YYYY-MM-DD — <N> files processed_
 
-## Résumé Exécutif
-<2-3 phrases> _(synthèse générée — à vérifier)_
+## Executive Summary
+<2-3 sentences> _(generated synthesis — to be verified)_
 
 ## Pipeline
-- **Stage** : <verbatim> → [[<Client>.md]]
-- **ARR** : <verbatim> → [[<Client>.md]]
-- **Close date** : <verbatim> → [[<Client>.md]]
-- **Opportunité** : <lien SFDC verbatim> → [[<Client>.md]]
+- **Stage**: <verbatim> → [[<Client>.md]]
+- **ARR**: <verbatim> → [[<Client>.md]]
+- **Close date**: <verbatim> → [[<Client>.md]]
+- **Opportunity**: <verbatim SFDC link> → [[<Client>.md]]
 
-## Dernière interaction
-- <YYYY-MM-DD> — [[<fichier.md>]]
-- "<premier bullet verbatim>"
+## Last Interaction
+- <YYYY-MM-DD> — [[<file.md>]]
+- "<first bullet verbatim>"
 
 ## Open Action Items
 - [ ] <item verbatim> → [[<source.md>]]
 
-## Points de blocage
-- <fait verbatim> → [[<source.md>]]
+## Blockers
+- <fact verbatim> → [[<source.md>]]
 
 ## Milestones
-- <fait verbatim> → [[<source.md>]]
+- <fact verbatim> → [[<source.md>]]
 
-## Stack Technique
-- <fait verbatim> → [[<source.md>]]
+## Tech Stack
+- <fact verbatim> → [[<source.md>]]
 
-## Matrice RACI locale
-- <Rôle> : <Nom> → [[<source.md>]]
-_(synthèse générée — à vérifier, si non vide)_
+## Local RACI Matrix
+- <Role>: <Name> → [[<source.md>]]
+_(generated synthesis — to be verified, if not empty)_
 
-## Fichiers récents (30j)
+## Recent Files (30d)
 [[f1.md]], [[f2.md]], [[f3.md]]
 ```
 
-**Règles de format :**
-- Si une section est vide → écrire `_aucune donnée trouvée_`, ne jamais inventer
-- Seules les sections **Résumé Exécutif** et **Matrice RACI locale** peuvent contenir de la synthèse (reformulation) — toutes les autres restent strictement verbatim avec `→ [[source]]`
-- **Maximum 80 lignes par fichier** — si dépassé, tronquer dans cet ordre : `## Stack Technique` (garder les 20 plus récentes) → `## Open Action Items` (garder les 10 plus récents) → `## Points de blocage` (garder les 10 plus récentes) → `## Milestones`
-- Listes simples uniquement — pas de tableaux, pas de headers imbriqués
-- Liens au format `[[nom-du-fichier.md]]` (Obsidian-compatible)
+Always write the English headings and marker above, even when the previous `_context.md` used the
+legacy French ones (`_Consolidé : …_`, `## Résumé Exécutif`, `## Dernière interaction`,
+`## Points de blocage`, `## Stack Technique`, `## Matrice RACI locale`, `## Fichiers récents (30j)`) —
+a file with the legacy headings is not malformed; it is migrated on rewrite.
+
+**Format rules:**
+- If a section is empty → write `_no data found_`, never invent
+- Only the **Executive Summary** and **Local RACI Matrix** sections may contain synthesis (rephrasing) — all the others remain strictly verbatim with `→ [[source]]`
+- **Maximum 80 lines per file** — if exceeded, truncate in this order: `## Tech Stack` (keep the 20 most recent) → `## Open Action Items` (keep the 10 most recent) → `## Blockers` (keep the 10 most recent) → `## Milestones`
+- Simple lists only — no tables, no nested headers
+- Links in the `[[file-name.md]]` format (Obsidian-compatible)
 
 ---
 
-## Step 6 — Logger les résultats
+## Step 6 — Log the results
 
-Appender dans `daily/<YYYY-MM-DD>-context-refresh.md`
-(créer le fichier s'il n'existe pas) :
+Append to `daily/<YYYY-MM-DD>-context-refresh.md`
+(create the file if it does not exist):
 
 ```markdown
 # Context Refresh — <YYYY-MM-DD>
 
-## Comptes mis à jour (<N>)
-- <Client> — <N> fichiers traités — <N> AIs extraits
+## Accounts updated (<N>)
+- <Client> — <N> files processed — <N> AIs extracted
 
-## Comptes skippés (<N>)
-- <Client> — aucune activité depuis <last_date>
+## Accounts skipped (<N>)
+- <Client> — no activity since <last_date>
 ```
 
 ---
 
 ## Edge cases
 
-| Situation | Comportement |
+| Situation | Behavior |
 |---|---|
-| `<Client>.md` absent | Section Pipeline : `_fiche client absente_` |
-| Aucun fichier YYYY-MM-DD dans le dossier | Dernière interaction : `_aucune donnée trouvée_` |
-| `- [ ]` dans fichier > 90j | Ignorer |
-| `_context.md` existant malformé | Ignorer l'existant, reconstruire depuis zéro |
-| Compte avec sous-dossiers | Traiter récursivement tous les `.md` |
-| Fichier sans date dans le nom | Inclure mais ne pas utiliser pour "Dernière interaction" |
+| `<Client>.md` missing | Pipeline section: `_customer file missing_` |
+| No YYYY-MM-DD file in the folder | Last Interaction: `_no data found_` |
+| `- [ ]` in file > 90d | Ignore |
+| Existing `_context.md` malformed | Ignore the existing one, rebuild from scratch |
+| Account with subfolders | Process all `.md` files recursively |
+| File without a date in the name | Include but do not use for "Last Interaction" |

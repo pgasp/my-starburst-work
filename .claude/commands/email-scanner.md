@@ -3,7 +3,7 @@ name: email-scanner
 description: >
   Scan Gmail for unanswered customer emails and add them to todo.md.
   Triggered automatically each morning before the brief, or manually with
-  "scan mes emails", "vérifie mes emails clients", "emails sans réponse".
+  "scan my emails", "check my customer emails", "unanswered emails".
 ---
 
 # Email Scanner
@@ -18,12 +18,12 @@ fiches or meeting notes.
 
 Run these two searches **in parallel**:
 
-**A — Inbox externe, 3–7 jours sans réponse (normal)**
+**A — External inbox, 3–7 days without reply (normal)**
 ```
 is:inbox -from:starburstdata.com newer_than:7d older_than:3d
 ```
 
-**B — Inbox externe, >7 jours sans réponse (urgent)**
+**B — External inbox, >7 days without reply (urgent)**
 ```
 is:inbox -from:starburstdata.com older_than:7d newer_than:30d
 ```
@@ -68,7 +68,7 @@ For each kept thread, infer the account from the sender domain or subject:
 | `@adp.com` | ADP |
 | `pole-emploi.fr`, `francetravail` | France Travail |
 | `@uniko` | Uniko |
-| Unknown external domain | Général |
+| Unknown external domain | General |
 
 ---
 
@@ -82,8 +82,8 @@ For each unhandled thread, append an item to the correct section of
 
 Item format:
 ```
-- [ ] **{Account}** — Répondre à {Sender Name} _(ajouté {YYYY-MM-DD})_
-  > Sujet : "{Subject}" — sans réponse depuis {N} jours
+- [ ] **{Account}** — Reply to {Sender Name} _(added {YYYY-MM-DD})_
+  > Subject: "{Subject}" — unanswered for {N} days
 ```
 
 Insert at the **top** of the relevant section (most recent first).
@@ -97,7 +97,7 @@ Output a short summary:
 - Number of items added to todo.md (with account and subject)
 - Number skipped (already in todo or already replied)
 
-If nothing new was found: "Aucun email client en attente de réponse."
+If nothing new was found: "No customer email awaiting a reply."
 
 ---
 

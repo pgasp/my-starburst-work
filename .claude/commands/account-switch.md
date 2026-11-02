@@ -1,24 +1,24 @@
 ---
 name: account-switch
 description: >
-  Activer le contexte d'un compte client : charge _context.md, renomme l'onglet terminal,
-  et change la couleur iTerm2 par vertical.
-  Triggers: "switch account", "change de compte", "active le compte", "bascule sur [client]",
-  "contexte [client]", "switch to [client]", "je travaille sur [client]"
+  Activate a customer account's context: loads _context.md, renames the terminal tab,
+  and changes the iTerm2 color by vertical.
+  Triggers: "switch account", "change account", "activate the account", "switch over to [client]",
+  "context [client]", "switch to [client]", "I'm working on [client]"
 ---
 
-## Objectif
+## Goal
 
-Charger le contexte d'un compte client, renommer la session terminal, et changer la couleur
-de l'onglet iTerm2 pour identifier visuellement le compte actif.
+Load a customer account's context, rename the terminal session, and change the color
+of the iTerm2 tab to visually identify the active account.
 
-## Étapes
+## Steps
 
-### 1. Identifier le compte
+### 1. Identify the account
 
-Extraire le nom du compte depuis la demande. Mapper aux dossiers dans `account/` :
+Extract the account name from the request. Map it to the folders in `account/`:
 
-| Alias reconnus | Dossier |
+| Recognized aliases | Folder |
 |---|---|
 | BNPP, BNP | account/BNPP/ |
 | CA, Crédit Agricole, Credit Agricole, CAGIP, CACIB | account/Credit Agricole/ |
@@ -39,61 +39,61 @@ Extraire le nom du compte depuis la demande. Mapper aux dossiers dans `account/`
 | Telefonica | account/Telefonica/ |
 | Thales | account/Thales/ |
 | Uniko | account/Uniko/ |
-| MGEN, Harmonie | account/MGEN/ ou account/Harmonie Mutuelle/ |
+| MGEN, Harmonie | account/MGEN/ or account/Harmonie Mutuelle/ |
 | Partner | account/Partner/ |
 
-Si le compte n'est pas reconnu, lister `account/` et demander confirmation.
+If the account is not recognized, list `account/` and ask for confirmation.
 
-### 2. Définir la couleur par vertical
+### 2. Define the color by vertical
 
-| Vertical | Comptes | R | G | B | Label couleur |
+| Vertical | Accounts | R | G | B | Color label |
 |---|---|---|---|---|---|
-| **FSI — Banking** | BNPP, SG, LBP, IMSA | 30 | 80 | 200 | Bleu |
-| **FSI — Assurance / Mutuelle** | MGEN, Harmonie, Uniko | 0 | 130 | 180 | Cyan |
-| **FSI — Crédit Agricole** | Credit Agricole | 0 | 110 | 60 | Vert CA |
-| **Gov** | France Travail, CNAM, CNSA, CNAV, CdC | 30 | 140 | 90 | Vert Gov |
-| **Health** | CHU Toulouse, INCA, Unicancer | 140 | 40 | 160 | Violet |
-| **Retail / Transports** | ADP, Geodis, SNCF, Carrefour, Thales | 200 | 100 | 20 | Orange |
-| **Partner / Autre** | Partner, Telefonica | 80 | 80 | 80 | Gris |
+| **FSI — Banking** | BNPP, SG, LBP, IMSA | 30 | 80 | 200 | Blue |
+| **FSI — Insurance / Mutual** | MGEN, Harmonie, Uniko | 0 | 130 | 180 | Cyan |
+| **FSI — Crédit Agricole** | Credit Agricole | 0 | 110 | 60 | CA Green |
+| **Gov** | France Travail, CNAM, CNSA, CNAV, CdC | 30 | 140 | 90 | Gov Green |
+| **Health** | CHU Toulouse, INCA, Unicancer | 140 | 40 | 160 | Purple |
+| **Retail / Transportation** | ADP, Geodis, SNCF, Carrefour, Thales | 200 | 100 | 20 | Orange |
+| **Partner / Other** | Partner, Telefonica | 80 | 80 | 80 | Gray |
 
-### 3. Appliquer les changements terminal
+### 3. Apply the terminal changes
 
-Exécuter en un seul appel Bash avec les valeurs R, G, B du compte :
+Run in a single Bash call with the account's R, G, B values:
 
 ```bash
-# Titre onglet terminal (universel)
+# Terminal tab title (universal)
 printf "\033]0;[CLIENT_NAME] — Pascal SE\007"
 
-# Couleur onglet iTerm2 (macOS uniquement)
+# iTerm2 tab color (macOS only)
 printf "\033]6;1;bg;red;brightness;R\007\033]6;1;bg;green;brightness;G\007\033]6;1;bg;blue;brightness;B\007"
 ```
 
-Remplacer `CLIENT_NAME`, `R`, `G`, `B` par les valeurs du compte.
+Replace `CLIENT_NAME`, `R`, `G`, `B` with the account's values.
 
-### 4. Charger le contexte
+### 4. Load the context
 
-Lire dans cet ordre :
-1. `account/<Client>/_context.md` si existant (< 7 jours) → extraire les champs clés
-2. Sinon → `account/<Client>/<Client>.md`
+Read in this order:
+1. `account/<Client>/_context.md` if it exists (< 7 days) → extract the key fields
+2. Otherwise → `account/<Client>/<Client>.md`
 
-### 5. Afficher le bandeau compte actif
+### 5. Display the active account banner
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
- COMPTE ACTIF : [CLIENT_NAME]
- Vertical     : [FSI / Gov / Health / ...]
- Statut       : [extrait _context.md]
- ARR          : [si disponible]
- Prochaine étape : [si disponible]
+ ACTIVE ACCOUNT : [CLIENT_NAME]
+ Vertical       : [FSI / Gov / Health / ...]
+ Status         : [extracted from _context.md]
+ ARR            : [if available]
+ Next step      : [if available]
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-**Règle absolue** : ne jamais inventer de contenu. Utiliser uniquement ce qui est dans les fichiers lus.
-Si un champ est absent du contexte, afficher `—`.
+**Absolute rule**: never invent content. Use only what is in the files read.
+If a field is absent from the context, display `—`.
 
-### 6. Enregistrer dans le registre de sessions
+### 6. Record in the session registry
 
-Exécuter ce bloc Bash en remplaçant `[CLIENT_NAME]` par le nom exact du compte résolu à l'étape 1 :
+Run this Bash block, replacing `[CLIENT_NAME]` with the exact account name resolved in step 1:
 
 ```bash
 python3 -c "
@@ -112,12 +112,12 @@ with open(f, 'w') as fp:
 " 2>/dev/null || true
 ```
 
-### 7. Afficher la commande de renommage session
+### 7. Display the session rename command
 
-Terminer TOUJOURS par ce bloc, sur une ligne seule, prête à copier :
+ALWAYS end with this block, on a line of its own, ready to copy:
 
 ```
-▶ Pour renommer la session : /rename [CLIENT_NAME] — Pascal SE
+▶ To rename the session: /rename [CLIENT_NAME] — Pascal SE
 ```
 
-Remplacer `[CLIENT_NAME]` par le nom exact du compte (ex: `BNPP`, `France Travail`, `Credit Agricole`).
+Replace `[CLIENT_NAME]` with the exact account name (e.g. `BNPP`, `France Travail`, `Credit Agricole`).

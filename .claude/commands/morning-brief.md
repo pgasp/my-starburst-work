@@ -2,8 +2,8 @@
 name: morning-brief
 description: >
   Create the daily morning brief for today. Triggers on: "morning brief",
-  "brief du matin", "fais mon brief", "daily brief", "brief de la journée",
-  "qu'est-ce que j'ai aujourd'hui".
+  "brief me", "do my brief", "daily brief", "today's brief",
+  "what do I have today".
 ---
 
 # Morning Brief
@@ -14,22 +14,22 @@ Generate today's daily brief and save it to `daily/YYYY-MM-DD-brief.md`.
 
 1. Fetch today's Google Calendar events (`mcp__claude_ai_Google_Calendar__list_events`, full day, `Europe/Paris` timezone, `orderBy: startTime`). Run in parallel with step 2.
 2. Read `todo.md` at the vault root to surface urgent and this-week tasks.
-3. Pour chaque compte client avec un meeting aujourd'hui, appliquer cette logique de contexte :
+3. For each customer account with a meeting today, apply this context logic:
 
-   **a. Lire la date de dernière consolidation**
-   Lire `account/<Client>/_context.md` et extraire `_Consolidé : YYYY-MM-DD_`.
-   Si le fichier n'existe pas → `last_date = "1970-01-01"`.
+   **a. Read the last consolidation date**
+   Read `account/<Client>/_context.md` and extract `_Consolidated: YYYY-MM-DD_` (also accept the legacy French marker `_Consolidé : YYYY-MM-DD_`).
+   If the file does not exist → `last_date = "1970-01-01"`.
 
-   **b. Détecter l'activité git depuis cette date (opération metadata, pas de lecture fichier)**
+   **b. Detect git activity since that date (metadata operation, no file reading)**
    ```bash
    git log --since="<last_date>" --name-only --pretty=format: -- "account/<Client>/" \
      | grep "\.md$" | grep -v "_context"
    ```
 
-   **c. Décision selon le résultat :**
-   - **Delta vide + `_context.md` existe** → lire `_context.md` directement (pas de consolidation)
-   - **Delta non vide + `_context.md` existe** → lire uniquement les fichiers du delta + mettre à jour `_context.md` + lire `_context.md`
-   - **`_context.md` absent** → lire `<Client>.md` + notes des 5 derniers jours (fallback classique)
+   **c. Decision based on the result:**
+   - **Empty delta + `_context.md` exists** → read `_context.md` directly (no consolidation)
+   - **Non-empty delta + `_context.md` exists** → read only the delta files + update `_context.md` + read `_context.md`
+   - **`_context.md` missing** → read `<Client>.md` + notes from the last 5 days (classic fallback)
 
 4. Create `daily/YYYY-MM-DD-brief.md` using the template below.
 
@@ -40,9 +40,9 @@ Generate today's daily brief and save it to `daily/YYYY-MM-DD-brief.md`.
 
 ## Today's Agenda
 
-| Heure | Réunion | Compte |
+| Time | Meeting | Account |
 |---|---|---|
-| HH:MM–HH:MM | <Meeting title> | <Account or Interne> |
+| HH:MM–HH:MM | <Meeting title> | <Account or Internal> |
 
 > ⚠️ <Any OOO / focus blocks worth noting>
 
@@ -57,9 +57,9 @@ Generate today's daily brief and save it to `daily/YYYY-MM-DD-brief.md`.
 
 ---
 
-## Action Items ouverts
+## Open Action Items
 
-### 🔴 Priorité max
+### 🔴 Top priority
 - [ ] **<Owner>** — <action> **<deadline if any>**
 
 ### <Account>
@@ -67,12 +67,12 @@ Generate today's daily brief and save it to `daily/YYYY-MM-DD-brief.md`.
 
 ---
 
-## Todo personnelle
+## Personal Todo
 
 ### 🔴 Urgent
 - [ ] <item from todo.md>
 
-### 🗓️ Cette semaine
+### 🗓️ This week
 - [ ] <item from todo.md>
 
 ---
@@ -84,12 +84,12 @@ Generate today's daily brief and save it to `daily/YYYY-MM-DD-brief.md`.
 
 ## Edge Cases
 
-| Situation | Comportement |
+| Situation | Behavior |
 |---|---|
-| Aucune réunion client aujourd'hui | Remplir Agenda avec réunions internes uniquement, AI/Promo Focus orienté préparation ou prospection |
-| Note de la veille introuvable | Signaler les accounts sans action items récupérables |
-| Plusieurs events dupliqués (même créneau, même participants) | Dédupliquer — ne garder qu'un seul event dans le tableau |
-| OOO ou Focus Time dans le calendrier | Mentionner en note sous le tableau Agenda |
-| Brief déjà existant pour aujourd'hui | Overwrite sans demander confirmation |
-| `todo.md` vide ou inexistant | Omettre la section "Todo personnelle" du brief |
-| `_context.md` absent pour un compte avec meeting | Fallback sur `<Client>.md` + notes 5j — ne pas bloquer |
+| No customer meeting today | Fill Agenda with internal meetings only, AI/Promo Focus oriented towards preparation or prospecting |
+| Previous day's note not found | Flag the accounts with no retrievable action items |
+| Several duplicated events (same slot, same attendees) | Deduplicate — keep only one event in the table |
+| OOO or Focus Time in the calendar | Mention as a note under the Agenda table |
+| Brief already exists for today | Overwrite without asking for confirmation |
+| `todo.md` empty or missing | Omit the "Personal Todo" section from the brief |
+| `_context.md` missing for an account with a meeting | Fall back to `<Client>.md` + 5-day notes — do not block |

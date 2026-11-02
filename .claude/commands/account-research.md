@@ -2,9 +2,9 @@
 name: account-research
 description: >
   Research an account using internal data (Glean, Chorus, SFDC) and local notes.
-  Triggers on: "research [account]", "prépare-moi un brief sur", "donne-moi le contexte sur",
-  "what do we know about [account]", "intel sur", "brief sur [account]",
-  "qui est [account]", "contexte [account]".
+  Triggers on: "research [account]", "prepare me a brief on", "give me the context on",
+  "what do we know about [account]", "intel on", "brief on [account]",
+  "who is [account]", "context [account]".
 ---
 
 # Account Research
@@ -41,61 +41,61 @@ Combine all sources into a research brief and save it to `account/<Account>/<YYY
 
 ```markdown
 # Research Brief — <Account>
-_Généré le : YYYY-MM-DD_
+_Generated on: YYYY-MM-DD_
 
-## Synthèse rapide
-[2–3 phrases : où en est le compte, opportunité ou risque principal, prochaine action recommandée]
+## Quick Summary
+[2–3 sentences: where the account stands, main opportunity or risk, recommended next action]
 
-## Statut SFDC
-| Champ | Valeur |
+## SFDC Status
+| Field | Value |
 |---|---|
-| **Statut** | ✅/🟡/🔴 |
-| **ARR** | $X ou — |
-| **Renouvellement** | MMM YYYY ou — |
-| **Produit évalué** | SEP / Galaxy / — |
-| **Dernière réunion** | YYYY-MM-DD |
-| **AE** | Prénom Nom |
+| **Status** | ✅/🟡/🔴 |
+| **ARR** | $X or — |
+| **Renewal** | MMM YYYY or — |
+| **Product evaluated** | SEP / Galaxy / — |
+| **Last meeting** | YYYY-MM-DD |
+| **AE** | First Last |
 
-## Contacts clés
-| Nom | Rôle | Notes |
+## Key Contacts
+| Name | Role | Notes |
 |---|---|---|
-| Nom | Titre | ex. sponsor technique principal |
+| Name | Title | e.g. main technical sponsor |
 
-## Ce qu'on sait (interne)
-### Appels récents (Chorus)
-- [Date] — [Point clé du résumé d'appel]
+## What We Know (internal)
+### Recent Calls (Chorus)
+- [Date] — [Key point from the call summary]
 
-### Activité CRM (SFDC via Glean)
-- [Tâche ou activité loggée]
+### CRM Activity (SFDC via Glean)
+- [Logged task or activity]
 
-### Actions ouvertes
-- [ ] [Responsable] — [Action]
+### Open Actions
+- [ ] [Owner] — [Action]
 
-## Intel externe (Web)
-### Signaux marché
-- [Signal et pertinence pour le pitch Starburst]
+## External Intel (Web)
+### Market Signals
+- [Signal and relevance for the Starburst pitch]
 
-### Recrutement
-- [Postes ouverts pertinents]
+### Hiring
+- [Relevant open positions]
 
-## Signaux de qualification
-| Signal | Statut |
+## Qualification Signals
+| Signal | Status |
 |---|---|
-| Budget identifié | ✅ / ❓ / ❌ |
-| Champion technique | ✅ / ❓ / ❌ |
-| Cas d'usage défini | ✅ / ❓ / ❌ |
+| Budget identified | ✅ / ❓ / ❌ |
+| Technical champion | ✅ / ❓ / ❌ |
+| Use case defined | ✅ / ❓ / ❌ |
 | Timeline | ✅ / ❓ / ❌ |
-| Compétition | [Noms ou inconnu] |
+| Competition | [Names or unknown] |
 
-## Prochaine action recommandée
-**Action :** [Prochaine étape concrète]
-**Avec :** [Personne]
-**Accroche :** [Angle d'entrée]
+## Recommended Next Action
+**Action:** [Concrete next step]
+**With:** [Person]
+**Hook:** [Entry angle]
 
 ## Sources
-- Fiche locale + notes de réunion
-- Glean : [requêtes utilisées]
-- Web : [si applicable]
+- Local fiche + meeting notes
+- Glean: [queries used]
+- Web: [if applicable]
 ```
 
 ## Rules
@@ -103,4 +103,4 @@ _Généré le : YYYY-MM-DD_
 - If Glean returns nothing for an account, say so explicitly rather than skipping the section.
 - If no account folder exists, say so and offer to run `/new-account` first.
 - Web search is optional — skip for public sector accounts with minimal web presence (CNAM, CNSA, France Travail) unless the user explicitly asks for it.
-- After writing the brief, confirm in chat: "Brief sauvegardé → `account/<Account>/YYYY-MM-DD - Research Brief.md`" and show the Synthèse rapide inline.
+- After writing the brief, confirm in chat: "Brief saved → `account/<Account>/YYYY-MM-DD - Research Brief.md`" and show the Quick Summary inline.
