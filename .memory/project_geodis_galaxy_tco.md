@@ -1,12 +1,14 @@
 ---
 name: project-geodis-galaxy-tco
-description: "Geodis — Move to Galaxy TCO + révision contrat vCPU (An 2+3) en cours — proposition Christophe 31 juillet"
+description: "[CLOS — compte transféré à Philippe Boukaka] Geodis — Move to Galaxy TCO + révision contrat vCPU (An 2+3) en cours — proposition Christophe 31 juillet"
 metadata: 
   node_type: memory
   type: project
   originSessionId: 13b42c46-0030-424c-acfd-832c6c6294be
   modified: 2026-07-31T00:00:00.000Z
 ---
+
+> **Clos** — Compte Geodis transféré le 2026-11-01 à Philippe Boukaka (SA). Ne plus traiter comme projet en cours de Pascal ; contenu conservé pour la passation.
 
 Compte Geodis — deux sujets actifs en parallèle : révision contrat vCPU (urgent) + motion Galaxy (long terme).
 

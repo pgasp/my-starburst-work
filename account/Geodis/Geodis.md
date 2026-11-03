@@ -1,5 +1,8 @@
 # Geodis
 
+> [!warning] Compte transféré
+> Compte repris par **Philippe Boukaka** (Solution Architect) — transféré le 2026-11-01. Pascal ne suit plus ce compte ; note conservée pour historique.
+
 ## Contrat Starburst
 
 | Champ | Valeur |
@@ -32,4 +35,5 @@
 |---|---|
 | Hicham GUELAI | Contact principal (hicham.guelai.ext@geodis.com) |
 | Thierry Salmon-Legagneur | AE Starburst |
-| Pascal Gasp | SA Starburst |
+| Philippe Boukaka | SA Starburst (depuis le transfert, voir bandeau) |
+| Pascal Gasp | Ex-SA Starburst (compte transféré) |

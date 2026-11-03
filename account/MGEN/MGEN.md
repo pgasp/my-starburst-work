@@ -1,5 +1,8 @@
 # MGEN
 
+> [!warning] Compte transféré
+> Compte repris par **Philippe Boukaka** (Solution Architect) — KT livré le 2026-07-07 (voir [[KT - Account Transfer MGEN]]). Pascal ne suit plus ce compte ; note conservée pour historique.
+
 ## Statut SFDC
 
 | Champ | Valeur |

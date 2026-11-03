@@ -17,7 +17,7 @@ _Behaviour rules live in `.context-portfolio/08-preferences-and-constraints.md` 
 - [CNAM CoeurDATA — Démo BIAC deux profils](project_cnam_coeurdata_biac_demo.md) — Déployée sur pga ; étendue 2026-09-07 en 4 schémas erasme1-4 (demande Kader Kassed)
 - [CNAM Matis — Sizing atelier 2026-09-02](project_cnam_matis_sizing.md) — Concurrence réelle 50-60 (pas 300-600), sources Oracle+S3 mixte, DR non tranché
 - [France Travail — Sizing 2026-07-22](project_france_travail_sizing.md) — T-shirt L, 15 workers prod, 736 vCPUs licensed, Warp Speed BI (11 NVMe) ; hot data TBC ; artifact HTML publié
-- [Geodis — Move to Galaxy TCO](project_geodis_galaxy_tco.md) — TCO révisé : on-prem $2,387K vs Galaxy $2,034K (+$353K Galaxy) ; PPTX Delio Amato généré
+- [Geodis — Move to Galaxy TCO](project_geodis_galaxy_tco.md) — **CLOS, compte transféré à Philippe Boukaka** — TCO révisé : on-prem $2,387K vs Galaxy $2,034K (+$353K Galaxy) ; PPTX Delio Amato généré
 - [Wrapper JDBC SAS — Millennium PI-1668](project_sas_jdbc_wrapper.md) — Tâche pour Victor Coustenoble (pas un compte Pascal) ; repo pgasp/sas-jdbc-wrapper-starburst v0.1.0, tracer only
 - [Mesh agents starburst-sa-agents](project_starburst_sa_agents.md) — Pilote le lab EKS fr-ai-workshop/SEP/plugin Passeport depuis ~/git/starburst-sa-agents ; ancien repo 2025-starburts-pov archivé 2026-10-02 ; rotation secrets en attente
 

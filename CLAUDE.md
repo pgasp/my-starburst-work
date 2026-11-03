@@ -14,7 +14,7 @@ Deep context on Pascal lives in `.context-portfolio/`. Read these files when the
 |---|---|
 | `01-identity.md` | Who Pascal is — role, region, vertical specialization |
 | `02-role-and-responsibilities.md` | Responsibilities, time allocation, engagement patterns, call prep, tools |
-| `04-team-and-relationships.md` | AEs (Thierry, Christophe, Vanessa, Vincent), manager Korbi, peers |
+| `04-team-and-relationships.md` | AEs (Thierry, Christophe, Vincent — Vanessa left), manager Korbi, peers (incl. Philippe Boukaka) |
 | `06-communication-style.md` | Bilingual FR/EN, audience-tailored framing (C-level vs technical) |
 | `07-goals-and-priorities.md` | Revenue targets, account prioritization, what he's NOT investing in |
 | `08-preferences-and-constraints.md` | **Rules for Claude** (no invention, anti-AI-tells, language, commits, Slack, signature) — imported below |
@@ -82,6 +82,8 @@ Doctrine/                         # Derived summary of rules for injecting into 
 ```
 
 The `account/` folder currently contains: ADP, BNPP, CCF, CHU Toulouse, CNAM, CNAV, CNSA, Caisse des Dépôts, Carrefour Brazil, Credit Agricole, France Travail, Geodis, Harmonie Mutuelle, IMSA, INCA, La Banque Postale, MGEN, Partner, SG, SNCF C&T, Telefonica, Thales, Unicancer, Uniko.
+
+**Transferred accounts (no longer Pascal's):** CCF, Geodis, MGEN → Philippe Boukaka (SA). Their folders are kept for history; do not include them in Pascal's portfolio, briefs or action items.
 
 ### Account context files (`_context.md`)
 

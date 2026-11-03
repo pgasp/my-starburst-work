@@ -24,7 +24,7 @@
 
 ## Weekly Rhythm
 No fixed weekly template; the shape of each week follows customer and prospect cadence rather than internal rituals.
-- Bi-weekly customer calls across 16 active customers
+- Bi-weekly customer calls across active customers
 - Daily calls with sales — ongoing deal support and strategy
 - Weekly 1:1 with Korbi (Director SA), covering opportunity progress, PoC pipeline, and technical wins
 
@@ -39,7 +39,7 @@ Account executives run qualification calls first and share their notes with Pasc
 Pascal aligns with central IT on strategy; the AE then gives the BDR a mission to chase business units (cold outreach, contacts from central IT, or LinkedIn). Pascal engages once those BU contacts are warm and qualified — the outreach itself isn't his role.
 
 ## Account Segmentation
-Enterprise accounts go to Thierry and Christophe, Mid-Market to Vanessa and Vincent (see Team & Relationships for detail). Pascal supports all four as the SA across both segments.
+Enterprise accounts go to Thierry and Christophe, Mid-Market to Vincent (Vanessa has left Starburst; see Team & Relationships for detail). Pascal supports all three as the SA across both segments.
 
 ## Reporting
 Reports to Korbi (Director SA). Weekly 1:1s cover opportunities in progress, especially PoC-planned deals. From Korbi, Pascal needs support on escalations and PoC validation.
@@ -48,7 +48,7 @@ Reports to Korbi (Director SA). Weekly 1:1s cover opportunities in progress, esp
 Google Slides for customer presentations, ZoomInfo as the meeting-recording repository, Salesforce for opportunity tracking and reporting, Obsidian for notes (structure: see vault `CLAUDE.md`).
 
 ## Customer Load
-16 active customers, an open prospect pipeline, a mix of recurring bi-weekly touchpoints and ad-hoc prospect work.
+Active customers (CCF, Geodis and MGEN transferred to Philippe Boukaka), an open prospect pipeline, a mix of recurring bi-weekly touchpoints and ad-hoc prospect work.
 
 ## Key Activities
 - Customer presentations, tailored to technical or executive audiences

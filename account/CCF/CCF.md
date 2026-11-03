@@ -1,5 +1,8 @@
 # CCF Holding
 
+> [!warning] Compte transféré
+> Compte repris par **Philippe Boukaka** (Solution Architect) — transféré le 2026-11-01. Pascal ne suit plus ce compte ; note conservée pour historique.
+
 ## Statut SFDC
 
 | Champ | Valeur |
