@@ -66,11 +66,26 @@ If the file does not exist → `last_date = "1970-01-01"` (process all files).
 ### 2b — Detect git activity (metadata only — no file reading)
 
 ```bash
-git log --since="<last_date>" --name-only --pretty=format: -- "account/<Client>/" | grep "\.md$" | grep -v "_context"
+git -c core.quotepath=false log --since="<last_date>" --name-only --pretty=format: -- "account/<Client>/" \
+  | grep "\.md$" | grep -v "_context" | grep -v "/archive/" | sort -u
 ```
 
-If the list is empty → **skip this account**, note in the log "aucune activité depuis <last_date>".
-If files are listed → continue with this list (`changed_files`).
+`core.quotepath=false` is mandatory: without it git quotes accented file names (`Souveraineté`, `évolution`) and
+`grep "\.md$"` silently drops them. Files under `archive/` are excluded: a move to `archive/` is not account activity.
+
+**Complete with the file-name date** — `git log --since` misses notes whose commit date predates `last_date`
+(e.g. a note written later but committed in a batch). Add every non-archived `.md` file of the account whose name
+starts with a date `YYYY-MM-DD` strictly later than `last_date`:
+
+```bash
+find "account/<Client>" -name "20??-??-??*.md" -not -path "*/archive/*" | while read f; do
+  d=$(basename "$f" | cut -c1-10); [[ "$d" > "<last_date>" ]] && echo "$f"; done
+```
+
+`changed_files` = union of both lists (deduplicated), only files that still exist.
+If the union is empty → **skip this account**, note in the log "aucune activité depuis <last_date>".
+Accounts flagged as transferred (vault `CLAUDE.md`, section "Transferred accounts", or a "Compte transféré" banner in
+`<Client>.md`) are always skipped, logged as "compte transféré".
 
 ---
 
@@ -98,16 +113,28 @@ Identify the `changed_files` file whose name starts with the most recent date.
 Extract: file title + date + first bullet under `## Action Items` or
 `## Meeting Summary` if it exists. Verbatim only, one line max.
 
-### Open Action Items → grep `- [ ]`
+### Open Action Items → checkboxes + `Action Items` section bullets + carry-forward
 
-For each file in `changed_files`:
-```bash
-grep -n "- \[ \]" "account/<Client>/<file>.md"
-```
-Copy each line verbatim. Add `→ [[file.md]]`.
-Exclude items already present in the previous `_context.md` with `- [x]`.
+Three sources, merged:
+
+1. **Checkboxes** — for each file in `changed_files`:
+   ```bash
+   grep -n -- "- \[ \]" "account/<Client>/<file>.md"
+   ```
+2. **Action Items bullets** — many meeting notes write their actions as plain bullets, not checkboxes. For each file
+   in `changed_files`, also take every top-level bullet (`- ` or `* `) under a heading named `## Action Items`,
+   `## Actions`, `## Next Steps`, `## Prochaines étapes` or `## Actions ouvertes`, up to the next heading. Skip bullets
+   marked done (`- [x]`, `✅`, `~~strikethrough~~`, or text such as "fait", "done", "envoyé ✅"). Write them as `- [ ]`.
+3. **Carry-forward** — keep every `- [ ]` item of the previous `_context.md` whose source file (`→ [[…]]`) is not in
+   `changed_files`, as long as that source still exists and is ≤ 90 days old by the date in its name, and the item does
+   not appear as done (`- [x]`, `✅`, strikethrough) in its source or in the new notes. These items were open at the last
+   consolidation and nothing has closed them: never drop them just because their file did not change.
+
+For all three: copy verbatim, add `→ [[file.md]]`, deduplicate (same text = one item, keep the most recent source).
+Exclude items present in the previous `_context.md` with `- [x]`.
 Only keep items from files from the last 90 days.
-**Maximum 10 items** — if more than 10, keep the 10 most recent (by source file date) and note `_(+ N items non affichés — voir fichiers sources)_`.
+**Maximum 10 items** — if more than 10, keep the 10 most recent (by source file date) and note
+`_(+ N items non affichés — <source1>: n1, <source2>: n2…)_` so that the hidden items can be found again.
 
 ### Tech Stack (`## Stack Technique`) → keep the existing content + append
 
@@ -124,6 +151,8 @@ For each file in `changed_files`, look for lines containing:
 `bloqu`, `blocage`, `risque`, `escalade`, `en attente de`, `stuck`, `blocked`.
 Copy each line verbatim with `→ [[source.md]]`. Exclude items already
 resolved if the previous `_context.md` marked them as such.
+**Carry-forward**: keep the previous `_context.md` blockers whose source is not in `changed_files`, unless a newer note
+states they are resolved or obsolete (same rule as action items).
 If the section exceeds 10 lines → keep the 10 most recent.
 
 ### Milestones → grep deadline keywords
@@ -154,8 +183,8 @@ a role or a name).
 ### Recent Files (`## Fichiers récents (30j)`) → git log
 
 ```bash
-git log --since="30 days ago" --name-only --pretty=format: -- "account/<Client>/" \
-  | grep "\.md$" | grep -v "_context" | sort -u
+git -c core.quotepath=false log --since="30 days ago" --name-only --pretty=format: -- "account/<Client>/" \
+  | grep "\.md$" | grep -v "_context" | grep -v "/archive/" | sort -u
 ```
 
 ---
