@@ -1,55 +1,49 @@
 # Crédit Agricole — Context
-_Consolidé : 2026-09-28 — 8 fichiers traités ; mis à jour le 2026-10-22 (mail Gilles « Point licences » du 21/10)_
+_Consolidé : 2026-11-03 — 6 fichiers traités_
 
 ## Résumé Exécutif
-Crédit Agricole est un compte actif multi-entités (CAGIP, CACIB/Radar, CACIB/ICA, CAE, EDFG/CASA, CA Assurance). CAGIP négocie un ramp de licences vCPU (200 avant le 31/10/2026, puis 800→1000→1200 sur 3 ans) et prépare un événement Starburst le 18 novembre. Le POC RADAR CACIB est cadré pour Q4 2026 mais dépend de prérequis non confirmés (flux cross-DC, sandbox). Inventaire CAGIP au 21/10 : 200 vCPU consommés sur 11 clusters (base licenciée de 300 vCPU à confirmer). CA Egypt reste bloqué : en phase de RFP, retour attendu de CASA, pas de champion actif, ROI en attente de recalcul après révision du sizing (448→352 vCPU Y1). _(synthèse générée — à vérifier)_
+Crédit Agricole est un compte SEP actif (ARR $147,168, fin de contrat nov. 2028) avec un amendement vers le tier Agentic et une commande de vCPU supplémentaires CAGIP dont l'échéance était le 31/10/2026 ; l'inventaire du 21/10 montre 200 vCPU consommés sur 11 clusters, la base licenciée restant à confirmer. Côté CAGIP, la case 24169 (catalogues dynamiques sans `sysadmin`, secrets Vault par rôle) attend un point avec Tarek, et l'événement Starburst du 18 novembre se prépare. CA Egypt reste bloqué (RFP en cours, retour CASA attendu, pas de champion), et le PoV RADAR CACIB dépend de prérequis non confirmés (flux cross-DC). _(synthèse générée — à vérifier)_
 
 ## Pipeline
 - **Statut** : ✅ Abonnement actif → [[Credit Agricole.md]]
 - **ARR** : $147,168 → [[Credit Agricole.md]]
 - **Fin contrat** : 30 nov. 2028 → [[Credit Agricole.md]]
 - **SFDC** : [CAGIP / Lakehouse](https://starburstdata.lightning.force.com/lightning/r/Opportunity/006VK000006ZglhYAC/view) → [[Credit Agricole.md]]
-- **Pipeline** : $185k EDFG + $23,998 PS. Amendement Agentic tier en cours ; +200 vCPUs avant 31/10/2026 ; ramp 800→1000→1200 vCPUs sur 3 ans → [[Credit Agricole.md]], [[CAGIP/2026-09-10 - Point Projets CAGIP.md]]
-- **Consommation au 21/10/2026** : **200 vCPU** sur 11 clusters CAGIP (ptfdata 64, ptfdata-hp 32, datafactory-poc 24, b4-dev 16, maestro-dev 16, 6 clusters à 8) ; Thierry parle de « 300 vCPUs » licenciés → ~67 % d'utilisation, base à confirmer → [[CAGIP/2026-10-21 - Point licences - Inventaire vCPU Starburst.md]]
+- **Pipeline** : $185k EDFG + $23,998 PS. AE : Thierry Salmon-Legagneur. — **Amendement en cours** (mai 2026) — migration vers tier Agentic (procurement). → [[Credit Agricole.md]]
+- **Consommation** : **200 vCPU consommés sur 11 clusters**, soit ~67 % si la base licenciée est de 300 vCPU (à confirmer). → [[CAGIP/2026-10-21 - Point licences - Inventaire vCPU Starburst.md]]
 
 ## Dernière interaction
-- 2026-10-20 — [[CAGIP/2026-10-20 - Demande d'évolution Case 24169 - Catalogues dynamiques délégués.md]] (CAGIP) — Tarek demande un point sur la case 24169 : gestion déléguée des catalogues dynamiques sans `sysadmin`, avec secrets Vault cloisonnés par rôle
-- 2026-10-21 — [[CAGIP/2026-10-21 - Point licences - Inventaire vCPU Starburst.md]] (CAGIP) — inventaire vCPU envoyé par Gilles ; CA Egypt en RFP, retour attendu de CASA
-- 2026-09-21 — [[CAGIP/2026-09-21 - Point Synchro Organisation Evenement CAGIP.md]] (CAGIP)
-- "Gilles — Envoyer une première invitation "save the date" (sans agenda détaillé) avant le 30 septembre 2026"
+- 2026-10-21 — [[CAGIP/2026-10-21 - Point licences - Inventaire vCPU Starburst.md]]
+- "Thierry — exploiter l'inventaire pour la commande de vCPU supplémentaires (échéance 31/10/2026)"
 
 ## Open Action Items
-- [ ] **Pascal** — Proposer un point à Tarek (case 24169) avec Gilles, Mohamed, Sabri, Frédéric et Thierry → [[CAGIP/2026-10-20 - Demande d'évolution Case 24169 - Catalogues dynamiques délégués.md]]
-- [ ] **Pascal** — Remonter la case 24169 au PM (PRD « Dynamic Catalogs GA ») : statut / date ; manques = secrets par rôle, garde-fous → [[CAGIP/2026-10-20 - Demande d'évolution Case 24169 - Catalogues dynamiques délégués.md]]
-- [ ] **Gilles** — Envoyer save-the-date événement CAGIP avant le 30/09/2026 → [[CAGIP/2026-09-21 - Point Synchro Organisation Evenement CAGIP.md]]
-- [ ] **Gilles** — Transmettre teasing/abstract à Antoine Rousseau (CPO CAGIP, sponsor) → [[CAGIP/2026-09-21 - Point Synchro Organisation Evenement CAGIP.md]]
-- [ ] **Pascal** — Retravailler l'abstract (mettre "données fédérées" avant IA) → [[CAGIP/2026-09-21 - Point Synchro Organisation Evenement CAGIP.md]]
-- [ ] **Thierry** — Sécuriser commande +200 vCPUs avant le 31 octobre 2026 → [[CAGIP/2026-09-10 - Point Projets CAGIP.md]] — inventaire reçu le 21/10 (200 vCPU consommés) → [[CAGIP/2026-10-21 - Point licences - Inventaire vCPU Starburst.md]]
-- [ ] **À clarifier** — Base licenciée actuelle CAGIP (300 vCPU ?) et répartition de l'inventaire par entité (seul cacib-mutu-hp est rattaché à CACIB) → [[CAGIP/2026-10-21 - Point licences - Inventaire vCPU Starburst.md]]
-- [ ] **Gilles** — Finaliser collecte besoins vCPU par projet/entité (CAGIP, CATS, LCL, Assurance, BPCR) — fin septembre 2026 ; l'inventaire du 21/10 ne couvre que l'existant, pas les besoins à venir → [[CAGIP/2026-09-10 - Point Projets CAGIP.md]]
-- [ ] Identifier un sponsor/champion interne CAE motivé (aucun signal actuel) → [[CAE/2026-09-08 - MEDDPICC CA Egypt.md]]
-- [ ] Confirmer le volume scanné par requête chez CAE (sizing driver non validé) → [[CAE/2026-09-03 - Cluster Sizing Recommendation (Revised).md]]
-- [ ] **Mohamed Hassan (CAE)** — Partager calendrier révisé du projet une fois le sizing corrigé → [[CAE/2026-08-31 - CA Egypt - Revue Sizing Starburst.md]]
-- [ ] **Thierry / Pascal** — Envoyer estimation sizing + fourchette prix à Anthony/Refaat (CACIB ICA/LMAI) → [[CACIB/ICA/2026-08-07 - Discovery CACIB Internal Audit LMAI.md]]
-- [ ] Obtenir confirmation écrite de Gilles Barthe sur l'usage du sandbox CAGIP pour le PoV RADAR → [[CACIB/Radar/2026-09-02 - POC Architecture Document CACIB RADAR.md]]
-- _(+ 5 items non affichés — voir _context.md précédent / fichiers sources : CACIB ISAP hands-on, checklist pré-déploiement CAE, amendement CAGIP, flux cross-DC RADAR, LDAP/Kerberos RADAR)_
+- [ ] Thierry — exploiter l'inventaire pour la commande de vCPU supplémentaires (échéance 31/10/2026) → [[CAGIP/2026-10-21 - Point licences - Inventaire vCPU Starburst.md]]
+- [ ] _À clarifier : le total licencié de référence (Thierry parle de « 300 vCPUs » dans sa relance ; le vault mentionnait jusqu'ici « +200 vCPUs avant le 31/10 »)_ → [[CAGIP/2026-10-21 - Point licences - Inventaire vCPU Starburst.md]]
+- [ ] Pascal — Proposer des créneaux à Tarek pour le point (inviter Gilles, Mohamed, Sabri, Frédéric, Thierry) → [[CAGIP/2026-10-20 - Demande d'évolution Case 24169 - Catalogues dynamiques délégués.md]]
+- [ ] Pascal — Relier la case 24169 à la PRD « Dynamic Catalogs GA » et demander au PM statut / date / version cible ; remonter les manques (secrets par rôle, garde-fous) → [[CAGIP/2026-10-20 - Demande d'évolution Case 24169 - Catalogues dynamiques délégués.md]]
+- [ ] Gilles — Envoyer une première invitation "save the date" (sans agenda détaillé) avant le 30 septembre 2026 → [[CAGIP/2026-09-21 - Point Synchro Organisation Evenement CAGIP.md]]
+- [ ] Gilles — Transmettre le teasing/abstract à Antoine Rousseau (CPO CAGIP, sponsor — pas encore en copie) et récupérer son avis + celui de Julien → [[CAGIP/2026-09-21 - Point Synchro Organisation Evenement CAGIP.md]]
+- [ ] Pascal — Retravailler l'abstract : faire apparaître la notion de "données fédérées" dans la version courte, et réordonner la version longue pour mettre l'atelier "données fédérées" avant l'atelier IA — puis renvoyer à Gilles → [[CAGIP/2026-09-21 - Point Synchro Organisation Evenement CAGIP.md]]
+- [ ] Gilles — Tester en amont les accès réseau/Internet dans les deux salles (nouveaux locaux partagés, jamais éprouvés pour ce type d'usage) + tester le système interne "Cpm" → [[CAGIP/2026-09-21 - Point Synchro Organisation Evenement CAGIP.md]]
+- [ ] Gilles — Sonder informellement des contacts clients potentiels pour une éventuelle table ronde (minimum 2 clients distincts nécessaires) : CDH, CACIB, CRTS (projet iStudio) → [[CAGIP/2026-09-21 - Point Synchro Organisation Evenement CAGIP.md]]
+- [ ] Gilles — Planifier un point de coordination cette semaine avec Sylvie (communication) et Nathalie (logistique) — Thierry demande à y être inclus ; créneau évoqué : mercredi 10h-11h → [[CAGIP/2026-09-21 - Point Synchro Organisation Evenement CAGIP.md]]
+_(+ 37 items non affichés — CAGIP/2026-09-21 - Point Synchro Organisation Evenement CAGIP: 4, CAGIP/2026-09-17 - Préparation Demi-Journée Événement Starburst CAGIP: 13, CAGIP/2026-09-10 - Point Projets CAGIP: 7, CAE/2026-09-08 - MEDDPICC CA Egypt: 1, CAE/2026-09-03 - Cluster Sizing Recommendation (Revised): 7, CACIB/Radar/2026-09-02 - POC Architecture Document CACIB RADAR: 3, CAE/2026-08-31 - CA Egypt - Revue Sizing Starburst: 1, CACIB/ICA/2026-08-07 - Discovery CACIB Internal Audit LMAI: 1)_
 
 ## Points de blocage
-- CAGIP : création de catalogues dynamiques réservée à `sysadmin` dans SEP 480 → pas de self-service pour les projets de la plateforme mutualisée ; feature request case 24169 → [[CAGIP/2026-10-20 - Demande d'évolution Case 24169 - Catalogues dynamiques délégués.md]]
-- CAE en **phase de RFP** (21/10) : CAGIP a fait une première revue, retour attendu de CASA ; manque les hypothèses métiers pour dimensionner — Gilles ne peut pas en dire plus → [[CAGIP/2026-10-21 - Point licences - Inventaire vCPU Starburst.md]]
+- Seul `sysadmin` peut exécuter `CREATE` / `ALTER` / `DROP CATALOG`. CAGIP ne veut pas diffuser `sysadmin` (tous les droits sur tout le cluster). → [[CAGIP/2026-10-20 - Demande d'évolution Case 24169 - Catalogues dynamiques délégués.md]]
+- **Phase de RFP en cours** : Gilles ne peut pas en dire plus. (CA Egypt — retour attendu de **CASA** ; il manque **les hypothèses des métiers**) → [[CAGIP/2026-10-21 - Point licences - Inventaire vCPU Starburst.md]]
+- Côté prestataire événementiel — Fournir un devis accueil café + pot ; proposition de landing page d'inscription brandée CAGIP — en attente de décision de Gilles sur le canal de diffusion → [[CAGIP/2026-09-21 - Point Synchro Organisation Evenement CAGIP.md]]
 - Tamer Hanna (CTO CAE) bloque tant que le calcul de ROI n'est pas refait sur un sizing stabilisé → [[CAE/2026-09-08 - MEDDPICC CA Egypt.md]]
 - Economic Buyer non confirmé côté CAE — aucun nom individuel avec autorité budgétaire identifié → [[CAE/2026-09-08 - MEDDPICC CA Egypt.md]]
 - Aucun champion actif côté CAE — contact technique en posture de contestation, pas de sponsorship établi → [[CAE/2026-09-08 - MEDDPICC CA Egypt.md]]
 - Cross-DC latency is a known risk — opening of data flow CliMar (CACIB DC) ↔ DiDal/Denver (CAGIP DC) non confirmé → [[CACIB/Radar/2026-09-02 - POC Architecture Document CACIB RADAR.md]]
-- ICA (Audit Interne CACIB) a été refusé sur FLH — étudie une option autonome Starburst "dans leur coin" → [[CACIB/ICA/2026-08-07 - Discovery CACIB Internal Audit LMAI.md]]
+- ICA a été refusé sur FLH → ils étudient une option autonome Starburst "dans leur coin" → [[CACIB/ICA/2026-08-07 - Discovery CACIB Internal Audit LMAI.md]]
 
 ## Milestones
-- +200 vCPUs à commander avant le 31 octobre 2026 (CAGIP) → [[CAGIP/2026-09-10 - Point Projets CAGIP.md]]
-- Vue consolidée besoins vCPU par entité — fin septembre 2026 (CAGIP) → [[CAGIP/2026-09-10 - Point Projets CAGIP.md]]
-- Ramp incrémental contrat 3 ans : 800 → 1000 → 1200 vCPUs (CAGIP) → [[CAGIP/2026-09-10 - Point Projets CAGIP.md]]
-- Événement Starburst CAGIP : 18 novembre 2026, Paris ("Le Berry") → [[CAGIP/2026-09-21 - Point Synchro Organisation Evenement CAGIP.md]]
-- POC RADAR CACIB : Q4 2026, start indicatif 2026-10-05, durée 5 semaines, fin 2026-11-09 → [[CACIB/Radar/2026-09-02 - POC Architecture Document CACIB RADAR.md]]
-- Deadline projet CAE : clôture exigée au 1er janvier 2028 (engagement CEO groupe) → [[Credit Agricole.md]]
+- Accord de principe : commander **200 vCPUs supplémentaires avant le 31 octobre 2026**, pour couvrir le besoin fin d'année → [[CAGIP/2026-09-10 - Point Projets CAGIP.md]]
+- Ramp sur 3 ans : **800 → 1000 → 1200 vCPUs** → [[CAGIP/2026-09-10 - Point Projets CAGIP.md]]
+- Le 18 novembre reste la date retenue, salle réservée dès midi jusqu'à ~18h-19h, accueil café à partir de 13h, démarrage de l'événement ~14h, fin ~17h30 suivie d'un pot → [[CAGIP/2026-09-21 - Point Synchro Organisation Evenement CAGIP.md]]
+- Gilles sollicite un accompagnement côté Starburst (PS) pour aider certains projets à basculer vers Starburst […] — échéance évoquée : 2027. → [[CAGIP/2026-09-10 - Point Projets CAGIP.md]]
 
 ## Stack Technique
 - Starburst embarqué dans FLH — partage ressources Kubernetes avec Spark et MinIO → [[Credit Agricole.md]]
@@ -66,20 +60,21 @@ Crédit Agricole est un compte actif multi-entités (CAGIP, CACIB/Radar, CACIB/I
 - CAE : stack mandatory imposée par Kajib (Starburst/MinIO/Iceberg/Spark), architecture médaillon, OpenShift, Kafka → [[Credit Agricole.md]]
 - CAE : concurrents Denodo+Informatica (Boussma) et Cloudera éliminés au stade RFP → [[CAE/2026-09-08 - MEDDPICC CA Egypt.md]]
 - CAE : partenaire favori InfaTech ($520/vCPU) vs IDC ($560/vCPU) — IDC sans actualité depuis juillet 2026 → [[CAE/2026-09-08 - MEDDPICC CA Egypt.md]]
-- CAGIP : POV AIDA v4.8.0 sandbox — Data Products Basel IV déployés → [[CAGIP/POV/2026-05-21 - POV AIDA CAGIP - Note d'avancement.md]]
+- CAGIP : POV AIDA v4.8.0 sandbox — Data Products Basel IV déployés → [[archive/CAGIP/POV/2026-05-21 - POV AIDA CAGIP - Note d'avancement.md]]
+- SEP 480 sur Kubernetes, BIAC, `catalog.management=dynamic`, HashiCorp Vault comme gestionnaire de secrets. → [[CAGIP/2026-10-20 - Demande d'évolution Case 24169 - Catalogues dynamiques délégués.md]]
+- Plateforme mutualisée : chaque projet a un rôle d'administration délégué `admin_<projet>`. → [[CAGIP/2026-10-20 - Demande d'évolution Case 24169 - Catalogues dynamiques délégués.md]]
 
 ## Matrice RACI locale
 - Champion / PO Flexible Lakehouse (CAGIP) : Gilles Barthe → [[Credit Agricole.md]]
 - Data Architect opérationnel (CAGIP) : Mohamed Biyan → [[Credit Agricole.md]]
+- Demandeur case 24169, renfort FLH (CAGIP, prestataire) : Tarek Damak → [[CAGIP/2026-10-20 - Demande d'évolution Case 24169 - Catalogues dynamiques délégués.md]]
+- CPO CAGIP, sponsor de l'événement : Antoine Rousseau → [[CAGIP/2026-09-21 - Point Synchro Organisation Evenement CAGIP.md]]
 - Enterprise Data Architect (CACIB Radar) : Christophe Jourdan → [[CACIB/Radar/2026-09-02 - POC Architecture Document CACIB RADAR.md]]
-- Tech Lead RADAR ISAP Singapore : Sivakumar Sivaprakasam → [[CACIB/Radar/2026-09-02 - POC Architecture Document CACIB RADAR.md]]
 - Audit Interne CACIB (projet LMAI) : Anthony Saade, Refaat Bouricha → [[CACIB/ICA/2026-08-07 - Discovery CACIB Internal Audit LMAI.md]]
-- CTO CA Egypt : Tamer Hanna → [[CAE/2026-09-08 - MEDDPICC CA Egypt.md]]
-- Chef de projet CA Egypt : Mohamed Hassan → [[CAE/2026-09-08 - MEDDPICC CA Egypt.md]]
-- Data Marketplace (EDFG/CASA) : Arnaud de Valois → [[Credit Agricole.md]]
-- Responsable Programme ESG IT (CACIB) : François Painlong → [[Credit Agricole.md]]
-- AE Starburst (compte groupe) : Thierry Salmon-Legagneur / SA Starburst : Pascal Gasp → [[Credit Agricole.md]]
+- CTO / Chef de projet CA Egypt : Tamer Hanna / Mohamed Hassan → [[CAE/2026-09-08 - MEDDPICC CA Egypt.md]]
+- Data Marketplace (EDFG/CASA) : Arnaud de Valois ; Programme ESG IT (CACIB) : François Painlong → [[Credit Agricole.md]]
+- Global Account Manager Groupe CA : Thierry Salmon-Legagneur ; Sr Solution Architect : Pascal Gasp → [[CAGIP/2026-09-21 - Point Synchro Organisation Evenement CAGIP.md]]
 _(synthèse générée — à vérifier)_
 
 ## Fichiers récents (30j)
-[[CAGIP/2026-09-21 - Point Synchro Organisation Evenement CAGIP.md]], [[CAGIP/2026-09-17 - Préparation Demi-Journée Événement Starburst CAGIP.md]], [[CAGIP/2026-09-10 - Point Projets CAGIP.md]], [[CAE/2026-09-08 - MEDDPICC CA Egypt.md]], [[CAE/2026-09-03 - Cluster Sizing Recommendation (Revised).md]], [[CAE/2026-08-31 - CA Egypt - Revue Sizing Starburst.md]], [[CAE/2026-08-31 - Questionnaire Sizing Starburst - CA Egypt.md]], [[CACIB/ICA/2026-08-07 - Discovery CACIB Internal Audit LMAI.md]]
+[[CAGIP/2026-10-21 - Point licences - Inventaire vCPU Starburst.md]], [[CAGIP/2026-10-20 - Demande d'évolution Case 24169 - Catalogues dynamiques délégués.md]], [[Credit Agricole.md]] _(+ 31 fichiers déplacés vers `archive/` le 2026-11-02)_
