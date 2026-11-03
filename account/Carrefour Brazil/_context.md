@@ -8,7 +8,7 @@ Carrefour Brazil est en renouvellement (FY27 Q4, $22,869 ARR, échéance 20 déc
 - **Statut** : 🟡 Open Pipeline — S2 Scope, churn risk élevé (faible usage) → [[Carrefour Brazil.md]]
 - **ARR** : $22,869 → [[Carrefour Brazil.md]]
 - **Renouvellement** : 20 décembre 2026 → [[Carrefour Brazil.md]]
-- **AE** : Vanessa Issartel Penel → [[Carrefour Brazil.md]]
+- **AE** : Nathan Kearns (reprise après le départ de Vanessa Issartel Penel) → [[Carrefour Brazil.md]]
 - **SFDC** : [Carrefour Brazil Renewal FY27 Q4](https://starburstdata.lightning.force.com/lightning/r/Opportunity/006VK00000PgGq0YAF/view) → [[Carrefour Brazil.md]]
 
 ## Dernière interaction
@@ -44,7 +44,7 @@ Carrefour Brazil est en renouvellement (FY27 Q4, $22,869 ARR, échéance 20 déc
 ## Matrice RACI locale
 - Contact technique principal / Partner Digiage : Wesley Forti → [[Carrefour Brazil.md]]
 - Relation commerciale partner : Gustavo Aranzana Fernandes → [[Carrefour Brazil.md]]
-- AE Starburst : Vanessa Issartel Penel → [[Carrefour Brazil.md]]
+- AE Starburst : Nathan Kearns (ex : Vanessa Issartel Penel, partie) → [[Carrefour Brazil.md]]
 - SA Starburst : Pascal Gasp → [[Carrefour Brazil.md]]
 _(synthèse générée — à vérifier)_
 

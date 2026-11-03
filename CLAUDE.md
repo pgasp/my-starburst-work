@@ -14,7 +14,7 @@ Deep context on Pascal lives in `.context-portfolio/`. Read these files when the
 |---|---|
 | `01-identity.md` | Who Pascal is — role, region, vertical specialization |
 | `02-role-and-responsibilities.md` | Responsibilities, time allocation, engagement patterns, call prep, tools |
-| `04-team-and-relationships.md` | AEs (Thierry, Christophe, Vincent — Vanessa left), manager Korbi, peers (incl. Philippe Boukaka) |
+| `04-team-and-relationships.md` | AEs SEMEA ENT (Thierry, Christophe, Vincent — Vanessa left), Nathan Kearns (NEMEA, Carrefour Brazil), manager Korbi, peers (incl. Philippe Boukaka) |
 | `06-communication-style.md` | Bilingual FR/EN, audience-tailored framing (C-level vs technical) |
 | `07-goals-and-priorities.md` | Revenue targets, account prioritization, what he's NOT investing in |
 | `08-preferences-and-constraints.md` | **Rules for Claude** (no invention, anti-AI-tells, language, commits, Slack, signature) — imported below |

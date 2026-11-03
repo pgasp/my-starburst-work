@@ -11,7 +11,7 @@
 | **Renouvellement** | 20 décembre 2026 |
 | **Forecast** | Pipeline |
 | **Risk Level** | 🟡 Yellow — churn risk élevé (faible usage) |
-| **AE** | Vanessa Issartel Penel |
+| **AE** | Nathan Kearns (Mid Market AE) — reprise après le départ de Vanessa Issartel Penel |
 | **SFDC** | [Carrefour Brazil Renewal FY27 Q4](https://starburstdata.lightning.force.com/lightning/r/Opportunity/006VK00000PgGq0YAF/view) |
 
 ## Contexte
@@ -42,7 +42,8 @@
 |---|---|---|
 | Wesley Forti | Partner — Digiage | Contact technique principal, interface avec Carrefour |
 | Gustavo Aranzana Fernandes | Sales — Digiage | Gère la relation commerciale côté partner |
-| Vanessa Issartel Penel | AE Starburst | vanessa.penel@starburstdata.com |
+| Nathan Kearns | AE Starburst (repreneur) | nathan.kearns@starburstdata.com |
+| Vanessa Issartel Penel | Ex-AE Starburst (partie) | — |
 | Pascal Gasp | SA Starburst | — |
 
 ## Historique clé

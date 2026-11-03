@@ -13,10 +13,13 @@ Sales partner, covering Enterprise accounts in the FSI and Government verticals 
 Sales partner, covering Enterprise accounts with no specific vertical within South EMEA. Same workflow as Thierry: qualification, notes, alignment if needed.
 
 ## Vanessa — Account Executive (left Starburst)
-Former sales partner on Mid-Market accounts within South EMEA. She has left Starburst; her accounts (e.g. Carrefour Brazil) need a new AE owner, to be confirmed.
+Former sales partner within South EMEA. She has left Starburst; Carrefour Brazil was taken over by Nathan Kearns.
 
-## Vincent — Account Executive
-Sales partner, covering Mid-Market accounts within South EMEA.
+## Vincent Beaudet — Account Executive
+Sales partner, SEMEA ENT segment (per EMEA PRP FY27; previously noted as Mid-Market).
+
+## Nathan Kearns — Mid Market AE
+Sales partner in the NEMEA segment (UK-based, reports to Greg Tonks, Regional Director Sales). Took over Carrefour Brazil after Vanessa's departure.
 
 ## Victor — Sr. Solution Architect
 Peer / fellow SA.
@@ -34,4 +37,4 @@ Pascal collaborates with Aubery's team on blogs and articles, about 10% of his t
 Runs professional services. Cross-functional collaborator, engaged during PoCs and post-sale delivery.
 
 ## Regional Structure
-All team members cover South EMEA. Thierry and Christophe hold Enterprise accounts (Thierry with the FSI/Gov vertical, Christophe with none specific); Vincent holds Mid-Market (Vanessa has left). Pascal supports all three as the SA across both segments.
+Per the EMEA PRP FY27, Thierry, Christophe and Vincent form the SEMEA ENT segment (Thierry with the FSI/Gov vertical, Christophe and Vincent with none specific); Vanessa has left. Nathan Kearns is in NEMEA (Carrefour Brazil). Pascal is the SA for the SEMEA ENT AEs.

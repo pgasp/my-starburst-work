@@ -7,7 +7,7 @@
 - Understand customer architectures, pain points, and needs
 - Map customer requirements to Starburst's capabilities and benefits
 - Build and deliver custom presentations for technical teams and C-level executives, with distinct content and framing for each audience
-- Support sales teams with technical depth and solution design, across both Enterprise and Mid-Market accounts
+- Support sales teams with technical depth and solution design, mainly on SEMEA Enterprise accounts
 - Design data mesh architectures and data product strategies
 - Help customers accelerate their journey toward AI agents using modern data stacks
 - Run proof-of-concept (PoC) engagements
@@ -39,7 +39,7 @@ Account executives run qualification calls first and share their notes with Pasc
 Pascal aligns with central IT on strategy; the AE then gives the BDR a mission to chase business units (cold outreach, contacts from central IT, or LinkedIn). Pascal engages once those BU contacts are warm and qualified — the outreach itself isn't his role.
 
 ## Account Segmentation
-Enterprise accounts go to Thierry and Christophe, Mid-Market to Vincent (Vanessa has left Starburst; see Team & Relationships for detail). Pascal supports all three as the SA across both segments.
+Per the EMEA PRP FY27, Thierry, Christophe and Vincent are all in the SEMEA ENT segment (Vanessa has left Starburst); Nathan Kearns (NEMEA) holds Carrefour Brazil. See Team & Relationships for detail.
 
 ## Reporting
 Reports to Korbi (Director SA). Weekly 1:1s cover opportunities in progress, especially PoC-planned deals. From Korbi, Pascal needs support on escalations and PoC validation.
