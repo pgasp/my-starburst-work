@@ -266,10 +266,10 @@ WHERE ...
 
 Performance benchmarks from connector validation (copy to Iceberg/S3):
 
-| Table | Rows | Fields | Size | Duration |
-|---|---|---|---|---|
-| Medium table | 700K | 150 | 430 MB | ~33s |
-| Large table | 330M | 12 | 23 GB | ~2 min |
+| Table        | Rows | Fields | Size   | Duration |
+| ------------ | ---- | ------ | ------ | -------- |
+| Medium table | 700K | 150    | 430 MB | ~33s     |
+| Large table  | 330M | 12     | 23 GB  | ~2 min   |
 
 **Factors affecting performance:**
 - Number of rows and fields

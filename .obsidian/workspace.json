@@ -39,14 +39,12 @@
             "id": "88b9af9f777da38c",
             "type": "leaf",
             "state": {
-              "type": "markdown",
+              "type": "image",
               "state": {
-                "file": "account/CNAM/CNAM.md",
-                "mode": "source",
-                "source": false
+                "file": "template/Starburst_Rev_Enterprise_Logo_White.png"
               },
-              "icon": "lucide-file",
-              "title": "CNAM"
+              "icon": "lucide-image",
+              "title": "Starburst_Rev_Enterprise_Logo_White"
             }
           },
           {
@@ -228,8 +226,18 @@
       "bases:Créer une nouvelle base": false
     }
   },
-  "active": "88b9af9f777da38c",
+  "active": "9a12e8a0a7426fd2",
   "lastOpenFiles": [
+    "research/2026-11-03 - AI Coding Tools - Presale Methodology.md",
+    "todo.md",
+    "ONBOARDING.md",
+    "research/SAS Migration/2026-05-11 - Migrating from SAS with Starburst - Technical Note.md",
+    "2026-07-01.md",
+    "research/SAS Migration/2026-06-11 - Migration SAS Starburst - Note C-level.md",
+    "research/SAS Migration/Migration_architecture.png",
+    "research/SAS Migration/SAS-Migration-Note-C-level.pdf",
+    "research/SAS Migration/2026-05-11 - Migrating from SAS with Starburst - CTO Brief.md",
+    "account/CNAM/CNAM.md",
     "account/INCA/2026-10-13 - PRA bucket S3 Iceberg.md",
     "account/CNAM/MATIS/spec/~$MATRICE_HABILITATIONS_V0.2.xlsx",
     "account/CNAM/MATIS/spec/desc_matis.tsv",
@@ -245,7 +253,6 @@
     "account/INCA/2026-10-19 - PRA Iceberg - Options et comparaison - Claranet.pptx",
     "account/INCA/2026-10-19 - Point PRA S3 avec Claranet.md",
     "account/INCA/~$2026-10-19 - PRA Iceberg Option C - Claranet.pptx",
-    "account/INCA/2026-10-19 - PRA Iceberg Option C - Claranet.pptx",
     "account/IMSA/2026-10-19 - Homerun Update POC Data Virtualisation.md",
     "account/BNPP/2026-09-24 - Homerun Update POC AIDA.md",
     "research/starburst/2026-10-15 - Context Studio - Couche de contexte certifiee pour agents IA.md",
@@ -258,19 +265,10 @@
     "account/CNAM/poc/coeurdata/2026-09-29 -synthese_optimisation_oracle_ixxxxvr1_adm_rec.md",
     "account/CNAM/poc/coeurdata/synthese_optimisation_oracle_ixxxxvr1_adm_rec.md",
     "daily/2026-09-28-context-refresh.md",
-    "Doctrine/doctrine-multi-agents.md",
-    "Doctrine/securite-biac.md",
-    "Doctrine/architecture-starburst.md",
-    "account/Credit Agricole/archive/CAGIP/POV/2026-05-21 - POV AIDA CAGIP - Note d'avancement.md",
-    "account/Credit Agricole/archive/CAGIP/POV/2026-06-01 - Point de Synchro CAGIP POV AIDA.md",
-    "account/Credit Agricole/archive/CAGIP/POV/2026-05-06 POV Starburst AI CAGIP Session #1.md",
-    "account/Partner/archive/Devoteam/2026-04-13 Sync for a joint article Devoteam.md",
-    "account/BNPP/archive/ITG Prod/2025-12-18 Présentation Starburst.md",
     "Sans titre.canvas",
     "template/Starburst_Rev_Enterprise_Logo_White.png",
     "template/Starburst_Logo_Horizontal_RGB.png",
     "template/Starburst_Logo_Horizontal_Black_RGB.jpg",
-    "research/SAS Migration/Migration_architecture.png",
     "research/Migration_architecture.png",
     "Picture 1.png",
     "Sans titre 1.canvas"
