@@ -19,7 +19,7 @@ Former sales partner within South EMEA. She has left Starburst; Carrefour Brazil
 Sales partner, SEMEA ENT segment (per EMEA PRP FY27; previously noted as Mid-Market).
 
 ## Nathan Kearns — Mid Market AE
-Sales partner in the NEMEA segment (UK-based, reports to Greg Tonks, Regional Director Sales). Took over Carrefour Brazil after Vanessa's departure.
+Sales partner in the NEMEA segment (UK-based, reports to Greg Tonks, Regional Director Sales). Took over Carrefour Brazil after Vanessa's departure; Pascal remains the SA on that account.
 
 ## Victor — Sr. Solution Architect
 Peer / fellow SA.
@@ -37,4 +37,4 @@ Pascal collaborates with Aubery's team on blogs and articles, about 10% of his t
 Runs professional services. Cross-functional collaborator, engaged during PoCs and post-sale delivery.
 
 ## Regional Structure
-Per the EMEA PRP FY27, Thierry, Christophe and Vincent form the SEMEA ENT segment (Thierry with the FSI/Gov vertical, Christophe and Vincent with none specific); Vanessa has left. Nathan Kearns is in NEMEA (Carrefour Brazil). Pascal is the SA for the SEMEA ENT AEs.
+Per the EMEA PRP FY27, Thierry, Christophe and Vincent form the SEMEA ENT segment (Thierry with the FSI/Gov vertical, Christophe and Vincent with none specific); Vanessa has left. Nathan Kearns is in NEMEA (Carrefour Brazil). Pascal is the SA for the SEMEA ENT AEs, and for Nathan on Carrefour Brazil.

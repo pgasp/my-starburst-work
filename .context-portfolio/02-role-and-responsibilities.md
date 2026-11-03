@@ -39,7 +39,7 @@ Account executives run qualification calls first and share their notes with Pasc
 Pascal aligns with central IT on strategy; the AE then gives the BDR a mission to chase business units (cold outreach, contacts from central IT, or LinkedIn). Pascal engages once those BU contacts are warm and qualified — the outreach itself isn't his role.
 
 ## Account Segmentation
-Per the EMEA PRP FY27, Thierry, Christophe and Vincent are all in the SEMEA ENT segment (Vanessa has left Starburst); Nathan Kearns (NEMEA) holds Carrefour Brazil. See Team & Relationships for detail.
+Per the EMEA PRP FY27, Thierry, Christophe and Vincent are all in the SEMEA ENT segment (Vanessa has left Starburst); Nathan Kearns (NEMEA) holds Carrefour Brazil, where Pascal remains the SA. See Team & Relationships for detail.
 
 ## Reporting
 Reports to Korbi (Director SA). Weekly 1:1s cover opportunities in progress, especially PoC-planned deals. From Korbi, Pascal needs support on escalations and PoC validation.
