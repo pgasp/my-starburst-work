@@ -18,6 +18,10 @@
 
 - [2026-10-07 - POC Validation CNAM Matis](https://drive.google.com/file/d/1tcW85m4OCbgtYWqrGVdOS1qleGkbMD6H/view) — Restitution POC Matis (Drive : Clients/CNAM/Matis/POC)
 - [2026-09-14 - Presentation Plateforme CoeurDATA](https://drive.google.com/file/d/1ye4BtANt7LpvnA60WgGLRm6Sxx5WyVK6/view) — Présentation plateforme CoeurDATA (Drive : secondbrain/account/CNAM/poc/coeurdata)
+- [CNAM – Sécurité Matis et CoeurDATA – 13/11/2026](https://docs.google.com/presentation/d/1N9OYHqk9GzZwi9QSYZ2QkP0bpu2NUiTH0CKAeZDCFB8/edit) — Deck de synthèse des éléments de sécurité retenus pour Matis et CoeurDATA (10 slides, préparé le 13/11 pour le point avec Kader Kassed). Version de travail, à reprendre : classe d'âge à confirmer (CoeurDATA), contradiction du vault sur le mécanisme de chiffrement CoeurDATA (sel lié au groupe vs IV aléatoire), pas de trace écrite de validation sécurité du modèle CoeurDATA.
+- [1166178 - [MATIS EDSM] Outil de gestion des habilitations - DA](https://drive.google.com/file/d/1RubIlBzC0DIy_y3PswDjk7UwDEEwnWTi/view) — Dossier d'architecture CNAM v0.3 du 09/11/2026 (Cécile Favre, en instruction, confidentiel), reçu le 16/11 ; analyse : [[MATIS/2026-11-16 - Matis - Analyse DA 1166178 Outil de gestion des habilitations]] (Drive : secondbrain/account/CNAM/MATIS)
+- [261116 - POC Starburst Matis - Demo MOA V7](https://drive.google.com/file/d/1uH4FriM9BOpcIURDh7DKLJ6gF5FTvQno/view) — Support de la démo Matis à la MOA et à l'équipe de recette d'Évreux du 16/11/2026 (Drive : secondbrain/account/CNAM/MATIS)
+- [20260805 - 01 - DIDD-DATA-084-NT-V0.6- Cahier-Recette-Tech-POC Starbust](https://drive.google.com/file/d/1rBbFLggKx5BvRTAexfktdSuPac31Opxu/view) — Cahier de recette technique POC CoeurDATA (recfonc) V0.6, 05/08/2026
 
 
 

@@ -54,6 +54,10 @@
 
 ## 🟡 Normal
 
+- [ ] **Vlaanderen** — Tester en BIAC une policy déclarée sur un schéma (ou catalogue) qui n'existe pas encore et appliquée à la création de l'objet (équivalent des « future grants » Snowflake), puis revenir vers Jan Van Buel _(extrait de la note du 2026-11-18)_
+- [ ] **Vlaanderen** — Proposer une session dédiée à la roadmap produit (nouveautés volontairement non présentées pendant le call) _(extrait de la note du 2026-11-18)_
+- [ ] **Vlaanderen** — Organiser, si Vlaanderen le souhaite, une session avec la PM Starburst du générateur de data products via le serveur MCP (private preview), sur le cas « talk to your metadata » (Mounia et Jan doivent d'abord s'aligner en interne) _(extrait de la note du 2026-11-18)_
+
 - [ ] **CNAM** — Tester la conception du modèle de rôles Matis sur l'exemple combinatoire complexe à recevoir de Stephane Henry (plusieurs groupes/domaines/caisses) _(extrait de la note du 2026-10-07)_
 - [ ] **CNAM** — Avec Thierry, clarifier ce qui relève du périmètre du POC Matis (gratuit) vs. un engagement de service payant par la suite _(extrait de la note du 2026-10-07)_
 - [ ] **CNAM** — Une fois la 1ère version du fichier par vue reçue d'Elodie Orsini (qui la produit après demande du format couleur à Émilie Le Tullier), générer le script de simulation de masquage et le retourner pour test _(extrait de la note du 2026-09-30)_
